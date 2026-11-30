@@ -70,8 +70,16 @@ button{font-family:inherit}
 .sidenav a:hover{background:var(--surface2)}
 .sidenav .ch.active{background:var(--surface);box-shadow:inset 3px 0 0 var(--air)}
 .sidenav .sub[aria-current="page"]{color:var(--ink);font-weight:600;background:var(--surface)}
+.help{position:fixed;inset:0;z-index:50;background:rgba(10,14,19,.45);display:flex;align-items:flex-start;justify-content:center;padding:max(60px,env(safe-area-inset-top,0px)) 16px 16px}
+.help[hidden]{display:none}
+.kbdq{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--air);color:#fff;font:700 13px var(--f-body)}
+@media (max-width:860px){.hlong{display:none}#helpBtn{padding:8px}}
+.helpcard{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;max-width:640px;width:100%;max-height:80vh;overflow:auto;padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.helpcard h2{font-size:26px}
+.keyt{width:100%;border-collapse:collapse;font-size:15px}.keyt td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}.keyt td:first-child{white-space:nowrap;width:1%}
+kbd{display:inline-block;font:600 12.5px var(--f-mono);background:var(--surface2);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:2px 7px;margin-right:3px}
 .navbtn{border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 14px var(--f-body);padding:8px 12px;border-radius:5px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
-.navbtn span{display:inline-block;width:16px;height:2px;background:currentColor;box-shadow:0 5px 0 currentColor,0 -5px 0 currentColor}
+#navToggle span{display:inline-block;width:16px;height:2px;background:currentColor;box-shadow:0 5px 0 currentColor,0 -5px 0 currentColor}
 main{min-height:0;min-width:0;display:flex;flex-direction:column}
 .view{flex:1;min-height:0;display:flex;flex-direction:column}
 .view[hidden]{display:none}
@@ -335,9 +343,40 @@ ol.done small{display:block;color:var(--muted);font-size:13px}
   <div class="brand"><h1>Druckluftbremse Übungsstand</h1><i style="background:var(--red)"></i><i style="background:var(--yel)"></i></div>
   <div class="crumb"><span id="crumbNo">1.1</span><b id="crumbT">Prinzip</b></div>
   <a class="obanner" id="orderBanner" href="#auftraege" hidden></a>
+  <button class="navbtn" id="helpBtn" aria-haspopup="dialog" aria-controls="helpBox"><b class="kbdq">?</b><span class="hlong">Tastatur &amp; Bedienung</span></button>
   <div class="pager"><button class="pbtn" id="prev">‹ Zurück</button><button class="pbtn next" id="next">Weiter ›</button></div>
 </header>
 
+<div class="help" id="helpBox" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden>
+  <div class="helpcard">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 id="helpTitle">Tastatur &amp; Bedienung</h2><button class="btn ghost" id="helpClose">Schließen</button></div>
+    <span class="lbl">Tastatur (im Simulator und am Prüfstand, Lkw und Pkw)</span>
+    <table class="keyt"><tbody>
+      <tr><td><kbd>Leertaste</kbd></td><td>Bremsen, solange du die Taste hältst. Loslassen löst die Bremse.</td></tr>
+      <tr><td><kbd>M</kbd></td><td>Motor an / aus</td></tr>
+      <tr><td><kbd>F</kbd></td><td>Feststellbremse (Lkw: Handbremsventil Fahrt/gezogen, Pkw: Handbremse)</td></tr>
+      <tr><td><kbd>?</kbd></td><td>Diese Hilfe öffnen</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Hilfe schließen</td></tr>
+    </tbody></table>
+    <span class="lbl">3D-Ansicht</span>
+    <table class="keyt"><tbody>
+      <tr><td>Ziehen</td><td>Modell drehen (am Handy: ein Finger)</td></tr>
+      <tr><td>Mausrad</td><td>Zoomen (am Handy: zwei Finger auseinander/zusammen), alternativ die Knöpfe − und +</td></tr>
+      <tr><td>Rechte Maustaste ziehen</td><td>Ansicht verschieben (am Handy: zwei Finger ziehen)</td></tr>
+      <tr><td>Klick</td><td>Bauteil auswählen und Erklärung anzeigen. Kleine Teile werden auch bei knappem Verfehlen getroffen.</td></tr>
+      <tr><td>Doppelklick</td><td>Kamera fährt nah an das Bauteil heran</td></tr>
+      <tr><td>Beschriftungen</td><td>Namensschilder an den Bauteilen, Klick auf ein Schild wählt das Bauteil aus</td></tr>
+      <tr><td>Röntgen</td><td>Rahmen, Räder und Karosserie durchsichtig machen</td></tr>
+      <tr><td>Bauteil suchen</td><td>Bauteil aus der Liste wählen, die Kamera fliegt hin</td></tr>
+    </tbody></table>
+    <span class="lbl">Weitere Hilfen</span>
+    <table class="keyt"><tbody>
+      <tr><td>„Bremsen (gedrückt halten)“</td><td>Knopf unter dem Bremspedal, wirkt wie die Leertaste</td></tr>
+      <tr><td>Menü</td><td>Blendet die linke Leiste aus und gibt der Ansicht mehr Platz</td></tr>
+      <tr><td>2D / 3D</td><td>Umschalten zwischen Schaltplan und 3D-Modell</td></tr>
+    </tbody></table>
+  </div>
+</div>
 <div class="app">
   <nav class="sidenav" id="sidenav" aria-label="Kapitel"></nav>
   <main>
@@ -2438,6 +2477,13 @@ document.addEventListener('keydown',e=>{const tg=e.target;if(tg&&(tg.tagName==='
   if(k==='f'){if(c==='t'){S.park=S.park==='fahrt'?'gezogen':'fahrt';logMsg('Handbremsventil: '+(S.park==='fahrt'?'Fahrt':'gezogen')+'.');syncCtl();if(currentPage().v==='pruefstand')psRender();}
     else{P.hb=!P.hb;logPk('Handbremse '+(P.hb?'angezogen.':'gelöst.'));syncPk();if(currentPage().v==='pkstand')pksRender();}}});
 document.addEventListener('keyup',e=>{if(e.code==='Space'){holdOff('t');holdOff('p');}});
+(function(){const box=$('#helpBox'),btn=$('#helpBtn');let last=null;
+  const open=()=>{last=document.activeElement;box.hidden=false;$('#helpClose').focus();};
+  const close=()=>{box.hidden=true;if(last&&last.focus)last.focus();};
+  btn.onclick=open;$('#helpClose').onclick=close;box.addEventListener('click',e=>{if(e.target===box)close();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden){close();return;}
+    const tg=e.target;if(tg&&(tg.tagName==='INPUT'&&tg.type!=='range'||tg.tagName==='SELECT'||tg.tagName==='TEXTAREA'))return;
+    if(e.key==='?'&&box.hidden){e.preventDefault();open();}});})();
 
 /* ---------- Ankuppeln ---------- */
 const SEQ={
