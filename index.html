@@ -142,6 +142,11 @@ a.btn{text-decoration:none;display:inline-block}
 @media (max-width:860px){.orders{grid-template-columns:minmax(0,1fr)}.obanner{font-size:12px}}
 .envbar{position:absolute;left:6px;bottom:6px;display:flex;gap:6px;flex-wrap:wrap}
 #psBox .envbar{display:none}
+#pkBox .envbar [data-k="var"]{display:none}
+.svgbox:not(#pkBox) .cams [data-p]{display:none}
+#pkBox .cams button:not([data-p]){display:none}
+.pkstat{font-size:12.5px;color:var(--dashink);min-height:1.4em}
+.pkmini{display:flex;gap:14px;font-size:12.5px;color:var(--dashmuted)}.pkmini b{font-family:var(--f-mono);color:var(--dashink)}
 #v-pruefstand .bench{grid-template-columns:minmax(0,1fr) 270px 400px}
 @media (max-width:1180px){#v-pruefstand .bench{grid-template-columns:minmax(0,1fr) 270px}}
 @media (max-width:860px){#v-pruefstand .bench{grid-template-columns:minmax(0,1fr)}}
@@ -612,6 +617,80 @@ ol.done small{display:block;color:var(--muted);font-size:13px}
 
   <!-- 6 Werkstattaufträge -->
   <section class="view" id="v-auftraege" hidden><div class="orders"><div class="card olist" id="olist"></div><div class="card odetail" id="odetail"></div></div></section>
+
+  <!-- Pkw-Hydraulik -->
+  <section class="view" id="v-pkwgrund" hidden><div class="sheet">
+    <div class="text">
+      <span class="lbl">Pkw-Hydraulik</span><h2>Hydraulische Bremsanlage</h2>
+      <p>Im Pkw überträgt Bremsflüssigkeit die Kraft. Flüssigkeit lässt sich praktisch nicht zusammendrücken, und der Druck ist im ganzen System gleich (Pascal). Ein kleiner Kolben im Hauptbremszylinder erzeugt den Druck, große Kolben in den Bremssätteln setzen ihn in hohe Spannkraft um.</p>
+      <ul>
+        <li><b>Bremskraftverstärker:</b> verstärkt die Fußkraft mit Unterdruck, meist um das 4- bis 6-fache.</li>
+        <li><b>Tandem-Hauptbremszylinder:</b> zwei Kolben, zwei getrennte Kreise. Fällt einer aus, bremst der andere.</li>
+        <li><b>Kreisaufteilung:</b> X (diagonal: VL+HR und VR+HL) oder II (vorne und hinten getrennt).</li>
+        <li><b>ABS/ESP:</b> verhindert das Blockieren und bremst einzelne Räder zur Stabilisierung.</li>
+        <li><b>Feststellbremse:</b> mechanisch über Seilzug oder elektrisch (EPB) auf die Hinterräder.</li>
+      </ul>
+    </div>
+    <div class="aside">
+      <span class="lbl">Bremsflüssigkeit: Mindest-Siedepunkte</span>
+      <table class="vals"><thead><tr><th>Sorte</th><th>trocken</th><th>nass</th></tr></thead><tbody>
+        <tr><td>DOT 3</td><td class="num">205 °C</td><td class="num">140 °C</td></tr>
+        <tr><td>DOT 4</td><td class="num">230 °C</td><td class="num">155 °C</td></tr>
+        <tr><td>DOT 5.1</td><td class="num">260 °C</td><td class="num">180 °C</td></tr>
+      </tbody></table>
+      <p class="note">„Nass“ bedeutet etwa 3,7 % Wasser. Glykol-Bremsflüssigkeit ist hygroskopisch: Sie zieht Wasser an, der Siedepunkt sinkt. Darum wird sie nach Herstellervorgabe gewechselt, meist alle 2 Jahre.</p>
+      <div class="merke"><span class="lbl">Warnzeichen</span><p><b>Weiches Pedal:</b> Luft. <b>Hartes Pedal:</b> Verstärker. <b>Pedal sinkt langsam:</b> Hauptbremszylinder. <b>Pedal fällt bei heißen Bremsen durch:</b> Dampfblasen. <b>Fahrzeug zieht:</b> Bremse einseitig.</p></div>
+    </div>
+  </div></section>
+
+  <section class="view" id="v-pkw" hidden>
+    <div class="bench">
+      <div class="card planbox">
+        <div class="planhead"><div class="legend legend2d">
+          <span><i style="background:var(--air)"></i>Kreis 1</span><span><i style="background:var(--ebs)"></i>Kreis 2</span>
+          <span><i style="background:var(--yel)"></i>Bremsflüssigkeit</span>
+          <span><i style="background:repeating-linear-gradient(90deg,var(--muted) 0 6px,transparent 6px 10px)"></i>Unterdruck</span>
+          <span><i style="background:repeating-linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 10px)"></i>Seilzug</span>
+          <span><i style="background:var(--brake)"></i>Bremse wirkt</span>
+        </div><p class="legend3d" hidden>Ziehen: drehen · Scrollen: zoomen · Klick: Bauteil. Leitungen färben sich mit Druck, heiße Scheiben glühen rot.</p>
+        <div class="seg viewtg" aria-label="Ansicht"><button data-v="2d">2D</button><button data-v="3d">3D</button></div></div>
+        <div class="svgbox" id="pkBox"><svg class="plan" id="planPkw" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Schaltplan der hydraulischen Pkw-Bremsanlage"></svg></div>
+      </div>
+      <div class="side">
+        <div class="dash" aria-label="Messwerte Pkw">
+          <span class="lbl">Messwerte</span>
+          <div class="bars" id="pkBars"></div>
+          <div class="pkmini"><span>Siedepunkt <b id="pkTb">–</b></span><span>Belag vorne <b id="pkPad">–</b></span></div>
+          <div class="lamps" id="pkLamps"></div>
+          <div class="pkstat" id="pkStatus">–</div>
+        </div>
+        <div class="card controls">
+          <div class="ctl"><span class="lbl">Motor</span><div class="seg" id="pkMotor"><button data-v="0">Aus</button><button data-v="1">An</button></div></div>
+          <div class="ctl"><label class="lbl" for="pkForce">Pedalkraft <output id="pkForcev">0 N</output></label><input type="range" id="pkForce" min="0" max="500" value="0"></div>
+          <div class="ctl"><span class="lbl">Fahrzeug</span><div class="seg" id="pkDrive"><button data-v="0">Steht</button><button data-v="1">Fährt 60 km/h</button></div></div>
+          <div class="ctl"><span class="lbl">Fahrbahn</span><div class="seg" id="pkRoad"><button data-v="trocken">trocken</button><button data-v="nass">nass</button><button data-v="glatt">glatt</button></div></div>
+          <div class="ctl"><span class="lbl">Kreisaufteilung</span><div class="seg" id="pkSplit"><button data-v="X">X diagonal</button><button data-v="II">II vorn/hinten</button></div></div>
+          <div class="ctl"><span class="lbl">Bremsflüssigkeit</span><div class="seg" id="pkDot"><button data-v="DOT3">DOT 3</button><button data-v="DOT4">DOT 4</button><button data-v="DOT5.1">DOT 5.1</button></div></div>
+          <div class="ctl"><span class="lbl">Handbremse</span><div class="seg" id="pkHb"><button data-v="0">gelöst</button><button data-v="1">angezogen</button></div></div>
+          <div class="btnrow"><button class="btn ghost" id="pkPump">Pumpen</button><button class="btn ghost" id="pkDescent">Bergabfahrt</button><button class="btn ghost" id="pkReset">Zurücksetzen</button></div>
+        </div>
+      </div>
+      <div class="card side">
+        <div class="grow">
+          <div id="pkInfo"></div>
+          <span class="lbl">Fehlersuche Pkw</span>
+          <div class="report" id="pkReport" hidden></div>
+          <div class="ctl" id="pkDiagWrap" hidden><label class="lbl" for="pkDiag">Deine Diagnose</label><select id="pkDiag"></select></div>
+          <div class="btnrow"><button class="btn" id="pkNew">Fehler einbauen</button><button class="btn" id="pkCheck" hidden>Prüfen</button><button class="btn ghost" id="pkGive" hidden>Auflösen</button></div>
+          <div id="pkFb"></div>
+          <div class="stats"><span>Gelöst <b id="pkSolved">0</b></span><span>Fehlversuche <b id="pkFailsN">0</b></span></div>
+          <details><summary class="note" style="cursor:pointer">Fehler gezielt ansehen</summary><div class="ctl" style="margin-top:8px"><select id="pkManual" aria-label="Pkw-Fehler aktivieren"></select></div></details>
+        </div>
+        <span class="lbl">Protokoll</span>
+        <div class="log" id="pkLog" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
 
   <!-- 5 Kuppeln -->
   <section class="view" id="v-kuppeln" hidden>
@@ -1253,6 +1332,62 @@ function init3D(){
   function setStand(on,axX){stand.visible=on;rig.position.x=on?XR-axX:0;if(on&&D3.envName!=='werkstatt')setEnv('werkstatt',false);}
   function spinStep(dt){if(!stand.visible||!D3.spin)return;const w=D3.spin;rollers.forEach(r=>r.rotation.y-=w*3.6*dt);
     (D3.wheels||[]).forEach(o=>{const q=new THREE.Vector3();o.m.getWorldPosition(q);if(Math.abs(q.x-XR)<0.15)o.m.rotation.y+=w*dt;});}
+  // ---- Pkw mit hydraulischer Bremse ----
+  const pkG=new THREE.Group();scene.add(pkG);pkG.visible=false;
+  const pkObs=[],pkLines=[],pkDisc={};
+  const pAdd=(geo,mat,pos,rot,id,solid=true)=>{const m=new THREE.Mesh(geo,id?mat.clone():mat);m.position.set(pos[0],pos[1],pos[2]);if(rot)m.rotation.set(rot[0],rot[1],rot[2]);pkG.add(m);if(id){m.userData.id=id;(parts[id]=parts[id]||[]).push(m);}if(solid)pkObs.push({m,id:id||null});return m;};
+  const PB=(w,h,d,mat,pos,id,solid)=>pAdd(new THREE.BoxGeometry(w,h,d),mat,pos,null,id,solid);
+  const PX=(r1,l,mat,pos,id,solid,seg=24)=>pAdd(new THREE.CylinderGeometry(r1,r1,l,seg),mat,pos,[0,0,Math.PI/2],id,solid);
+  const PZ=(r1,l,mat,pos,id,solid,seg=24)=>pAdd(new THREE.CylinderGeometry(r1,r1,l,seg),mat,pos,[Math.PI/2,0,0],id,solid);
+  {const bodyM=new THREE.MeshStandardMaterial({color:0x8fb3d9,transparent:true,opacity:0.1,depthWrite:false,roughness:.2});
+   const edgeM=new THREE.LineBasicMaterial({color:0x7d8794,transparent:true,opacity:.7});
+   [[4.4,0.6,1.76,0,0.64,0],[2.3,0.48,1.5,-0.35,1.18,0]].forEach(([w,h,d,x,y,z])=>{const g=new THREE.BoxGeometry(w,h,d);const m=new THREE.Mesh(g,bodyM);m.position.set(x,y,z);pkG.add(m);const e=new THREE.LineSegments(new THREE.EdgesGeometry(g),edgeM);e.position.copy(m.position);pkG.add(e);});}
+  PB(3.0,0.03,1.16,MAT.frame,[-0.55,0.30,0]);
+  [-1,1].forEach(s=>PB(1.9,0.1,0.08,MAT.frame,[0,0.33,s*0.71]));
+  PB(0.03,0.5,1.4,MAT.frame,[0.935,0.62,0]);
+  PB(0.7,0.45,0.75,MAT.dark,[1.75,0.72,-0.05],'p_mot');
+  PB(0.08,0.08,1.25,MAT.dark,[-1.25,0.32,0]);
+  const calMat=M(0xb3261e,.45,.3);
+  [['VL',1.35,1],['VR',1.35,-1],['HL',-1.35,1],['HR',-1.35,-1]].forEach(([wh,x,s])=>{
+    pAdd(new THREE.TorusGeometry(0.25,0.08,12,32),MAT.rubber,[x,0.33,s*0.78],null,null,false);
+    PZ(0.19,0.02,MAT.rim,[x,0.33,s*0.85],null,false);
+    pkDisc[wh]=PZ(0.15,0.022,MAT.steel.clone(),[x,0.33,s*0.70],null,false);
+    PZ(0.05,0.1,MAT.steel,[x,0.33,s*0.73],null,false);
+    PB(0.07,0.1,0.06,calMat,[x-0.14,0.41,s*0.70],'p_'+wh.toLowerCase());
+  });
+  PX(0.13,0.18,MAT.steel,[1.04,0.85,0.40],'p_bkv');
+  PX(0.035,0.26,MAT.alu,[1.26,0.85,0.40],'p_hbz');
+  PB(0.12,0.07,0.12,new THREE.MeshStandardMaterial({color:0xe8e4d8,transparent:true,opacity:0.55,roughness:.3}),[1.26,0.93,0.40],'p_res');
+  const pkFluid=PB(0.1,0.05,0.1,new THREE.MeshStandardMaterial({color:0xc99700,roughness:.3}),[1.26,0.92,0.40],null,false);
+  PB(0.03,0.28,0.05,MAT.dark,[0.80,0.66,0.40],'p_ped');PB(0.09,0.02,0.08,MAT.black,[0.78,0.52,0.40],'p_ped',false);PX(0.008,0.13,MAT.alu,[0.875,0.80,0.40],'p_ped',false,8);
+  PB(0.16,0.13,0.15,MAT.valve,[1.25,0.62,-0.45],'p_abs');PB(0.04,0.1,0.12,MAT.black,[1.35,0.62,-0.45],'p_abs',false);
+  PB(0.28,0.05,0.06,MAT.dark,[-0.05,0.36,0],'p_hb');
+  const PL=(k,pts,ends,rad=0.006)=>{const curve=rounded(pts,0.03);const mat=new THREE.MeshStandardMaterial({color:k==='vac'||k==='cable'?0x1b1d20:0x8a949e,roughness:.35,metalness:.6});
+    const m=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(30,Math.round(curve.getLength()*90)),rad,8,false),mat);pkG.add(m);pkLines.push({k,curve,mat,ends,rad});};
+  PL('k1',[[1.33,0.815,0.40],[1.33,0.74,0.40],[1.33,0.74,-0.42],[1.31,0.74,-0.42],[1.31,0.685,-0.42]],['p_hbz','p_abs']);
+  PL('k2',[[1.20,0.815,0.40],[1.20,0.70,0.40],[1.20,0.70,-0.42],[1.20,0.685,-0.42]],['p_hbz','p_abs']);
+  PL('w:VL',[[1.22,0.555,-0.42],[1.22,0.45,-0.42],[1.22,0.45,0.55],[1.21,0.45,0.67]],['p_abs','p_vl']);
+  PL('w:VR',[[1.28,0.555,-0.48],[1.28,0.45,-0.48],[1.28,0.45,-0.60],[1.21,0.45,-0.67]],['p_abs','p_vr']);
+  PL('w:HR',[[1.18,0.555,-0.40],[1.18,0.25,-0.40],[-1.49,0.25,-0.40],[-1.49,0.25,-0.62],[-1.49,0.36,-0.67]],['p_abs','p_hr']);
+  PL('w:HL',[[1.24,0.555,-0.50],[1.24,0.20,-0.50],[-1.30,0.20,-0.50],[-1.30,0.20,0.62],[-1.49,0.20,0.62],[-1.49,0.36,0.67]],['p_abs','p_hl']);
+  PL('vac',[[1.45,0.95,0.25],[1.30,1.02,0.32],[1.04,1.02,0.40],[1.04,0.98,0.40]],['p_mot','p_bkv'],0.014);
+  [1,-1].forEach(s=>PL('cable',[[-0.10,0.27,0],[-0.10,0.16,0],[-1.0,0.16,0],[-1.0,0.16,s*0.55],[-1.53,0.16,s*0.55],[-1.53,0.36,s*0.67]],['p_hb',s>0?'p_hl':'p_hr'],0.004));
+  const cPur=new THREE.Color(0x8b5cf6),cG=new THREE.Color(0x5a6672);
+  function pkUpd(){if(typeof P==='undefined')return;
+    pkLines.forEach(l=>{if(l.k==='vac'||l.k==='cable')return;let v=0,col=cAir;
+      if(l.k==='k1')v=P.k1/120;else if(l.k==='k2'){v=P.k2/120;col=cPur;}else{const wh=l.k.slice(2);v=P.w[wh]/120;col=pkCirc(wh)===1?cAir:cPur;}
+      v=clamp(v,0,1);l.mat.color.copy(cG).lerp(col,0.15+0.85*v);l.mat.emissive.copy(col).multiplyScalar(v*0.35);});
+    ['VL','VR','HL','HR'].forEach(wh=>{const t=P.temp[wh];pkDisc[wh].material.emissive.setRGB(clamp((t-120)/250,0,1)*0.95,clamp((t-260)/300,0,1)*0.35,0);});
+    const f=clamp(P.level/100,0.05,1);pkFluid.scale.y=f;pkFluid.position.y=0.895+0.025*f;}
+  function setPkw(on){pkG.visible=on;rig.visible=!on;if(on)stand.visible=false;}
+  window.__pkCheck=function(){scene.updateMatrixWorld(true);const vis=pkG.visible;pkG.visible=true;
+    const boxes=pkObs.map(o=>({b:new THREE.Box3().setFromObject(o.m),id:o.id}));const out=[];
+    const S_=pkLines.map(l=>{const n=Math.max(40,Math.round(l.curve.getLength()*200));const a=[];for(let i=0;i<=n;i++)a.push(l.curve.getPoint(i/n).clone());return a;});
+    pkLines.forEach((l,i)=>{boxes.forEach(B=>{if(B.id&&l.ends.includes(B.id))return;const bb=B.b.clone().expandByScalar(l.rad*0.9);const h=S_[i].find(q=>bb.containsPoint(q));if(h)out.push(`${l.k} schneidet ${B.id||'Karosserie/Achse'} bei ${h.x.toFixed(2)},${h.y.toFixed(2)},${h.z.toFixed(2)}`);});
+      S_[i].forEach(q=>{if(Math.abs(q.z)>0.62&&Math.abs(q.z)<0.66&&(Math.abs(q.x-1.35)<0.3||Math.abs(q.x+1.35)<0.3)&&q.y<0.3){}});
+      for(let j=i+1;j<pkLines.length;j++){const o=pkLines[j];if(o.k===l.k)continue;const lim=l.rad+o.rad+0.006;let hit=null;for(const a of S_[i]){for(const b of S_[j]){if(a.distanceTo(b)<lim){hit=a;break;}}if(hit)break;}
+        if(hit)out.push(`${l.k} berührt ${o.k} bei ${hit.x.toFixed(2)},${hit.y.toFixed(2)},${hit.z.toFixed(2)}`);}});
+    pkG.visible=vis;return out;};
   window.__pipeCheck=function(){
     scene.updateMatrixWorld(true);
     const PP=pipes.filter(p=>isVis(p.parent)&&(!p.grp||p.grp===D3.variant));const boxes=obstacles.filter(o=>isVis(o.m)).map(o=>({b:new THREE.Box3().setFromObject(o.m),id:o.id}));
@@ -1283,7 +1418,7 @@ function init3D(){
   r.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
   r.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const id=hit(e);if(id&&D3.onPick)D3.onPick(id);});
 
-  const VIEWS={stand:[[0.6,1.7,4.8],[-3,0.35,0.6]],gesamt:[[-16,10.5,17.5],[-3.2,0.6,0]],zug:[[-3.5,4.2,5.2],[0.6,0.85,0]],anh:[[-12.5,4,5],[-8,0.8,0]],seite:[[-3,1.6,10.5],[-3,0.8,0]],unten:[[-2.6,-1.3,0.05],[-0.4,0.85,0]]};
+  const VIEWS={pkw:[[4.6,2.3,3.8],[0,0.5,0]],pkwM:[[2.9,1.9,1.5],[1.2,0.8,0.05]],pkwR:[[1.9,0.75,2.3],[1.3,0.38,0.7]],pkwU:[[-2.8,-1.3,0.3],[0.3,0.32,0]],stand:[[0.6,1.7,4.8],[-3,0.35,0.6]],gesamt:[[-16,10.5,17.5],[-3.2,0.6,0]],zug:[[-3.5,4.2,5.2],[0.6,0.85,0]],anh:[[-12.5,4,5],[-8,0.8,0]],seite:[[-3,1.6,10.5],[-3,0.8,0]],unten:[[-2.6,-1.3,0.05],[-0.4,0.85,0]]};
   let fly=null;
   function setView(k){const [c,t]=(k==='anh'&&D3.variant==='sattel')?[[-15,5.5,8.5],[-6.5,1.2,0]]:VIEWS[k];fly={p0:cam.position.clone(),p1:V(...c),t0:ctl.target.clone(),t1:V(...t),k:0};}
   function focus(id){const ms_=(parts[id]||[]).filter(isVis);if(!ms_.length)return;const b=new THREE.Box3();ms_.forEach(m=>b.expandByObject(m));const c=b.getCenter(new THREE.Vector3());
@@ -1297,6 +1432,7 @@ function init3D(){
   function setFocus(ids,sel){focusIds=ids;selId=sel;}
   function setSel(id){selId=id;}
   function update(t){
+    if(pkG.visible)pkUpd();
     const coupled=S.coupled;
     const ebV=S.ebs||!!D3.forceEBS;D3.ebs.g.forEach(g=>g.visible=ebV);D3.ebs.cab1.visible=D3.ebs.cab2.visible=S.ebs&&coupled&&S.iso;(parts.alb||[]).forEach((m,i)=>{if(i===1||i===2)m.visible=!ebV;});
     const sat=D3.variant==='sattel';trailer.visible=!sat;semi.visible=sat;tSemi.visible=sat;
@@ -1321,6 +1457,7 @@ function init3D(){
       if(id==='mzVA') e=cOr.clone().multiplyScalar(bVA*0.7);
       if(id==='kzHA') e=m.userData.spring?cRed.clone().multiplyScalar(spring*0.55):cOr.clone().multiplyScalar(bHA*0.7);
       if(id==='tzyl') e=cOr.clone().multiplyScalar(bT*0.7);
+      if(/^p_[vh][lr]$/.test(id)&&typeof P!=='undefined'){e=cOr.clone().multiplyScalar(clamp(P.F[id.slice(2).toUpperCase()]/4,0,1)*0.8);}
       if(['b1','b2','b3','b4','tb'].includes(id)){const key={b1:'p1',b2:'p2',b3:'p3',b4:'p4',tb:'pt'}[id];e=cAir.clone().multiplyScalar(clamp(S[key]/8.2,0,1)*0.3);}
       if(id==='loese'&&S.loese) e=new THREE.Color(0x888888);
       if(id==='parkT'&&S.parkT) e=cRed.clone().multiplyScalar(0.6);
@@ -1338,7 +1475,7 @@ function init3D(){
     ctl.update();update(t);spinStep(fdt);r.render(scene,cam);
   }
   function setVariant(v){D3.variant=v;try{localStorage.setItem('dlb-var',v);}catch(e){}}
-  Object.assign(D3,{ok:true,r,cam,ctl,setView,focus,setFocus,setSel,size,frameLoop,pipes,parts,setEnv,setVariant,setStand,drawBoard});
+  Object.assign(D3,{ok:true,r,cam,ctl,setView,focus,setFocus,setSel,size,frameLoop,pipes,parts,setEnv,setVariant,setStand,drawBoard,setPkw});
   if(window.ResizeObserver){new ResizeObserver(()=>size()).observe(document.body);}
   return true;
 }
@@ -1348,7 +1485,7 @@ function mount3D(box,mode){
   D3.host=box; if(D3.r.domElement.parentNode!==box) box.appendChild(D3.r.domElement);
   let tag=box.querySelector('.tag3d'); if(!tag){tag=document.createElement('div');tag.className='tag3d';tag.hidden=true;box.appendChild(tag);} D3.tag=tag;
   let cams=box.querySelector('.cams'); if(!cams){cams=document.createElement('div');cams.className='cams';
-    cams.innerHTML='<button data-v="gesamt">Gesamt</button><button data-v="zug">Zugfahrzeug</button><button data-v="anh">Anhänger</button><button data-v="seite">Seite</button><button data-v="unten">Aus der Grube</button><button data-v="stand">Prüfstand</button>';
+    cams.innerHTML='<button data-v="gesamt">Gesamt</button><button data-v="zug">Zugfahrzeug</button><button data-v="anh">Anhänger</button><button data-v="seite">Seite</button><button data-v="unten">Aus der Grube</button><button data-v="stand">Prüfstand</button><button data-v="pkw" data-p>Gesamt</button><button data-v="pkwM" data-p>Motorraum</button><button data-v="pkwR" data-p>Rad vorne links</button><button data-v="pkwU" data-p>Von unten</button>';
     cams.querySelectorAll('button').forEach(b=>b.onclick=()=>D3.setView(b.dataset.v));box.appendChild(cams);}
   let eb=box.querySelector('.envbar'); if(!eb){eb=document.createElement('div');eb.className='envbar';
     eb.innerHTML='<div class="seg" data-k="env" aria-label="Umgebung"><button data-v="werkstatt">Werkstatt</button><button data-v="strasse">Straße</button></div><div class="seg" data-k="var" aria-label="Fahrzeug"><button data-v="deichsel">Gliederzug</button><button data-v="sattel">Sattelzug</button></div>';
@@ -1361,7 +1498,8 @@ function syncEnvBar(){document.querySelectorAll('.envbar').forEach(eb=>{segSet(e
   document.querySelectorAll('.cams [data-v="anh"]').forEach(b=>b.textContent=D3.variant==='sattel'?'Auflieger':'Anhänger');}
 function applyView(){
   const pg=currentPage(); if(!pg) return;
-  const v=pg.v; const is3=D3.on&&(v==='bench'||v==='bauteile');
+  const v=pg.v; const is3=D3.on&&(v==='bench'||v==='bauteile'||v==='pkw');
+  if(D3.ok&&!(v==='pkw'&&is3)){D3.setPkw(false);D3._inPkw=false;}
   if(D3.ok&&v!=='pruefstand'){D3.setStand(false);D3.spin=0;PS.run=false;}
   if(v==='pruefstand'){const box=$('#psBox');
     if(mount3D(box,'pruefstand')){D3.setFocus(null,null);D3.onPick=id=>{const c=byId(id);$('#psHint').textContent=c?c.name+': '+c.fn:'';};D3.setStand(true,psAxle().x);D3.setView('stand');}
@@ -1371,9 +1509,10 @@ function applyView(){
     if(!svg)return;svg.style.visibility=act?'hidden':'';b.classList.toggle('is3d',!!act);});
   document.querySelectorAll('.legend2d').forEach(l=>l.hidden=is3);
   document.querySelectorAll('.legend3d').forEach(l=>l.hidden=!is3);
-  if(is3){const box=document.querySelector(v==='bench'?'#v-bench .svgbox':'#v-bauteile .svgbox');
+  if(is3){const box=document.querySelector(v==='bench'?'#v-bench .svgbox':v==='bauteile'?'#v-bauteile .svgbox':'#pkBox');
     if(mount3D(box,v)){
       if(v==='bauteile'){D3.onPick=id=>selectPart(id);const g=GRP_OF[partSel];D3.setFocus(g.ids.concat(g.id==='e'?['kschl']:[]),partSel);D3.focus(partSel);}
+      else if(v==='pkw'){D3.setPkw(true);D3.setFocus(null,pkSel);D3.onPick=id=>pkPick(id);if(!D3._inPkw){D3._inPkw=true;D3.setView('pkw');}}
       else{D3.setFocus(null,simSel);D3.onPick=id=>{const k=KN.find(x=>x.id===id);if(k){S[k.id]=!S[k.id];syncCtl();simPick(k);logMsg(k.t+(S[k.id]?' betätigt.':' zurückgestellt.'));}else simPick(byId(id));};}
     }
   } else if(D3.ok&&D3.r.domElement.parentNode){D3.r.domElement.remove();D3.host=null;}
@@ -1656,6 +1795,7 @@ manual.addEventListener('change',()=>{
 
 let last=performance.now();
 function loop(t){const dt=clamp((t-last)/1000,0,0.1);last=t;let rem=dt;while(rem>0){const h=Math.min(0.02,rem);step(h);rem-=h;}
+  {let r2=dt;while(r2>0){const h=Math.min(0.02,r2);pkStep(h);r2-=h;}}pkEvents();pkRenderInst();
   events();render();psTick(dt);if(D3.ok&&D3.host)D3.frameLoop(t/1000);requestAnimationFrame(loop);}
 syncCtl();logMsg('Bereit: Motor aus, Feststellbremse gezogen, Anhänger gekuppelt.');
 requestAnimationFrame(loop);
@@ -1842,6 +1982,187 @@ function ordRender(){
 }
 ordRender();
 
+
+/* ---------- Pkw mit hydraulischer Bremsanlage ---------- */
+const PK_COMPS=[
+ {id:'p_res',x:350,y:62,w:80,h:42,l:['Ausgleichs-','behälter'],v:'level',name:'Ausgleichsbehälter',fn:'Vorrat an Bremsflüssigkeit für den Hauptbremszylinder. Gleicht den Belagverschleiß und Temperaturschwankungen aus.',merke:'Stand zwischen MIN und MAX. Sinkt er langsam, sind meist die Beläge verschlissen, sinkt er schnell, ist die Anlage undicht.',fehler:'Zu niedriger Stand: Warnleuchte Bremse, Gefahr von Luft im System.'},
+ {id:'p_hbz',x:330,y:118,w:120,h:48,l:['Tandem-Haupt-','bremszylinder'],v:'k1',name:'Tandem-Hauptbremszylinder',fn:'Wandelt die Pedalkraft in hydraulischen Druck um. Zwei Kolben hintereinander versorgen zwei getrennte Bremskreise.',merke:'Fällt ein Kreis aus, schiebt der Kolben weiter durch und der andere Kreis bremst. Der Pedalweg wird länger.',fehler:'Innen undicht (Manschette): Das Pedal sinkt bei gleichbleibendem Druck langsam ab, ohne dass Flüssigkeit fehlt.'},
+ {id:'p_bkv',x:330,y:186,w:120,h:50,l:['Bremskraft-','verstärker'],v:'vac',name:'Bremskraftverstärker (Unterdruck)',fn:'Verstärkt die Fußkraft mit dem Unterdruck aus dem Saugrohr oder einer Vakuumpumpe, meist um das 4- bis 6-fache.',merke:'Prüfung: Motor aus, Pedal mehrmals treten, Pedal halten, Motor starten. Das Pedal muss leicht nachgeben.',fehler:'Membran oder Schlauch undicht: Pedal sehr hart, Bremswirkung nur mit großer Kraft.'},
+ {id:'p_ped',x:350,y:290,w:80,h:38,l:['Bremspedal'],v:'force',name:'Bremspedal',fn:'Hebel mit Übersetzung (etwa 4:1). Überträgt die Fußkraft über die Druckstange auf Verstärker und Hauptbremszylinder.',merke:'Leerweg und Pedalweg gehören zur Bremsenprüfung. Weich, hart oder zu lang sind Warnzeichen.',fehler:'Weiches Pedal: Luft im System. Pedal fällt durch: Dampfblasen oder Kreisausfall.'},
+ {id:'p_mot',x:560,y:56,w:150,h:50,l:['Motor','(Unterdruck)'],name:'Motor / Unterdruckquelle',fn:'Liefert den Unterdruck für den Verstärker, beim Ottomotor aus dem Saugrohr, beim Diesel und E-Auto über eine Vakuumpumpe oder elektrischen Verstärker.',merke:'Bei stehendem Motor reicht der Vorrat im Verstärker für wenige Bremsungen.',fehler:'Kein Unterdruck: harte Bremse, wie bei einem defekten Verstärker.'},
+ {id:'p_abs',x:500,y:150,w:130,h:56,l:['ABS/ESP-','Hydroaggregat'],name:'ABS/ESP-Hydroaggregat',fn:'Ventilblock mit Pumpe und Steuergerät. Verhindert das Blockieren der Räder (ABS) und bremst für ESP einzelne Räder gezielt an.',merke:'Erkennt über Raddrehzahlsensoren, wenn ein Rad blockieren will, und senkt dort kurz den Druck. Das Pedal pulsiert spürbar.',fehler:'Sensor- oder Ventilfehler: ABS-Leuchte an, Grundbremse funktioniert, aber Räder können blockieren.'},
+ {id:'p_vl',x:262,y:150,w:72,h:34,l:['VL'],brk:'VL',name:'Scheibenbremse vorne links',fn:'Bremssattel mit Kolben drückt die Beläge gegen die Bremsscheibe. Vorne entsteht der größte Teil der Bremskraft.',merke:'Mindest-Belagstärke und Scheibendicke nach Herstellervorgabe. Immer achsweise erneuern.',fehler:'Fester Kolben oder Führung: Rad wird heiß, Fahrzeug zieht zur Seite.'},
+ {id:'p_vr',x:666,y:150,w:72,h:34,l:['VR'],brk:'VR',name:'Scheibenbremse vorne rechts',fn:'Wie vorne links. Gehört bei X-Aufteilung zum anderen Kreis als VL.',merke:'Bremskraftunterschied links/rechts lässt das Auto ziehen.',fehler:'Sattel fest: Rad wird heiß, Auto zieht nach rechts.'},
+ {id:'p_hl',x:262,y:470,w:72,h:34,l:['HL'],brk:'HL',name:'Bremse hinten links',fn:'Scheiben- oder Trommelbremse. Der Druck hinten wird begrenzt, damit die Hinterräder nicht vor den Vorderrädern blockieren.',merke:'Oft mit integrierter Feststellbremse (Seilzug oder elektrisch).',fehler:'Undichte Leitung: Kreisausfall, Flüssigkeitsverlust.'},
+ {id:'p_hr',x:666,y:470,w:72,h:34,l:['HR'],brk:'HR',name:'Bremse hinten rechts',fn:'Wie hinten links.',merke:'Lastabhängige Verteilung übernimmt heute meist das ESP (elektronische Bremskraftverteilung).',fehler:'Festgerostete Feststellbremse: Rad löst nicht vollständig.'},
+ {id:'p_hb',x:460,y:360,w:90,h:40,l:['Handbremse'],name:'Feststellbremse (Handbremse)',fn:'Wirkt mechanisch über Seilzüge auf die Hinterräder, unabhängig von der Hydraulik.',merke:'Bei elektrischer Parkbremse (EPB) ziehen Stellmotoren an den Sätteln.',fehler:'Seil fest oder verstellt: Bremse löst nicht oder hält nicht.'},
+];
+const PK_LINES=[
+ {k:'fluid',p:[[390,104],[390,118]]},
+ {k:'vac',p:[[560,82],[465,82],[465,211],[450,211]]},
+ {k:'rod',p:[[390,290],[390,236]]},
+ {k:'k1',p:[[450,138],[490,138],[490,165],[500,165]]},
+ {k:'k2',p:[[450,156],[480,156],[480,190],[500,190]]},
+ {k:'w:VL',p:[[510,206],[510,262],[290,262],[290,184]]},
+ {k:'w:VR',p:[[630,175],[666,175]]},
+ {k:'w:HL',p:[[520,206],[520,336],[345,336],[345,487],[334,487]]},
+ {k:'w:HR',p:[[600,206],[600,336],[652,336],[652,487],[666,487]]},
+ {k:'cable',p:[[460,385],[290,385],[290,470]]},
+ {k:'cable',p:[[550,385],[700,385],[700,470]]},
+];
+const PK_FAULTS=[
+ {id:'luft',name:'Luft im Bremssystem',report:'„Das Pedal fühlt sich weich und schwammig an. Wenn ich mehrmals pumpe, wird es etwas besser.“',hint:'Vergleiche Pedalweg und Druck bei gleicher Pedalkraft. Was passiert direkt nach „Pumpen“?',explain:'Luft lässt sich zusammendrücken, Bremsflüssigkeit nicht. Ein Teil des Pedalwegs geht dafür verloren, das Pedal wird weich und der Druck baut sich spät auf.',fix:'Anlage nach Herstellervorgabe entlüften (oft mit Diagnosegerät wegen ABS-Aggregat), Ursache (Undichtigkeit, leerer Behälter) beheben.'},
+ {id:'wasser',name:'Bremsflüssigkeit überaltert (zu viel Wasser)',report:'„Bei der Passabfahrt ist das Pedal plötzlich fast bis zum Boden durchgefallen. Nach einer Pause war wieder alles normal.“',hint:'Im kalten Zustand ist alles unauffällig. Mach eine Bergabfahrt und beobachte die Bremsentemperatur und den Siedepunkt.',explain:'Bremsflüssigkeit nimmt mit der Zeit Wasser auf. Dadurch sinkt der Siedepunkt. Bei heißen Bremsen bilden sich Dampfblasen, die sich wie Luft zusammendrücken lassen: Das Pedal fällt durch.',fix:'Bremsflüssigkeit wechseln (meist alle 2 Jahre nach Herstellervorgabe), Wassergehalt bzw. Siedepunkt mit Prüfgerät messen.'},
+ {id:'leckHL',name:'Bremsleitung hinten links undicht',report:'„Das Pedal geht weiter durch als sonst, und die rote Bremsen-Warnleuchte war kurz an. Unter dem Auto ist ein feuchter Fleck.“',hint:'Beobachte Kreis 1 und Kreis 2 getrennt und den Flüssigkeitsstand. Welche Räder bremsen noch, je nach Kreisaufteilung?',explain:'Ein Kreis verliert Flüssigkeit und baut keinen Druck mehr auf. Der Tandem-Hauptbremszylinder sorgt dafür, dass der andere Kreis weiterbremst. Pedalweg länger, Bremsweg deutlich länger, bei X-Aufteilung zieht das Auto nicht stark zur Seite.',fix:'Leitung erneuern, Anlage befüllen und entlüften. Nicht weiterfahren.'},
+ {id:'bkv',name:'Bremskraftverstärker undicht',report:'„Das Pedal ist steinhart, ich muss richtig reintreten, damit das Auto bremst.“',hint:'Schau auf den Unterdruck bei laufendem Motor.',explain:'Der Verstärker hält keinen Unterdruck. Die volle Bremskraft muss mit dem Fuß aufgebracht werden, bei gleicher Pedalkraft entsteht nur ein Bruchteil des Drucks.',fix:'Unterdruckschlauch und Rückschlagventil prüfen, Verstärker ersetzen.'},
+ {id:'belag',name:'Bremsbeläge vorne verschlissen',report:'„Beim Bremsen quietscht und schleift es vorne, eine gelbe Leuchte ist an.“',hint:'Welche Leuchte ist an, und was zeigt die Belagstärke?',explain:'Die Beläge sind unter der Verschleißgrenze. Die Verschleißanzeige meldet das, bald reibt Metall auf der Scheibe. Die Bremswirkung sinkt, die Scheiben werden beschädigt.',fix:'Beläge achsweise erneuern, Scheiben auf Mindestdicke prüfen, Flüssigkeitsstand danach kontrollieren.'},
+ {id:'sattelFest',name:'Bremssattel vorne rechts fest',report:'„Das rechte Vorderrad stinkt und ist heiß, das Auto zieht nach rechts. Der Verbrauch ist gestiegen.“',hint:'Fahre ohne zu bremsen und beobachte die Temperaturen an jedem Rad.',explain:'Kolben oder Führungsbolzen klemmen, die Beläge liegen dauernd an. Das Rad bremst ständig mit, wird heiß und das Auto zieht zu dieser Seite.',fix:'Sattel überholen oder tauschen, Führungen reinigen und schmieren, Scheibe und Beläge prüfen.'},
+ {id:'hbz',name:'Hauptbremszylinder innen undicht',report:'„An der Ampel sinkt das Pedal langsam nach unten, wenn ich es halte. Flüssigkeit fehlt aber keine.“',hint:'Halte eine gleichbleibende Pedalkraft und beobachte Pedalweg und Druck über einige Sekunden.',explain:'Die Manschette im Hauptbremszylinder dichtet nicht mehr. Flüssigkeit strömt innen am Kolben vorbei zurück, der Druck sinkt und das Pedal wandert langsam nach unten. Nach außen ist alles dicht.',fix:'Hauptbremszylinder ersetzen, Anlage entlüften.'},
+ {id:'absSensor',name:'ABS-Raddrehzahlsensor defekt',report:'„Die ABS-Leuchte ist an. Bei einer Vollbremsung auf nasser Straße haben die Räder blockiert.“',hint:'Stell die Fahrbahn auf nass oder glatt und mach eine Vollbremsung.',explain:'Das Steuergerät erkennt ein fehlendes Sensorsignal und schaltet das ABS ab. Die Grundbremse funktioniert, aber bei Vollbremsung blockieren die Räder, das Auto ist nicht mehr lenkbar.',fix:'Fehlerspeicher auslesen, Sensor, Polrad und Kabel prüfen, Sensor ersetzen.'},
+];
+const DOT={DOT3:[205,140],DOT4:[230,155],'DOT5.1':[260,180]};
+const MU={trocken:1.0,nass:0.6,glatt:0.15};
+let P;
+function pkFresh(o={}){return Object.assign({motor:true,force:0,split:'X',dot:'DOT4',road:'trocken',hb:false,vac:0.7,k1:0,k2:0,w:{VL:0,VR:0,HL:0,HR:0},F:{VL:0,VR:0,HL:0,HR:0},travel:0,level:100,water:1.0,temp:{VL:35,VR:35,HL:35,HR:35},pad:10,fault:null,lock:false,absAct:false,vapor:false,pumpT:0,sink:0,drive:false,descent:0,decel:0,lastForce:0},o);}
+P=pkFresh();
+const pkHas=id=>P.fault===id;
+function pkCirc(wh){const x={VL:1,HR:1,VR:2,HL:2},ii={VL:1,VR:1,HL:2,HR:2};return (P.split==='X'?x:ii)[wh];}
+function pkStep(dt){
+  // Unterdruck
+  const vT=(P.motor&&!pkHas('bkv'))?0.7:(pkHas('bkv')?0.04:P.vac);
+  if(P.motor||pkHas('bkv'))P.vac+= (vT-P.vac)*Math.min(1,1.2*dt);
+  if(P.force>P.lastForce)P.vac=Math.max(0,P.vac-(P.force-P.lastForce)*0.0006);
+  P.lastForce=P.force;
+  // Bergabfahrt
+  if(P.descent>0){P.descent-=dt;P.drive=true;if(P.descent<=0){P.force=0;logPk('Bergabfahrt beendet.');syncPk();}}
+  const boost=1+4.5*clamp(P.vac/0.7,0,1);
+  let p=P.force*4*boost/44.5;
+  // Luft
+  let travel=6+P.force/500*18;
+  if(pkHas('luft')){const air=P.pumpT>0?0.45:1;p=Math.max(0,p-28*air);travel+=30*air;}
+  P.pumpT=Math.max(0,P.pumpT-dt);
+  // Hauptbremszylinder innen undicht
+  if(pkHas('hbz')&&P.force>30){P.sink=Math.min(100,P.sink+dt*9);}else P.sink=Math.max(0,P.sink-dt*40);
+  travel+=P.sink*0.6;p*=1-P.sink/130;
+  // Dampfblasen
+  const [dry,wet]=DOT[P.dot];const Tb=dry-(dry-wet)*Math.min(1,P.water/3.7);P.Tb=Tb;
+  const tmax=Math.max(...Object.values(P.temp));P.vapor=tmax>Tb;
+  if(P.vapor){p*=0.2;travel+=62;}
+  p=Math.min(p,180);
+  // Kreise
+  let k1=p,k2=p;
+  const leakC=pkHas('leckHL')?pkCirc('HL'):0;
+  if(leakC){if(leakC===1)k1=Math.min(k1,3);else k2=Math.min(k2,3);travel+=22;if(P.force>20)P.level=Math.max(15,P.level-dt*2.5);}
+  P.travel=Math.min(100,travel);
+  P.k1+= (k1-P.k1)*Math.min(1,12*dt);P.k2+= (k2-P.k2)*Math.min(1,12*dt);
+  const mu=MU[P.road],m=1500,g=9.81;
+  let anyLock=false,absAct=false;
+  ['VL','VR','HL','HR'].forEach(wh=>{
+    let pw=pkCirc(wh)===1?P.k1:P.k2;
+    if(wh[0]==='H')pw=pw<40?pw:40+(pw-40)*0.45;
+    if(wh==='VR'&&pkHas('sattelFest'))pw=Math.max(pw,15);
+    P.w[wh]=pw;
+    let F=pw*(wh[0]==='V'?0.05:0.03);
+    if(wh[0]==='V'&&P.pad<2)F*=0.75;
+    if(wh[0]==='H'&&P.hb)F+=1.3;
+    const lim=m*g*(wh[0]==='V'?0.29:0.21)*mu/1000;
+    if(F>lim){if(!pkHas('absSensor')){F=lim*0.97;absAct=true;}else{F=lim*0.75;anyLock=true;}}
+    P.F[wh]=F;
+    // Temperatur
+    const heat=P.drive?F*5:0;P.temp[wh]+=(heat-(P.temp[wh]-30)*0.04)*dt;
+  });
+  P.absAct=absAct&&P.force>5;P.lock=anyLock&&P.force>5;
+  const Fs=P.F.VL+P.F.VR+P.F.HL+P.F.HR;P.decel=Fs*1000/m;
+  P.pull=(P.F.VL+P.F.HL)-(P.F.VR+P.F.HR);
+  if(pkHas('belag'))P.pad=1.8;
+}
+const PK_BARS=[['Pedalkraft','force','N',500],['Pedalweg','travel','%',100],['Unterdruck','vac','bar',0.8],['Kreis 1','k1','bar',150],['Kreis 2','k2','bar',150],['Verzögerung','decel','m/s²',10],['Bremse max.','tmax','°C',400],['Flüssigkeit','level','%',100]];
+const PK_LAMPS=[['brake','Bremse','red'],['abs','ABS','amb'],['pad','Beläge','amb'],['absAct','ABS regelt','grn'],['lock','Räder blockieren','red'],['vapor','Pedal fällt durch','red']];
+function pkStatus(){const s=[];if(Math.abs(P.pull)>0.6&&P.decel>1)s.push('Fahrzeug zieht nach '+(P.pull>0?'links':'rechts'));if(pkHas('belag')&&P.force>10)s.push('Quietschen und Schleifen vorne');
+  if(pkHas('sattelFest')&&P.drive)s.push('Brandgeruch vorne rechts');if(P.decel>0.3&&P.force>5){const v=100/3.6;s.push('Bremsweg aus 100 km/h ≈ '+Math.round(v*v/(2*P.decel))+' m');}return s.join(' · ')||'–';}
+function pkRenderInst(){
+  const tmax=Math.max(...Object.values(P.temp));const vals={force:P.force,travel:P.travel,vac:P.vac,k1:P.k1,k2:P.k2,decel:P.decel,tmax,level:P.level};
+  PK_BARS.forEach(b=>{b.f.style.width=clamp(vals[b[1]]/b[3]*100,0,100)+'%';b.o.textContent=(b[1]==='force'||b[1]==='travel'||b[1]==='level'||b[1]==='tmax')?Math.round(vals[b[1]]):fmt(vals[b[1]]);});
+  const L={brake:P.hb||P.level<40,abs:pkHas('absSensor'),pad:P.pad<3,absAct:P.absAct,lock:P.lock,vapor:P.vapor&&P.force>10};
+  PK_LAMPS.forEach(l=>l.el.classList.toggle('on',!!L[l[0]]));
+  $('#pkStatus').textContent=pkStatus();$('#pkTb').textContent=Math.round(P.Tb||0)+' °C';$('#pkPad').textContent=fmt(P.pad)+' mm';
+  // 2D
+  const R=planPk;
+  R.lines.forEach(L_=>{let v=0;const k=L_.def.k;if(k==='k1')v=P.k1/120;else if(k==='k2')v=P.k2/120;else if(k.startsWith('w:'))v=P.w[k.slice(2)]/120;else if(k==='fluid')v=P.level/100;else if(k==='vac')v=P.vac/0.7;else if(k==='cable')v=P.hb?1:0.15;else v=P.force/500;
+    L_.el.setAttribute('stroke-opacity',(0.15+0.85*clamp(v,0,1)).toFixed(2));
+    if(k.startsWith('w:'))L_.el.setAttribute('stroke',pkCirc(k.slice(2))===1?'var(--air)':'var(--ebs)');});
+  ['VL','VR','HL','HR'].forEach(wh=>{const r=R.comps['p_'+wh.toLowerCase()];const t=P.temp[wh];r.brk.setAttribute('fill-opacity',(clamp(P.F[wh]/4,0,1)*0.55).toFixed(2));
+    r.vt.textContent=Math.round(P.w[wh])+' bar '+Math.round(t)+'°C';r.box.style.stroke=t>P.Tb-30?'var(--red)':'';});
+  R.comps.p_res.vt.textContent=Math.round(P.level)+' %';R.comps.p_hbz.vt.textContent=fmt(P.k1)+' / '+fmt(P.k2)+' bar';R.comps.p_bkv.vt.textContent=fmt(P.vac)+' bar';R.comps.p_ped.vt.textContent=Math.round(P.force)+' N';
+  R.comps.p_hb.vt.textContent=P.hb?'angezogen':'gelöst';
+  R.split.textContent='Kreisaufteilung '+(P.split==='X'?'X (diagonal)':'II (vorne/hinten)');
+}
+function buildPkPlan(svg){
+  const R={comps:{},lines:[]};
+  mk('rect',{x:240,y:30,width:520,height:580,rx:120,fill:'none',stroke:'var(--line)','stroke-width':3},svg);
+  mk('line',{x1:250,y1:262,x2:750,y2:262,stroke:'var(--line)','stroke-dasharray':'5 6'},svg);
+  const t1=mk('text',{class:'zone',x:262,y:52},svg);t1.textContent='MOTORRAUM';const t2=mk('text',{class:'zone',x:262,y:282},svg);t2.textContent='INNENRAUM';
+  R.split=mk('text',{class:'zone',x:16,y:24},svg);
+  [[222,110],[734,110],[222,430],[734,430]].forEach(([x,y])=>mk('rect',{x,y,width:44,height:110,rx:8,fill:'var(--ink)','fill-opacity':0.75},svg));
+  const gL=mk('g',{},svg),gC=mk('g',{},svg);
+  PK_LINES.forEach(def=>{const d='M'+def.p.map(q=>q.join(',')).join(' L');const bg=mk('path',{d,class:'pipe bgp'+(def.k==='vac'||def.k==='cable'||def.k==='rod'?' ctrl':'')},gL);
+    const col=def.k==='k2'?'var(--ebs)':def.k==='fluid'?'var(--yel)':def.k==='vac'?'var(--muted)':def.k==='cable'||def.k==='rod'?'var(--ink)':'var(--air)';
+    const el=mk('path',{d,class:'pipe'+(def.k==='vac'||def.k==='cable'||def.k==='rod'?' ctrl':''),stroke:col},gL);R.lines.push({def,bg,el});});
+  PK_COMPS.forEach(c=>{const g=mk('g',{class:'comp',tabindex:'0',role:'button','aria-label':c.name},gC);
+    const box=mk('rect',{class:'box',x:c.x,y:c.y,width:c.w,height:c.h,rx:5},g);const r={g,box};
+    if(c.brk)r.brk=mk('rect',{class:'brk',x:c.x,y:c.y,width:c.w,height:c.h,rx:5,'fill-opacity':0},g);
+    const showV=c.v||c.brk||c.id==='p_hb';const n=c.l.length,cy=c.y+c.h/2-(n-1)*7+(showV?-5:0);
+    c.l.forEach((t,i)=>{const tx=mk('text',{x:c.x+c.w/2,y:cy+i*14+4,'text-anchor':'middle'},g);tx.textContent=t;});
+    if(showV)r.vt=mk('text',{class:'v',x:c.x+c.w/2,y:c.y+c.h-7,'text-anchor':'middle'},g);
+    const pick=()=>pkPick(c.id);g.addEventListener('click',pick);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick();}});R.comps[c.id]=r;});
+  return R;
+}
+const planPk=buildPkPlan($('#planPkw'));
+let pkSel=null;
+function pkPick(id){const c=PK_COMPS.find(x=>x.id===id);if(!c)return;if(pkSel&&planPk.comps[pkSel])planPk.comps[pkSel].g.classList.remove('sel');pkSel=id;planPk.comps[id].g.classList.add('sel');
+  if(D3.ok)D3.setSel(id);const el=$('#pkInfo');el.innerHTML='<span class="lbl">Bauteil Pkw</span><h3></h3><dl><dt class="lbl">Aufgabe</dt><dd data-k="fn"></dd><dt class="lbl">Merke</dt><dd data-k="merke"></dd><dt class="lbl">Typischer Fehler</dt><dd data-k="fehler"></dd></dl>';el.querySelector('h3').textContent=c.name;el.querySelectorAll('dd').forEach(d=>d.textContent=c[d.dataset.k]);}
+function logPk(t){const el=$('#pkLog');const d=document.createElement('div');d.textContent=new Date().toTimeString().slice(0,8)+'  '+t;el.prepend(d);while(el.children.length>40)el.lastChild.remove();}
+const pkPrev={};
+function pkEvents(){const ev={vapor:[P.vapor,'Dampfblasen: Bremsflüssigkeit siedet bei '+Math.round(P.Tb||0)+' °C. Das Pedal fällt durch!','Bremsen abgekühlt, Dampfblasen kondensiert.'],
+  lock:[P.lock,'Räder blockieren, das Fahrzeug ist nicht mehr lenkbar.','Räder drehen wieder.'],absAct:[P.absAct,'ABS regelt: Pedal pulsiert, Fahrzeug bleibt lenkbar.','ABS-Regelung beendet.'],
+  lev:[P.level<40,'Bremsflüssigkeit unter MIN: rote Warnleuchte.','Flüssigkeitsstand wieder in Ordnung.']};
+  for(const k in ev){const [v,on,off]=ev[k];if(pkPrev[k]!==undefined&&pkPrev[k]!==v)logPk(v?on:off);pkPrev[k]=v;}}
+// Instrumente aufbauen
+PK_BARS.forEach(b=>{const d=document.createElement('div');d.className='bar';d.innerHTML=`<span>${b[0]}</span><div class="track"><div class="fill"></div></div><output>0</output>`;$('#pkBars').appendChild(d);b.f=d.querySelector('.fill');b.o=d.querySelector('output');});
+PK_LAMPS.forEach(l=>{const d=document.createElement('div');d.className='lamp '+l[2];d.innerHTML=l[1];$('#pkLamps').appendChild(d);l.el=d;});
+function syncPk(){segSet($('#pkMotor'),P.motor?'1':'0');segSet($('#pkHb'),P.hb?'1':'0');segSet($('#pkSplit'),P.split);segSet($('#pkDot'),P.dot);segSet($('#pkRoad'),P.road);segSet($('#pkDrive'),P.drive?'1':'0');
+  $('#pkForce').value=Math.round(P.force);$('#pkForcev').textContent=Math.round(P.force)+' N';}
+segInit($('#pkMotor'),v=>{P.motor=v==='1';logPk(P.motor?'Motor gestartet.':'Motor abgestellt.');syncPk();});
+segInit($('#pkHb'),v=>{P.hb=v==='1';logPk('Handbremse '+(P.hb?'angezogen.':'gelöst.'));syncPk();});
+segInit($('#pkSplit'),v=>{P.split=v;logPk('Kreisaufteilung: '+(v==='X'?'X (diagonal)':'II (vorne/hinten)')+'.');syncPk();});
+segInit($('#pkDot'),v=>{P.dot=v;logPk('Bremsflüssigkeit '+v+': Siedepunkt trocken '+DOT[v][0]+' °C, nass '+DOT[v][1]+' °C.');syncPk();});
+segInit($('#pkRoad'),v=>{P.road=v;logPk('Fahrbahn: '+v+'.');syncPk();});
+segInit($('#pkDrive'),v=>{P.drive=v==='1';logPk(P.drive?'Fahrzeug fährt mit 60 km/h.':'Fahrzeug steht.');syncPk();});
+$('#pkForce').addEventListener('input',e=>{P.force=+e.target.value;$('#pkForcev').textContent=e.target.value+' N';});
+$('#pkPump').addEventListener('click',()=>{P.pumpT=5;P.vac=Math.max(0,P.vac-(P.motor?0:0.25));logPk('Pedal dreimal gepumpt.'+(P.motor?'':' Ohne Motor sinkt der Unterdruckvorrat.'));});
+$('#pkDescent').addEventListener('click',()=>{P.descent=25;P.drive=true;P.force=90;syncPk();logPk('Bergabfahrt: 25 s Dauerbremsung mit 90 N Pedalkraft.');});
+$('#pkReset').addEventListener('click',()=>{P=pkFresh({fault:P.fault,split:P.split,dot:P.dot,water:P.water});if(pkHas('wasser'))P.water=4.5;syncPk();logPk('Fahrzeug zurückgesetzt, Bremsen kalt.');});
+// Fehlersuche Pkw
+let pkCur=null,pkFails=0,pkStats={solved:0,fails:0};
+$('#pkDiag').innerHTML='<option value="">Bitte wählen …</option>'+PK_FAULTS.map(f=>`<option value="${f.id}">${f.name}</option>`).join('');
+$('#pkManual').innerHTML='<option value="">Kein Fehler</option>'+PK_FAULTS.map(f=>`<option value="${f.id}">${f.name}</option>`).join('');
+function pkScenario(id){const o={fault:id};if(id==='wasser')o.water=4.5;if(id==='belag')o.pad=1.8;if(id==='leckHL')o.level=70;return pkFresh(o);}
+function pkFb(cls,h){$('#pkFb').innerHTML=`<div class="fb ${cls}">${h}</div>`;}
+const pkSolve=f=>`<b>${f.name}.</b> ${f.explain}<br><b>Abhilfe:</b> ${f.fix}`;
+$('#pkNew').addEventListener('click',()=>{const pool=PK_FAULTS.filter(f=>!pkCur||f.id!==pkCur.id);pkCur=pool[Math.floor(Math.random()*pool.length)];pkFails=0;
+  P=pkScenario(pkCur.id);syncPk();$('#pkLog').innerHTML='';logPk('Neuer Kunde in der Werkstatt.');$('#pkReport').hidden=false;$('#pkReport').textContent='Kunde: '+pkCur.report;
+  $('#pkDiagWrap').hidden=false;$('#pkCheck').hidden=false;$('#pkGive').hidden=false;$('#pkFb').innerHTML='';$('#pkDiag').value='';$('#pkManual').value='';});
+$('#pkCheck').addEventListener('click',()=>{if(!pkCur)return;const v=$('#pkDiag').value;if(!v){pkFb('hint','Wähle zuerst eine Diagnose aus.');return;}
+  if(v===pkCur.id){pkStats.solved++;pkFb('ok','Richtig! '+pkSolve(pkCur));pkEnd();}
+  else{pkStats.fails++;pkFails++;pkFb(pkFails>=2?'hint':'bad',`Nicht „${PK_FAULTS.find(f=>f.id===v).name}“. `+(pkFails>=2?'<b>Tipp:</b> '+pkCur.hint:'Bediene das Fahrzeug weiter und vergleiche.'));}
+  $('#pkSolved').textContent=pkStats.solved;$('#pkFailsN').textContent=pkStats.fails;});
+$('#pkGive').addEventListener('click',()=>{if(!pkCur)return;pkFb('hint','Auflösung: '+pkSolve(pkCur));pkEnd();});
+function pkEnd(){$('#pkCheck').hidden=true;$('#pkGive').hidden=true;pkCur=null;}
+$('#pkManual').addEventListener('change',e=>{const id=e.target.value||null;pkEnd();$('#pkReport').hidden=true;$('#pkDiagWrap').hidden=true;P=id?pkScenario(id):pkFresh();syncPk();
+  if(id){const f=PK_FAULTS.find(x=>x.id===id);pkFb('hint',pkSolve(f)+'<br><b>So erkennst du ihn:</b> '+f.hint);logPk('Fehler aktiviert: '+f.name);}else{$('#pkFb').innerHTML='';logPk('Fahrzeug ohne Fehler.');}});
+syncPk();logPk('Pkw bereit: Motor läuft, Bremsen kalt.');
+$('#pkInfo').innerHTML='<span class="lbl">So geht’s</span><p>Pedalkraft einstellen und beobachten, wie Druck, Pedalweg und Verzögerung reagieren. Mit „Fährt“ und „Bergabfahrt“ werden die Bremsen heiß. Bauteil im Plan anklicken für die Erklärung.</p>';
+
 /* ---------- Ankuppeln ---------- */
 const SEQ={
  sa:[{t:'Auflieger auf Feststellbremse und Unterlegkeile prüfen',r:1,w:'Der Auflieger muss gesichert sein, bevor du darunter fährst.'},
@@ -1908,6 +2229,11 @@ seqStart('an');
 
 /* ---------- Quiz ---------- */
 const Q=[
+ {q:'Pkw: Das Bremspedal fühlt sich weich und schwammig an. Was ist die wahrscheinlichste Ursache?',o:['Luft im Bremssystem','Defekter Bremskraftverstärker','Zu hoher Reifendruck','Verschlissene Stoßdämpfer'],c:[0],e:'Luft lässt sich zusammendrücken. Ein defekter Verstärker macht das Pedal dagegen hart.'},
+ {q:'Warum muss Bremsflüssigkeit regelmäßig gewechselt werden?',o:['Sie nimmt Wasser auf, dadurch sinkt der Siedepunkt','Sie verdunstet','Sie wird dicker und das Pedal schwergängig','Sie greift die Reifen an'],c:[0],e:'Bei heißen Bremsen können sich sonst Dampfblasen bilden, das Pedal fällt durch.'},
+ {q:'Welche Räder bremsen bei diagonaler Kreisaufteilung (X) zusammen in einem Kreis?',o:['Vorne links und hinten rechts','Beide Vorderräder','Beide Hinterräder','Vorne links und hinten links'],c:[0],e:'Der zweite Kreis versorgt vorne rechts und hinten links. Fällt ein Kreis aus, bremst noch ein Vorderrad.'},
+ {q:'Das Bremspedal ist sehr hart, das Auto bremst nur mit großer Fußkraft. Woran liegt das am ehesten?',o:['Der Bremskraftverstärker arbeitet nicht','Luft im System','Bremsflüssigkeit zu alt','Bremsbeläge zu dick'],c:[0],e:'Ohne Unterdruck fehlt die Verstärkung der Fußkraft.'},
+ {q:'Was bewirkt das ABS bei einer Vollbremsung?',o:['Die Räder blockieren nicht, das Fahrzeug bleibt lenkbar','Der Bremsweg ist immer kürzer als ohne ABS','Die Bremsflüssigkeit wird gekühlt','Die Handbremse wird zugeschaltet'],c:[0],e:'Auf manchen Untergründen, z. B. losem Schotter oder Neuschnee, kann der Bremsweg mit ABS sogar länger sein.'},
  {q:'Was geschieht beim EBS, wenn die Elektronik ausfällt?',o:['Die Anlage bremst pneumatisch über die Redundanz weiter','Das Fahrzeug kann nicht mehr bremsen','Nur noch die Feststellbremse wirkt','Der Anhänger bremst automatisch voll'],c:[0],e:'Die pneumatische Rückfallebene bremst weiter, langsamer und ohne Regelfunktionen. Die rote Warnleuchte geht an.'},
  {q:'Wozu dient die ISO-7638-Steckverbindung zwischen Zugfahrzeug und Anhänger?',o:['Stromversorgung und Datenübertragung für ABS/EBS des Anhängers','Beleuchtung des Anhängers','Versorgung der Luftfederung','Sie ersetzt die gelbe Leitung'],c:[0],e:'Die gelbe Leitung bleibt zusätzlich als pneumatische Ansteuerung erhalten.'},
  {q:'Was übernimmt beim EBS die Aufgabe des mechanischen ALB-Reglers?',o:['Die elektronische lastabhängige Regelung über Steuergerät und Achsmodulator','Das Vierkreisschutzventil','Der Lufttrockner','Niemand, ALB ist bei EBS nicht nötig'],c:[0],e:'Die Achslast wird z. B. aus dem Luftbalgdruck ermittelt.'},
@@ -1997,8 +2323,8 @@ const PAGES=[
  {id:'richtwerte',ch:1,t:'Richtwerte',v:'richtwerte'},{id:'leitungen',ch:1,t:'Zwei Leitungen',v:'leitungen'},{id:'federspeicher',ch:1,t:'Federspeicher',v:'federspeicher'},
  {id:'abfahrt',ch:1,t:'Abfahrtkontrolle',v:'abfahrt'},{id:'vorschriften',ch:1,t:'Vorschriften',v:'vorschriften'},{id:'ebs',ch:1,t:'EBS',v:'ebs'},
  {id:'bauteile',ch:2,t:'Bauteile',v:'bauteile'},{id:'simulator',ch:3,t:'Simulator',v:'bench'},{id:'fehlersuche',ch:4,t:'Fehlersuche',v:'bench'},
- {id:'pruefstand',ch:5,t:'Bremsenprüfstand',v:'pruefstand'},{id:'auftraege',ch:6,t:'Werkstattaufträge',v:'auftraege'},{id:'kuppeln',ch:7,t:'An- und Abkuppeln',v:'kuppeln'},{id:'quiz',ch:8,t:'Quiz',v:'quiz'}];
-const CH={1:'Grundlagen',2:'Bauteile',3:'Simulator',4:'Fehlersuche',5:'Bremsenprüfstand',6:'Werkstattaufträge',7:'An- und Abkuppeln',8:'Quiz'};
+ {id:'pruefstand',ch:5,t:'Bremsenprüfstand',v:'pruefstand'},{id:'auftraege',ch:6,t:'Werkstattaufträge',v:'auftraege'},{id:'kuppeln',ch:7,t:'An- und Abkuppeln',v:'kuppeln'},{id:'pkw-grundlagen',ch:8,t:'Grundlagen',v:'pkwgrund'},{id:'pkw',ch:8,t:'Simulator & Fehlersuche',v:'pkw'},{id:'quiz',ch:9,t:'Quiz',v:'quiz'}];
+const CH={1:'Grundlagen',2:'Bauteile',3:'Simulator',4:'Fehlersuche',5:'Bremsenprüfstand',6:'Werkstattaufträge',7:'An- und Abkuppeln',8:'Pkw-Hydraulik',9:'Quiz'};
 (function(){
   const nav=$('#sidenav');let html='';
   for(const n in CH){const first=PAGES.find(p=>p.ch==n);
@@ -2011,7 +2337,7 @@ function route(){
   const h=location.hash.slice(1);const pg=PAGES.find(p=>p.id===h)||PAGES[0];const idx=PAGES.indexOf(pg);
   document.querySelectorAll('section.view').forEach(s=>s.hidden=s.id!=='v-'+pg.v);
   const subs=PAGES.filter(p=>p.ch===pg.ch);
-  document.querySelector('.app').classList.toggle('rail',pg.v==='bench'||pg.v==='bauteile'||pg.v==='pruefstand');
+  document.querySelector('.app').classList.toggle('rail',pg.v==='bench'||pg.v==='bauteile'||pg.v==='pruefstand'||pg.v==='pkw');
   $('#crumbNo').textContent=subs.length>1?pg.ch+'.'+(subs.indexOf(pg)+1):String(pg.ch);
   $('#crumbT').textContent=subs.length>1?CH[pg.ch]+' · '+pg.t:pg.t;
   document.querySelectorAll('#sidenav a').forEach(a=>{
