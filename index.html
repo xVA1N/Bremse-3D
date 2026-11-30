@@ -339,6 +339,9 @@ ol.done small{display:block;color:var(--muted);font-size:13px}
   .brand h1{font-size:19px}
   .plist{max-height:220px}
 }
+.brand{min-width:0}
+@media (max-width:860px){.svgbox.is3d{aspect-ratio:auto!important;height:min(62vh,520px)}}
+@media (max-width:600px){.brand{flex:1}.brand h1{font-size:16px;overflow:hidden;text-overflow:ellipsis}.brand i{display:none}.topbar{gap:8px}#navToggle{padding:8px}}
 @media (max-width:480px){.areas,.circ,.hoses{grid-template-columns:1fr}.pbtn{padding:8px 10px}}
 </style>
 
@@ -1738,7 +1741,7 @@ function mount3D(box,mode){
 }
 function barCollapse(el,k,t){if(!el||el.querySelector(':scope > .bartg'))return;const b=document.createElement('button');b.className='bartg';el.prepend(b);
   const set=min=>{el.classList.toggle('min',min);b.textContent=min?t+' ▸':'▾';b.title=min?t+' einblenden':t+' einklappen';b.setAttribute('aria-expanded',String(!min));try{localStorage.setItem('dlb-bar-'+k,min?'1':'0');}catch(e){}};
-  let min=false;try{min=localStorage.getItem('dlb-bar-'+k)==='1';}catch(e){}set(min);
+  let min=window.innerWidth<700;try{const v=localStorage.getItem('dlb-bar-'+k);if(v!==null)min=v==='1';}catch(e){}set(min);
   b.onclick=()=>{set(!el.classList.contains('min'));document.querySelectorAll('.'+el.className.split(' ')[0]).forEach(o=>{if(o!==el){o.classList.toggle('min',el.classList.contains('min'));const bb=o.querySelector(':scope > .bartg');if(bb){bb.textContent=b.textContent;bb.title=b.title;bb.setAttribute('aria-expanded',b.getAttribute('aria-expanded'));}}});};}
 function syncTools(){document.querySelectorAll('.tools3d').forEach(t=>{t.querySelector('[data-t="lab"]').setAttribute('aria-pressed',String(!!D3.labelsOn));t.querySelector('[data-t="xray"]').setAttribute('aria-pressed',String(!!D3.xray));});}
 function variantSim(v,pv){if(typeof S==='undefined'||!S)return;
@@ -2757,6 +2760,7 @@ function route(){
     a.setAttribute('aria-current',cur?'page':'false');
     if(isCh) a.classList.toggle('active',a.dataset.ch==pg.ch);});
   document.querySelectorAll('#sidenav .subs').forEach(d=>d.hidden=d.dataset.ch!=pg.ch);
+  if(window.innerWidth<=860){const act=document.querySelector('#sidenav .ch.active');if(act){const nv=$('#sidenav');nv.scrollTo({left:act.offsetLeft-nv.clientWidth/2+act.clientWidth/2,behavior:'smooth'});}}
   $('#prev').disabled=idx===0;$('#next').disabled=idx===PAGES.length-1;
   $('#prev').onclick=()=>{location.hash=PAGES[idx-1].id};$('#next').onclick=()=>{location.hash=PAGES[idx+1].id};
   if(pg.v==='bench'){const f=pg.id==='fehlersuche';$('#sideSim').hidden=f;$('#sideFault').hidden=!f;
