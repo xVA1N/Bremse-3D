@@ -9,7 +9,7 @@ Interaktive Lernumgebung zur Lkw-Druckluftbremsanlage (Klasse C/CE) als einzelne
 - **Fehlersuche:** 19 eingebaute Fehler mit Fahrermeldung, Diagnose und Fehlversuchen
 - **Bremsenprüfstand:** Rollenbremsprüfstand in 3D mit Anzeige, Rollwiderstand, Bremskraft je Rad, Differenz, Unrundheit, Feststellbremse und Prüfprotokoll mit Abbremsung
 - **Werkstattaufträge:** 9 Aufträge mit versteckten Fehlern, Pflicht-Arbeitsschritten (Prüfstand, Dichtheitsprobe, Abreißprüfung …), Befund und Punkten
-- **Pkw-Hydraulik:** Grundlagen, Simulator mit Bremskraftverstärker, Tandem-Hauptbremszylinder, ABS, X/II-Kreisaufteilung, Bremsflüssigkeit (DOT-Siedepunkte), Bremsentemperatur, 8 Fehler, 2D-Plan und 3D-Modell
+- **Pkw-Hydraulik:** Grundlagen, Simulator mit Bremskraftverstärker, Tandem-Hauptbremszylinder, ABS, X/II-Kreisaufteilung, Bremsflüssigkeit (DOT-Siedepunkte), Bremsentemperatur, 11 Fehler, 2D-Plan und 3D-Modell, eigener Rollenbremsprüfstand und 8 Werkstattaufträge
 - **An- und Abkuppeln:** Reihenfolge üben für Gliederzug und Sattelzug (Auf- und Absatteln)
 - **Quiz:** Prüfungsfragen mit Wiederholung der falschen Antworten
 

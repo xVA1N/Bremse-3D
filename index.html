@@ -148,6 +148,10 @@ a.btn{text-decoration:none;display:inline-block}
 .envbar{position:absolute;left:6px;bottom:6px;display:flex;gap:6px;flex-wrap:wrap}
 #psBox .envbar{display:none}
 #pkBox .envbar [data-k="var"]{display:none}
+#pksBox .cams,#pksBox .envbar{display:none}
+#v-pkstand .bench{grid-template-columns:minmax(0,1fr) 270px 360px}
+@media (max-width:1180px){#v-pkstand .bench{grid-template-columns:minmax(0,1fr) 270px}}
+@media (max-width:860px){#v-pkstand .bench{grid-template-columns:minmax(0,1fr)}}
 .svgbox:not(#pkBox) .cams [data-p]{display:none}
 #pkBox .cams button:not([data-p]){display:none}
 .pkstat{font-size:12.5px;color:var(--dashink);min-height:1.4em}
@@ -696,6 +700,43 @@ ol.done small{display:block;color:var(--muted);font-size:13px}
       </div>
     </div>
   </section>
+
+  <section class="view" id="v-pkstand" hidden>
+    <div class="bench">
+      <div class="card planbox">
+        <div class="planhead"><span class="lbl">Rollenbremsprüfstand Pkw</span><span class="note" id="pksHint">Achse wählen, Rollen starten, Pedalkraft langsam erhöhen.</span></div>
+        <div class="svgbox is3d" id="pksBox"></div>
+      </div>
+      <div class="side">
+        <div class="dash" aria-label="Anzeige Pkw-Prüfstand">
+          <span class="lbl">Anzeige Bremskraft</span>
+          <svg class="gauge" id="pksGauge" viewBox="0 0 320 120" aria-label="Bremskraft links und rechts"></svg>
+          <div class="psvals"><span>L <b id="pksL">0,0</b> kN</span><span>R <b id="pksR">0,0</b> kN</span><span>Diff <b id="pksD">–</b></span><span>Fuß <b id="pksF">0</b> N</span></div>
+        </div>
+        <div class="card controls">
+          <div class="ctl"><span class="lbl">Achse auf den Rollen</span><div class="seg" id="pksAxle"><button data-v="VA">Vorderachse</button><button data-v="HA">Hinterachse</button></div></div>
+          <div class="btnrow"><button class="btn" id="pksRun">Rollen starten</button></div>
+          <div class="ctl"><label class="lbl" for="pksForce">Pedalkraft <output id="pksForcev">0 N</output></label><input type="range" id="pksForce" min="0" max="500" value="0"></div>
+          <div class="ctl"><span class="lbl">Handbremse</span><div class="seg" id="pksHb"><button data-v="0">gelöst</button><button data-v="1">angezogen</button></div></div>
+        </div>
+      </div>
+      <div class="card side">
+        <div class="grow">
+          <span class="lbl">Ablauf</span>
+          <ol class="tasks"><li>Achse wählen, Rollen starten. Ohne Pedal misst der Stand den Rollwiderstand.</li><li>Pedalkraft langsam erhöhen, kurz halten (Unrundheit), dann bis zum Höchstwert oder zur Schlupfabschaltung.</li><li>An der Hinterachse zusätzlich die Handbremse anziehen.</li></ol>
+          <span class="lbl">Prüfprotokoll</span>
+          <div class="tbl"><table class="vals ps" id="pksTable"><thead><tr><th>Achse</th><th>Rollw. L/R</th><th>Max L/R kN</th><th>Diff</th><th>Unr.</th></tr></thead><tbody></tbody></table></div>
+          <div id="pksRes"></div>
+          <p class="note">B = Blockiergrenze erreicht. Abbremsung bezogen auf 1500 kg Prüfgewicht (Beispielfahrzeug).</p>
+          <button class="btn ghost" id="pksClear" style="align-self:flex-start">Protokoll zurücksetzen</button>
+        </div>
+        <span class="lbl">Protokoll</span>
+        <div class="log" id="pksLog" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-pkauftraege" hidden><div class="orders"><div class="card olist" id="polist"></div><div class="card odetail" id="podetail"></div></div></section>
 
   <!-- 5 Kuppeln -->
   <section class="view" id="v-kuppeln" hidden>
@@ -1322,12 +1363,12 @@ function init3D(){
   const bc=document.createElement('canvas');bc.width=640;bc.height=340;const btex=new THREE.CanvasTexture(bc);
   const board=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.38),new THREE.MeshBasicMaterial({map:btex}));board.position.set(XR,2.7,-6.96);stand.add(board);
   const bframe=new THREE.Mesh(new THREE.BoxGeometry(2.72,1.5,0.04),new THREE.MeshStandardMaterial({color:0x2a2f35}));bframe.position.set(XR,2.7,-6.99);stand.add(bframe);
-  function drawBoard(st){const g=bc.getContext('2d');g.fillStyle='#0f1419';g.fillRect(0,0,640,340);
+  function drawBoard(st){const MX=st.max||30;const g=bc.getContext('2d');g.fillStyle='#0f1419';g.fillRect(0,0,640,340);
     [[160,'LINKS',st.L,st.slipL],[480,'RECHTS',st.R,st.slipR]].forEach(([cx,lb,v,slip])=>{const cy=215,rr=125;
       g.lineWidth=3;g.strokeStyle='#8b9aab';g.beginPath();g.arc(cx,cy,rr,Math.PI,0);g.stroke();
-      for(let k=0;k<=30;k+=5){const a=Math.PI+Math.PI*k/30;g.beginPath();g.moveTo(cx+Math.cos(a)*(rr-4),cy+Math.sin(a)*(rr-4));g.lineTo(cx+Math.cos(a)*(rr-18),cy+Math.sin(a)*(rr-18));g.stroke();
+      for(let k=0;k<=MX;k+=MX/6){const a=Math.PI+Math.PI*k/MX;g.beginPath();g.moveTo(cx+Math.cos(a)*(rr-4),cy+Math.sin(a)*(rr-4));g.lineTo(cx+Math.cos(a)*(rr-18),cy+Math.sin(a)*(rr-18));g.stroke();
         g.fillStyle='#c9d3dd';g.font='18px monospace';g.textAlign='center';g.fillText(k,cx+Math.cos(a)*(rr-36),cy+Math.sin(a)*(rr-36)+6);}
-      const a=Math.PI+Math.PI*Math.min(30,Math.max(0,v))/30;g.strokeStyle=slip?'#ff5a50':'#ff8b47';g.lineWidth=6;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a)*(rr-12),cy+Math.sin(a)*(rr-12));g.stroke();
+      const a=Math.PI+Math.PI*Math.min(MX,Math.max(0,v))/MX;g.strokeStyle=slip?'#ff5a50':'#ff8b47';g.lineWidth=6;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a)*(rr-12),cy+Math.sin(a)*(rr-12));g.stroke();
       g.fillStyle='#e6ecf2';g.beginPath();g.arc(cx,cy,9,0,7);g.fill();
       g.font='bold 22px sans-serif';g.fillText(lb,cx,cy+42);g.font='bold 30px monospace';g.fillText(v.toFixed(1).replace('.',',')+' kN',cx,cy+80);
       if(slip){g.fillStyle='#ff5a50';g.font='bold 18px sans-serif';g.fillText('SCHLUPF',cx,cy-40);}});
@@ -1384,7 +1425,8 @@ function init3D(){
       v=clamp(v,0,1);l.mat.color.copy(cG).lerp(col,0.15+0.85*v);l.mat.emissive.copy(col).multiplyScalar(v*0.35);});
     ['VL','VR','HL','HR'].forEach(wh=>{const t=P.temp[wh];pkDisc[wh].material.emissive.setRGB(clamp((t-120)/250,0,1)*0.95,clamp((t-260)/300,0,1)*0.35,0);});
     const f=clamp(P.level/100,0.05,1);pkFluid.scale.y=f;pkFluid.position.y=0.895+0.025*f;}
-  function setPkw(on){pkG.visible=on;rig.visible=!on;if(on)stand.visible=false;}
+  function setPkw(on){pkG.visible=on;rig.visible=!on;if(on)stand.visible=false;if(!on)pkG.position.x=0;}
+  function setPkStand(on,axX){stand.visible=on;pkG.position.x=on?XR-axX:0;if(on&&D3.envName!=='werkstatt')setEnv('werkstatt',false);}
   window.__pkCheck=function(){scene.updateMatrixWorld(true);const vis=pkG.visible;pkG.visible=true;
     const boxes=pkObs.map(o=>({b:new THREE.Box3().setFromObject(o.m),id:o.id}));const out=[];
     const S_=pkLines.map(l=>{const n=Math.max(40,Math.round(l.curve.getLength()*200));const a=[];for(let i=0;i<=n;i++)a.push(l.curve.getPoint(i/n).clone());return a;});
@@ -1423,7 +1465,7 @@ function init3D(){
   r.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
   r.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const id=hit(e);if(id&&D3.onPick)D3.onPick(id);});
 
-  const VIEWS={pkw:[[4.6,2.3,3.8],[0,0.5,0]],pkwM:[[2.9,1.9,1.5],[1.2,0.8,0.05]],pkwR:[[1.9,0.75,2.3],[1.3,0.38,0.7]],pkwU:[[-2.8,-1.3,0.3],[0.3,0.32,0]],stand:[[0.6,1.7,4.8],[-3,0.35,0.6]],gesamt:[[-16,10.5,17.5],[-3.2,0.6,0]],zug:[[-3.5,4.2,5.2],[0.6,0.85,0]],anh:[[-12.5,4,5],[-8,0.8,0]],seite:[[-3,1.6,10.5],[-3,0.8,0]],unten:[[-2.6,-1.3,0.05],[-0.4,0.85,0]]};
+  const VIEWS={pkstand:[[0.3,1.3,3.4],[-3,0.25,0.6]],pkw:[[4.6,2.3,3.8],[0,0.5,0]],pkwM:[[2.9,1.9,1.5],[1.2,0.8,0.05]],pkwR:[[1.9,0.75,2.3],[1.3,0.38,0.7]],pkwU:[[-2.8,-1.3,0.3],[0.3,0.32,0]],stand:[[0.6,1.7,4.8],[-3,0.35,0.6]],gesamt:[[-16,10.5,17.5],[-3.2,0.6,0]],zug:[[-3.5,4.2,5.2],[0.6,0.85,0]],anh:[[-12.5,4,5],[-8,0.8,0]],seite:[[-3,1.6,10.5],[-3,0.8,0]],unten:[[-2.6,-1.3,0.05],[-0.4,0.85,0]]};
   let fly=null;
   function setView(k){const [c,t]=(k==='anh'&&D3.variant==='sattel')?[[-15,5.5,8.5],[-6.5,1.2,0]]:VIEWS[k];fly={p0:cam.position.clone(),p1:V(...c),t0:ctl.target.clone(),t1:V(...t),k:0};}
   function focus(id){const ms_=(parts[id]||[]).filter(isVis);if(!ms_.length)return;const b=new THREE.Box3();ms_.forEach(m=>b.expandByObject(m));const c=b.getCenter(new THREE.Vector3());
@@ -1480,7 +1522,7 @@ function init3D(){
     ctl.update();update(t);spinStep(fdt);r.render(scene,cam);
   }
   function setVariant(v){D3.variant=v;try{localStorage.setItem('dlb-var',v);}catch(e){}}
-  Object.assign(D3,{ok:true,r,cam,ctl,setView,focus,setFocus,setSel,size,frameLoop,pipes,parts,setEnv,setVariant,setStand,drawBoard,setPkw});
+  Object.assign(D3,{ok:true,r,cam,ctl,setView,focus,setFocus,setSel,size,frameLoop,pipes,parts,setEnv,setVariant,setStand,drawBoard,setPkw,setPkStand});
   if(window.ResizeObserver){new ResizeObserver(()=>size()).observe(document.body);}
   return true;
 }
@@ -1504,11 +1546,14 @@ function syncEnvBar(){document.querySelectorAll('.envbar').forEach(eb=>{segSet(e
 function applyView(){
   const pg=currentPage(); if(!pg) return;
   const v=pg.v; const is3=D3.on&&(v==='bench'||v==='bauteile'||v==='pkw');
-  if(D3.ok&&!(v==='pkw'&&is3)){D3.setPkw(false);D3._inPkw=false;}
+  if(D3.ok&&!(v==='pkw'&&is3)&&v!=='pkstand'){D3.setPkw(false);D3._inPkw=false;}
   if(D3.ok&&v!=='pruefstand'){D3.setStand(false);D3.spin=0;PS.run=false;}
   if(v==='pruefstand'){const box=$('#psBox');
     if(mount3D(box,'pruefstand')){D3.setFocus(null,null);D3.onPick=id=>{const c=byId(id);$('#psHint').textContent=c?c.name+': '+c.fn:'';};D3.setStand(true,psAxle().x);D3.setView('stand');}
     psRender();return;}
+  if(v==='pkstand'){const box=$('#pksBox');D3._inPkw=false;
+    if(mount3D(box,'pkstand')){D3.setFocus(null,null);D3.onPick=id=>{const c=PK_COMPS.find(x=>x.id===id);$('#pksHint').textContent=c?c.name+': '+c.fn:'';};D3.setPkw(true);D3.setPkStand(true,PKS_AX[PKS.ax].x);D3.setView('pkstand');}
+    pksRender();return;}
   document.querySelectorAll('.viewtg').forEach(el=>segSet(el,D3.on?'3d':'2d'));
   document.querySelectorAll('.svgbox').forEach(b=>{const svg=b.querySelector('svg.plan');const act=is3&&b.closest('section.view')&&!b.closest('section.view').hidden;
     if(!svg)return;svg.style.visibility=act?'hidden':'';b.classList.toggle('is3d',!!act);});
@@ -1800,7 +1845,7 @@ manual.addEventListener('change',()=>{
 
 let last=performance.now();
 function loop(t){const dt=clamp((t-last)/1000,0,0.1);last=t;let rem=dt;while(rem>0){const h=Math.min(0.02,rem);step(h);rem-=h;}
-  {let r2=dt;while(r2>0){const h=Math.min(0.02,r2);pkStep(h);r2-=h;}}pkEvents();pkRenderInst();
+  {let r2=dt;while(r2>0){const h=Math.min(0.02,r2);pkStep(h);r2-=h;}}pkEvents();pkRenderInst();pksTick(dt);pkTrack(dt);
   events();render();psTick(dt);if(D3.ok&&D3.host)D3.frameLoop(t/1000);requestAnimationFrame(loop);}
 syncCtl();logMsg('Bereit: Motor aus, Feststellbremse gezogen, Anhänger gekuppelt.');
 requestAnimationFrame(loop);
@@ -1937,9 +1982,10 @@ let ordSel='W1';
 function orderSteps(o){return o.steps;}
 function orderMark(key){if(!WO.active)return;const o=ORDERS.find(x=>x.id===WO.active);if(WO.done.has(key))return;WO.done.add(key);
   const st=o.steps.find(s=>s[0]===key);if(st){logMsg('Auftrag '+o.id+': ✓ '+st[1]);}ordRender();ordBanner();}
-function ordBanner(){const b=$('#orderBanner');if(!WO.active){b.hidden=true;return;}const o=ORDERS.find(x=>x.id===WO.active);
+function ordBanner(){const b=$('#orderBanner');if(!WO.active){if(typeof PWO!=='undefined'&&PWO.active)return pkoBanner();b.hidden=true;return;}b.href='#auftraege';const o=ORDERS.find(x=>x.id===WO.active);
   const n=o.steps.filter(s=>WO.done.has(s[0])).length;b.hidden=false;b.textContent=`Auftrag ${o.id} läuft · ${n}/${o.steps.length} Schritte`;}
 function ordStart(o){
+  if(typeof PWO!=='undefined'&&PWO.active)pkoAbort('Pkw-Auftrag pausiert, Lkw-Auftrag angenommen.');
   if(D3.ok)D3.setVariant(o.fz);else{D3.variant=o.fz;try{localStorage.setItem('dlb-var',o.fz);}catch(e){}}
   if(typeof syncEnvBar==='function')syncEnvBar();
   const st=freshState(Object.assign({fault:o.faults[0],fault2:o.faults[1]||null,ebs:o.ebs},...o.faults.map(faultTweaks)));
@@ -2016,6 +2062,9 @@ const PK_LINES=[
  {k:'cable',p:[[550,385],[700,385],[700,470]]},
 ];
 const PK_FAULTS=[
+ {id:'scheibeVL',name:'Bremsscheibe vorne links verzogen',report:'„Beim Bremsen aus höherem Tempo flattert das Lenkrad, das Pedal pulsiert.“',hint:'Auf dem Prüfstand an der Vorderachse eine gleichbleibende Pedalkraft halten und die Anzeige beobachten.',explain:'Die Scheibe hat Seitenschlag bzw. Dickenschwankung. Bei jeder Radumdrehung schwankt die Bremskraft, das spürt man im Lenkrad und Pedal. Der Prüfstand zeigt es als Unrundheit.',fix:'Scheiben und Beläge achsweise erneuern, Radnabe auf Schlag und Rost prüfen, Radschrauben mit vorgeschriebenem Drehmoment anziehen.'},
+ {id:'hbSeilR',name:'Handbremsseil hinten rechts gerissen',report:'„Am Hang rollt das Auto mit angezogener Handbremse langsam weg.“',hint:'Hinterachse auf den Prüfstand, Handbremse anziehen und links mit rechts vergleichen.',explain:'Das Seil zum rechten Hinterrad ist gerissen oder ausgehängt. Nur links wirkt die Feststellbremse, die Abbremsung reicht nicht und die Differenz ist sehr groß.',fix:'Seil ersetzen, Feststellbremse nach Herstellervorgabe einstellen.'},
+ {id:'kolbenHR',name:'Bremskolben hinten rechts schwergängig',report:'„Hinten rechts sieht die Bremse anders aus als links, das Auto bremst etwas schief.“',hint:'Miss die Hinterachse auf dem Prüfstand und vergleiche die Bremskraft links und rechts.',explain:'Der Kolben im Sattel bewegt sich schwer, die Beläge werden nur schwach angedrückt. Hinten rechts entsteht deutlich weniger Bremskraft, die Differenz an der Achse ist zu groß.',fix:'Sattel überholen oder tauschen, Führungen reinigen, Beläge prüfen.'},
  {id:'luft',name:'Luft im Bremssystem',report:'„Das Pedal fühlt sich weich und schwammig an. Wenn ich mehrmals pumpe, wird es etwas besser.“',hint:'Vergleiche Pedalweg und Druck bei gleicher Pedalkraft. Was passiert direkt nach „Pumpen“?',explain:'Luft lässt sich zusammendrücken, Bremsflüssigkeit nicht. Ein Teil des Pedalwegs geht dafür verloren, das Pedal wird weich und der Druck baut sich spät auf.',fix:'Anlage nach Herstellervorgabe entlüften (oft mit Diagnosegerät wegen ABS-Aggregat), Ursache (Undichtigkeit, leerer Behälter) beheben.'},
  {id:'wasser',name:'Bremsflüssigkeit überaltert (zu viel Wasser)',report:'„Bei der Passabfahrt ist das Pedal plötzlich fast bis zum Boden durchgefallen. Nach einer Pause war wieder alles normal.“',hint:'Im kalten Zustand ist alles unauffällig. Mach eine Bergabfahrt und beobachte die Bremsentemperatur und den Siedepunkt.',explain:'Bremsflüssigkeit nimmt mit der Zeit Wasser auf. Dadurch sinkt der Siedepunkt. Bei heißen Bremsen bilden sich Dampfblasen, die sich wie Luft zusammendrücken lassen: Das Pedal fällt durch.',fix:'Bremsflüssigkeit wechseln (meist alle 2 Jahre nach Herstellervorgabe), Wassergehalt bzw. Siedepunkt mit Prüfgerät messen.'},
  {id:'leckHL',name:'Bremsleitung hinten links undicht',report:'„Das Pedal geht weiter durch als sonst, und die rote Bremsen-Warnleuchte war kurz an. Unter dem Auto ist ein feuchter Fleck.“',hint:'Beobachte Kreis 1 und Kreis 2 getrennt und den Flüssigkeitsstand. Welche Räder bremsen noch, je nach Kreisaufteilung?',explain:'Ein Kreis verliert Flüssigkeit und baut keinen Druck mehr auf. Der Tandem-Hauptbremszylinder sorgt dafür, dass der andere Kreis weiterbremst. Pedalweg länger, Bremsweg deutlich länger, bei X-Aufteilung zieht das Auto nicht stark zur Seite.',fix:'Leitung erneuern, Anlage befüllen und entlüften. Nicht weiterfahren.'},
@@ -2028,18 +2077,18 @@ const PK_FAULTS=[
 const DOT={DOT3:[205,140],DOT4:[230,155],'DOT5.1':[260,180]};
 const MU={trocken:1.0,nass:0.6,glatt:0.15};
 let P;
-function pkFresh(o={}){return Object.assign({motor:true,force:0,split:'X',dot:'DOT4',road:'trocken',hb:false,vac:0.7,k1:0,k2:0,w:{VL:0,VR:0,HL:0,HR:0},F:{VL:0,VR:0,HL:0,HR:0},travel:0,level:100,water:1.0,temp:{VL:35,VR:35,HL:35,HR:35},pad:10,fault:null,lock:false,absAct:false,vapor:false,pumpT:0,sink:0,drive:false,descent:0,decel:0,lastForce:0},o);}
+function pkFresh(o={}){return Object.assign({motor:true,force:0,split:'X',dot:'DOT4',road:'trocken',hb:false,vac:0.7,k1:0,k2:0,w:{VL:0,VR:0,HL:0,HR:0},F:{VL:0,VR:0,HL:0,HR:0},travel:0,level:100,water:1.0,temp:{VL:35,VR:35,HL:35,HR:35},pad:10,fault:null,fault2:null,t:0,lock:false,absAct:false,vapor:false,pumpT:0,sink:0,drive:false,descent:0,decel:0,lastForce:0},o);}
 P=pkFresh();
-const pkHas=id=>P.fault===id;
+const pkHas=id=>P.fault===id||P.fault2===id;
 function pkCirc(wh){const x={VL:1,HR:1,VR:2,HL:2},ii={VL:1,VR:1,HL:2,HR:2};return (P.split==='X'?x:ii)[wh];}
 function pkStep(dt){
   // Unterdruck
   const vT=(P.motor&&!pkHas('bkv'))?0.7:(pkHas('bkv')?0.04:P.vac);
   if(P.motor||pkHas('bkv'))P.vac+= (vT-P.vac)*Math.min(1,1.2*dt);
   if(P.force>P.lastForce)P.vac=Math.max(0,P.vac-(P.force-P.lastForce)*0.0006);
-  P.lastForce=P.force;
+  P.lastForce=P.force;P.t+=dt;
   // Bergabfahrt
-  if(P.descent>0){P.descent-=dt;P.drive=true;if(P.descent<=0){P.force=0;logPk('Bergabfahrt beendet.');syncPk();}}
+  if(P.descent>0){P.descent-=dt;P.drive=true;if(P.descent<=0){P.force=0;logPk('Bergabfahrt beendet.');pkoMark('descent');syncPk();}}
   const boost=1+4.5*clamp(P.vac/0.7,0,1);
   let p=P.force*4*boost/44.5;
   // Luft
@@ -2069,7 +2118,9 @@ function pkStep(dt){
     P.w[wh]=pw;
     let F=pw*(wh[0]==='V'?0.05:0.03);
     if(wh[0]==='V'&&P.pad<2)F*=0.75;
-    if(wh[0]==='H'&&P.hb)F+=1.3;
+    if(wh==='HR'&&pkHas('kolbenHR'))F*=0.45;
+    if(wh[0]==='H'&&P.hb&&!(wh==='HR'&&pkHas('hbSeilR')))F+=1.3;
+    if(wh==='VL'&&pkHas('scheibeVL')&&F>0.2)F*=1+0.22*Math.sin(P.t*2*Math.PI*1.3);
     const lim=m*g*(wh[0]==='V'?0.29:0.21)*mu/1000;
     if(F>lim){if(!pkHas('absSensor')){F=lim*0.97;absAct=true;}else{F=lim*0.75;anyLock=true;}}
     P.F[wh]=F;
@@ -2083,7 +2134,7 @@ function pkStep(dt){
 }
 const PK_BARS=[['Pedalkraft','force','N',500],['Pedalweg','travel','%',100],['Unterdruck','vac','bar',0.8],['Kreis 1','k1','bar',150],['Kreis 2','k2','bar',150],['Verzögerung','decel','m/s²',10],['Bremse max.','tmax','°C',400],['Flüssigkeit','level','%',100]];
 const PK_LAMPS=[['brake','Bremse','red'],['abs','ABS','amb'],['pad','Beläge','amb'],['absAct','ABS regelt','grn'],['lock','Räder blockieren','red'],['vapor','Pedal fällt durch','red']];
-function pkStatus(){const s=[];if(Math.abs(P.pull)>0.6&&P.decel>1)s.push('Fahrzeug zieht nach '+(P.pull>0?'links':'rechts'));if(pkHas('belag')&&P.force>10)s.push('Quietschen und Schleifen vorne');
+function pkStatus(){const s=[];if(pkHas('scheibeVL')&&P.force>20&&P.drive)s.push('Lenkrad flattert');if(Math.abs(P.pull)>0.6&&P.decel>1)s.push('Fahrzeug zieht nach '+(P.pull>0?'links':'rechts'));if(pkHas('belag')&&P.force>10)s.push('Quietschen und Schleifen vorne');
   if(pkHas('sattelFest')&&P.drive)s.push('Brandgeruch vorne rechts');if(P.decel>0.3&&P.force>5){const v=100/3.6;s.push('Bremsweg aus 100 km/h ≈ '+Math.round(v*v/(2*P.decel))+' m');}return s.join(' · ')||'–';}
 function pkRenderInst(){
   const tmax=Math.max(...Object.values(P.temp));const vals={force:P.force,travel:P.travel,vac:P.vac,k1:P.k1,k2:P.k2,decel:P.decel,tmax,level:P.level};
@@ -2124,9 +2175,9 @@ function buildPkPlan(svg){
 }
 const planPk=buildPkPlan($('#planPkw'));
 let pkSel=null;
-function pkPick(id){const c=PK_COMPS.find(x=>x.id===id);if(!c)return;if(pkSel&&planPk.comps[pkSel])planPk.comps[pkSel].g.classList.remove('sel');pkSel=id;planPk.comps[id].g.classList.add('sel');
+function pkPick(id){const c=PK_COMPS.find(x=>x.id===id);if(!c)return;if(id==='p_res'){pkoMark('level');logPk('Flüssigkeitsstand: '+Math.round(P.level)+' %'+(P.level<40?' (unter MIN)':' (in Ordnung)')+'.');}if(/^p_[vh][lr]$/.test(id)){pkoMark('pad');logPk('Bremse '+id.slice(2).toUpperCase()+': Belag '+fmt(id[2]==='v'?P.pad:8)+' mm, Temperatur '+Math.round(P.temp[id.slice(2).toUpperCase()])+' °C.');}if(pkSel&&planPk.comps[pkSel])planPk.comps[pkSel].g.classList.remove('sel');pkSel=id;planPk.comps[id].g.classList.add('sel');
   if(D3.ok)D3.setSel(id);const el=$('#pkInfo');el.innerHTML='<span class="lbl">Bauteil Pkw</span><h3></h3><dl><dt class="lbl">Aufgabe</dt><dd data-k="fn"></dd><dt class="lbl">Merke</dt><dd data-k="merke"></dd><dt class="lbl">Typischer Fehler</dt><dd data-k="fehler"></dd></dl>';el.querySelector('h3').textContent=c.name;el.querySelectorAll('dd').forEach(d=>d.textContent=c[d.dataset.k]);}
-function logPk(t){const el=$('#pkLog');const d=document.createElement('div');d.textContent=new Date().toTimeString().slice(0,8)+'  '+t;el.prepend(d);while(el.children.length>40)el.lastChild.remove();}
+function logPk(t){['pkLog','pksLog'].forEach(i=>{const el=document.getElementById(i);if(!el)return;const d=document.createElement('div');d.textContent=new Date().toTimeString().slice(0,8)+'  '+t;el.prepend(d);while(el.children.length>40)el.lastChild.remove();});}
 const pkPrev={};
 function pkEvents(){const ev={vapor:[P.vapor,'Dampfblasen: Bremsflüssigkeit siedet bei '+Math.round(P.Tb||0)+' °C. Das Pedal fällt durch!','Bremsen abgekühlt, Dampfblasen kondensiert.'],
   lock:[P.lock,'Räder blockieren, das Fahrzeug ist nicht mehr lenkbar.','Räder drehen wieder.'],absAct:[P.absAct,'ABS regelt: Pedal pulsiert, Fahrzeug bleibt lenkbar.','ABS-Regelung beendet.'],
@@ -2151,10 +2202,10 @@ $('#pkReset').addEventListener('click',()=>{P=pkFresh({fault:P.fault,split:P.spl
 let pkCur=null,pkFails=0,pkStats={solved:0,fails:0};
 $('#pkDiag').innerHTML='<option value="">Bitte wählen …</option>'+PK_FAULTS.map(f=>`<option value="${f.id}">${f.name}</option>`).join('');
 $('#pkManual').innerHTML='<option value="">Kein Fehler</option>'+PK_FAULTS.map(f=>`<option value="${f.id}">${f.name}</option>`).join('');
-function pkScenario(id){const o={fault:id};if(id==='wasser')o.water=4.5;if(id==='belag')o.pad=1.8;if(id==='leckHL')o.level=70;return pkFresh(o);}
+function pkScenario(id){pkoAbort('Pkw-Auftrag pausiert: Fehler in der Fehlersuche eingebaut.');PKS.data={};PKS.run=false;const o={fault:id};if(id==='wasser')o.water=4.5;if(id==='belag')o.pad=1.8;if(id==='leckHL')o.level=70;return pkFresh(o);}
 function pkFb(cls,h){$('#pkFb').innerHTML=`<div class="fb ${cls}">${h}</div>`;}
 const pkSolve=f=>`<b>${f.name}.</b> ${f.explain}<br><b>Abhilfe:</b> ${f.fix}`;
-$('#pkNew').addEventListener('click',()=>{const pool=PK_FAULTS.filter(f=>!pkCur||f.id!==pkCur.id);pkCur=pool[Math.floor(Math.random()*pool.length)];pkFails=0;
+$('#pkNew').addEventListener('click',()=>{pkoAbort('Pkw-Auftrag pausiert: neuer Fehler in der Fehlersuche.');const pool=PK_FAULTS.filter(f=>!pkCur||f.id!==pkCur.id);pkCur=pool[Math.floor(Math.random()*pool.length)];pkFails=0;
   P=pkScenario(pkCur.id);syncPk();$('#pkLog').innerHTML='';logPk('Neuer Kunde in der Werkstatt.');$('#pkReport').hidden=false;$('#pkReport').textContent='Kunde: '+pkCur.report;
   $('#pkDiagWrap').hidden=false;$('#pkCheck').hidden=false;$('#pkGive').hidden=false;$('#pkFb').innerHTML='';$('#pkDiag').value='';$('#pkManual').value='';});
 $('#pkCheck').addEventListener('click',()=>{if(!pkCur)return;const v=$('#pkDiag').value;if(!v){pkFb('hint','Wähle zuerst eine Diagnose aus.');return;}
@@ -2167,6 +2218,118 @@ $('#pkManual').addEventListener('change',e=>{const id=e.target.value||null;pkEnd
   if(id){const f=PK_FAULTS.find(x=>x.id===id);pkFb('hint',pkSolve(f)+'<br><b>So erkennst du ihn:</b> '+f.hint);logPk('Fehler aktiviert: '+f.name);}else{$('#pkFb').innerHTML='';logPk('Fahrzeug ohne Fehler.');}});
 syncPk();logPk('Pkw bereit: Motor läuft, Bremsen kalt.');
 $('#pkInfo').innerHTML='<span class="lbl">So geht’s</span><p>Pedalkraft einstellen und beobachten, wie Druck, Pedalweg und Verzögerung reagieren. Mit „Fährt“ und „Bergabfahrt“ werden die Bremsen heiß. Bauteil im Plan anklicken für die Erklärung.</p>';
+
+
+/* ---------- Pkw: Prüfstand ---------- */
+const PKS={ax:'VA',run:false,data:{},t:0,win:[],lastF:0,live:{L:0,R:0,slipL:false,slipR:false},bt:0};
+const PKS_AX={VA:{n:'Vorderachse',x:1.35,w:['VL','VR'],k:0.05,load:435},HA:{n:'Hinterachse',x:-1.35,w:['HL','HR'],k:0.03,load:315,fs:true}};
+function pkWheelForce(wh){let F=P.w[wh]*(wh[0]==='V'?0.05:0.03);
+  if(wh[0]==='V'&&P.pad<2)F*=0.75;
+  if(wh==='HR'&&pkHas('kolbenHR'))F*=0.45;
+  if(wh[0]==='H'&&P.hb&&!(wh==='HR'&&pkHas('hbSeilR')))F+=1.3;
+  if(wh==='VL'&&pkHas('scheibeVL')&&F>0.2)F*=1+0.22*Math.sin(P.t*2*Math.PI*1.3);
+  return F;}
+function pksTick(dt){
+  const A=PKS_AX[PKS.ax];let L=0,R=0,slipL=false,slipR=false;
+  if(PKS.run){PKS.t+=dt;const Fmax=A.load*9.81*0.6/1000;
+    L=0.08+pkWheelForce(A.w[0]);R=0.08+pkWheelForce(A.w[1]);
+    slipL=L>Fmax;slipR=R>Fmax;if(slipL)L=Fmax;if(slipR)R=Fmax;
+    const d=PKS.data[PKS.ax]=PKS.data[PKS.ax]||{rrL:null,rrR:null,FL:0,FR:0,f:0,ov:0,slip:false,fsL:0,fsR:0,fsSlip:false};
+    if(P.force<2&&!P.hb){d.rrL=L;d.rrR=R;}
+    if(!P.hb&&P.force>10&&L+R>d.FL+d.FR){d.FL=L;d.FR=R;d.f=P.force;if(slipL||slipR)d.slip=true;}
+    if(!P.hb&&P.force>30&&d.FL>0.5)pkoMark('pks:'+PKS.ax);
+    if(A.fs&&P.hb&&P.force<2){d.fsL=Math.max(d.fsL,L);d.fsR=Math.max(d.fsR,R);if(slipL||slipR)d.fsSlip=true;if(d.fsL+d.fsR>0.5)pkoMark('pks:FS');}
+    const steady=Math.abs(P.force-PKS.lastF)<0.5&&P.force>20&&!P.hb;PKS.lastF=P.force;
+    if(steady){PKS.win.push([L,R,PKS.t]);while(PKS.win.length&&PKS.t-PKS.win[0][2]>1.6)PKS.win.shift();
+      if(PKS.win.length>4&&PKS.t-PKS.win[0][2]>=1.2){const ov=[0,1].map(k=>{const v=PKS.win.map(w=>w[k]);const mx=Math.max(...v),mn=Math.min(...v);return mx>0.3?(mx-mn)/mx:0;});d.ov=Math.max(d.ov,...ov);pkoMark('pks:ov');}}
+    else PKS.win=[];
+    if((slipL||slipR)&&!P.hb){PKS.run=false;D3.spin=0;logPk('Prüfstand: Schlupfabschaltung '+(slipL?'links':'rechts')+' ('+A.n+'), Blockiergrenze erreicht.');pksRender();}
+  }
+  PKS.live={L,R,slipL,slipR};
+  PKS.bt+=dt;if(PKS.bt>0.1){PKS.bt=0;pksLive();}
+}
+function pksLive(){const l=PKS.live,mx=Math.max(l.L,l.R),diff=mx>0.3?Math.round(Math.abs(l.L-l.R)/mx*100):'–';
+  $('#pksL').textContent=fmt(l.L);$('#pksR').textContent=fmt(l.R);$('#pksD').textContent=diff+(diff==='–'?'':' %');$('#pksF').textContent=Math.round(P.force);
+  ['L','R'].forEach(k=>{const n=$('#pksN'+k);const v=k==='L'?l.L:l.R;n.setAttribute('transform',`rotate(${-90+180*Math.min(5,Math.max(0,v))/5} ${k==='L'?80:240} 92)`);n.setAttribute('stroke',(k==='L'?l.slipL:l.slipR)?'var(--red)':'var(--brake)');});
+  if(document.activeElement!==$('#pksForce'))$('#pksForce').value=Math.round(P.force);$('#pksForcev').textContent=Math.round(P.force)+' N';
+  if(D3.ok&&D3.drawBoard&&D3.host&&D3.mode==='pkstand')D3.drawBoard({L:l.L,R:l.R,slipL:l.slipL,slipR:l.slipR,max:5,label:'Pkw · '+PKS_AX[PKS.ax].n+(PKS.run?' · läuft':' · Rollen stehen'),diff,p:Math.round(P.force)+' N'});
+  if(PKS.run||PKS._dirty){PKS._dirty=false;pksTable();}}
+function pksTable(){const m=1500*9.81/1000,pc=v=>Math.round(v*100)+' %',ok=b=>b?'<span class="ok">✓</span>':'<span class="bad">✗</span>';let sum=0,done=0;
+  $('#pksTable tbody').innerHTML=['VA','HA'].map(ax=>{const d=PKS.data[ax];let diff=null;if(d&&d.FL){const mx=Math.max(d.FL,d.FR);diff=Math.abs(d.FL-d.FR)/mx;sum+=d.FL+d.FR-(d.rrL||0.08)-(d.rrR||0.08);done++;}
+    return `<tr${ax===PKS.ax?' class="cur"':''}><td>${ax}</td><td class="num">${d&&d.rrL!=null?fmt(d.rrL)+' / '+fmt(d.rrR):'–'}</td><td class="num">${d&&d.FL?fmt(d.FL)+' / '+fmt(d.FR):'–'}${d&&d.slip?' <small>B</small>':''}</td><td class="num">${diff!=null?pc(diff)+' '+ok(diff<=0.25):'–'}</td><td class="num">${d&&d.ov?pc(d.ov):'–'}</td></tr>`;}).join('');
+  const ha=PKS.data.HA,fs=ha&&(ha.fsL+ha.fsR)>0?{z:(ha.fsL+ha.fsR-0.16)/m,slip:ha.fsSlip,diff:Math.abs(ha.fsL-ha.fsR)/Math.max(ha.fsL,ha.fsR)}:null;
+  const z=sum/m;
+  $('#pksRes').innerHTML=`<div class="psres"><span>Betriebsbremse</span><b>${done===2?pc(z)+' '+ok(z>=0.5):'VA und HA messen'}</b><small>Richtwert ≥ 50 %, je nach Erstzulassung höher (Anlage 1 der HU-Bremsenrichtlinie)</small></div>
+   <div class="psres"><span>Feststellbremse</span><b>${fs?pc(fs.z)+' '+ok(fs.z>=0.16||fs.slip)+' · Diff '+pc(fs.diff):'HA mit angezogener Handbremse messen'}</b><small>Soll ≥ 16 % oder Blockiergrenze</small></div>`;}
+function pksRender(){segSet($('#pksAxle'),PKS.ax);segSet($('#pksHb'),P.hb?'1':'0');$('#pksRun').textContent=PKS.run?'Rollen stoppen':'Rollen starten';$('#pksRun').classList.toggle('ghost',PKS.run);PKS._dirty=true;pksLive();}
+(function(){const g=$('#pksGauge');
+  [[80,'L'],[240,'R']].forEach(([cx,k])=>{const cy=92,r=70;g.insertAdjacentHTML('beforeend',`<path d="M${cx-r},${cy} A${r},${r} 0 0 1 ${cx+r},${cy}" fill="none" stroke="var(--dashmuted)" stroke-width="2"/>`);
+    for(let v=0;v<=5;v++){const a=Math.PI+Math.PI*v/5;g.insertAdjacentHTML('beforeend',`<line x1="${cx+Math.cos(a)*(r-2)}" y1="${cy+Math.sin(a)*(r-2)}" x2="${cx+Math.cos(a)*(r-10)}" y2="${cy+Math.sin(a)*(r-10)}" stroke="var(--dashink)" stroke-width="1.5"/><text x="${cx+Math.cos(a)*(r-22)}" y="${cy+Math.sin(a)*(r-22)+4}" text-anchor="middle" font-size="10">${v}</text>`);}
+    g.insertAdjacentHTML('beforeend',`<line id="pksN${k}" x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-62}" stroke="var(--brake)" stroke-width="3.5" stroke-linecap="round" transform="rotate(-90 ${cx} ${cy})"/><circle cx="${cx}" cy="${cy}" r="5" fill="var(--dashink)"/><text x="${cx}" y="${cy+18}" text-anchor="middle" font-size="11">${k==='L'?'links':'rechts'} · kN</text>`);});
+  segInit($('#pksAxle'),v=>{PKS.ax=v;PKS.run=false;D3.spin=0;if(D3.ok&&D3.host&&D3.mode==='pkstand'){D3.setPkStand(true,PKS_AX[v].x);D3.setView('pkstand');}pksRender();});
+  segInit($('#pksHb'),v=>{P.hb=v==='1';syncPk();logPk('Handbremse '+(P.hb?'angezogen.':'gelöst.'));pksRender();});
+  $('#pksRun').addEventListener('click',()=>{PKS.run=!PKS.run;D3.spin=PKS.run?1:0;PKS.win=[];
+    logPk('Prüfstand: Rollen '+(PKS.run?'gestartet':'gestoppt')+' ('+PKS_AX[PKS.ax].n+').');pksRender();});
+  $('#pksForce').addEventListener('input',e=>{P.force=+e.target.value;syncPk();});
+  $('#pksClear').addEventListener('click',()=>{PKS.data={};PKS.run=false;D3.spin=0;pksRender();logPk('Prüfprotokoll Pkw zurückgesetzt.');});
+  pksRender();})();
+
+/* ---------- Pkw: Werkstattaufträge ---------- */
+const PK_ORDERS=[
+ {id:'P1',title:'Auto zieht nach rechts und riecht verbrannt',kunde:'Familie Yilmaz',faults:['sattelFest'],text:'„Nach der Fahrt riecht es vorne rechts verbrannt, und das Auto zieht leicht nach rechts.“',steps:[['pks:VA','Vorderachse auf dem Prüfstand gemessen (Rollwiderstand)'],['pad','Bremse vorne angesehen (Sattel im Plan angeklickt)']]},
+ {id:'P2',title:'Pedal weich nach Bremsenreparatur',kunde:'Autohaus Lindner',faults:['luft'],text:'„Wir haben letzte Woche einen Sattel getauscht. Seitdem ist das Pedal weich, nach Pumpen etwas besser.“',steps:[['level','Flüssigkeitsstand geprüft'],['hold','Pedal 8 s mit gleicher Kraft gehalten'],['pks:VA','Vorderachse auf dem Prüfstand gemessen']]},
+ {id:'P3',title:'Lenkrad flattert beim Bremsen',kunde:'Pflegedienst Sonnenschein',faults:['scheibeVL'],text:'„Beim Bremsen aus höherem Tempo flattert das Lenkrad, das Pedal pulsiert leicht.“',steps:[['pks:VA','Vorderachse auf dem Prüfstand gemessen'],['pks:ov','Unrundheit bei gleichbleibender Pedalkraft gemessen']]},
+ {id:'P4',title:'Handbremse hält am Berg nicht',kunde:'Herr Brandt',faults:['hbSeilR'],text:'„Am Hang rollt das Auto mit angezogener Handbremse langsam weg.“',steps:[['pks:FS','Feststellbremse auf dem Prüfstand gemessen']]},
+ {id:'P5',title:'Bremspedal steinhart',kunde:'Frau Kowalski',faults:['bkv'],text:'„Ich muss mit voller Kraft aufs Pedal, damit das Auto überhaupt bremst.“',steps:[['bkv','Bremskraftverstärker geprüft (Motor aus, pumpen, Pedal halten, Motor starten)']]},
+ {id:'P6',title:'Hauptuntersuchung vorbereiten',kunde:'Taxi Schulz',faults:['kolbenHR','wasser'],text:'„Bitte vor der HU durchsehen. Neulich am Pass war das Pedal komisch, und hinten rechts scheint die Bremse schwach.“',steps:[['pks:VA','VA gemessen'],['pks:HA','HA gemessen'],['pks:FS','Feststellbremse gemessen'],['descent','Bergabfahrt (Dauerbremsung) gemacht']]},
+ {id:'P7',title:'Pedal sinkt an der Ampel',kunde:'Fahrschule Neumann',faults:['hbz'],text:'„Wenn ich an der Ampel stehe und bremse, wandert das Pedal langsam nach unten.“',steps:[['hold','Pedal 8 s mit gleicher Kraft gehalten'],['level','Flüssigkeitsstand geprüft']]},
+ {id:'P8',title:'ABS-Leuchte und blockierende Räder',kunde:'Lieferdienst Fix',faults:['absSensor'],text:'„Die ABS-Leuchte ist an. Bei Regen haben bei einer Notbremsung die Räder blockiert.“',steps:[['vollbr','Vollbremsung auf nasser oder glatter Fahrbahn gemacht']]},
+];
+const PWO={active:null,done:new Set(),fails:0,start:0};
+let PK_RES={};try{PK_RES=JSON.parse(localStorage.getItem('dlb-pkorders')||'{}');}catch(e){}
+let pkoSel='P1';
+function pkoMark(key){if(!PWO.active)return;const o=PK_ORDERS.find(x=>x.id===PWO.active);if(PWO.done.has(key))return;PWO.done.add(key);const st=o.steps.find(s=>s[0]===key);if(st)logPk('Auftrag '+o.id+': ✓ '+st[1]);pkoRender();pkoBanner();}
+function pkoBanner(){if(!PWO.active){if(typeof ordBanner==='function')ordBanner();return;}const o=PK_ORDERS.find(x=>x.id===PWO.active);const b=$('#orderBanner');const n=o.steps.filter(s=>PWO.done.has(s[0])).length;
+  b.hidden=false;b.href='#pkw-auftraege';b.textContent=`Pkw-Auftrag ${o.id} läuft · ${n}/${o.steps.length} Schritte`;}
+function pkoAbort(msg){if(!PWO.active)return;logPk(msg||('Auftrag '+PWO.active+' abgebrochen.'));PWO.active=null;$('#orderBanner').href='#auftraege';pkoRender();pkoBanner();}
+function pkTweaks(id){const o={};if(id==='wasser')o.water=4.5;if(id==='belag')o.pad=1.8;if(id==='leckHL')o.level=70;return o;}
+function pkoStart(o){if(typeof orderAbort==='function'&&WO.active)orderAbort('Lkw-Auftrag pausiert, Pkw-Auftrag angenommen.');
+  P=pkFresh(Object.assign({fault:o.faults[0],fault2:o.faults[1]||null},...o.faults.map(pkTweaks)));PKS.data={};PKS.run=false;D3.spin=0;syncPk();pksRender();pkEnd();
+  PWO.active=o.id;PWO.done=new Set();PWO.fails=0;PWO.start=Date.now();PKT.hold=0;PKT.bkv=0;$('#pkLog').innerHTML='';logPk('Pkw-Auftrag '+o.id+' angenommen: '+o.title+'.');pkoRender();pkoBanner();}
+function pkoRender(){
+  $('#polist').innerHTML=PK_ORDERS.map(o=>{const r=PK_RES[o.id],act=PWO.active===o.id;return `<button class="ocard${o.id===pkoSel?' sel':''}" data-id="${o.id}"><span class="oid">${o.id}</span><span class="ot">${o.title}<small>${o.kunde} · ${o.faults.length} Befund${o.faults.length>1?'e':''}</small></span><span class="ost ${act?'run':r?'ok':''}">${act?'läuft':r?r.score+' P.':'offen'}</span></button>`;}).join('');
+  $('#polist').querySelectorAll('.ocard').forEach(b=>b.onclick=()=>{pkoSel=b.dataset.id;pkoRender();});
+  const o=PK_ORDERS.find(x=>x.id===pkoSel),act=PWO.active===o.id,r=PK_RES[o.id],D=$('#podetail');
+  D.innerHTML=`<div class="ohead"><span class="lbl">Pkw-Werkstattauftrag ${o.id}</span><h2></h2><dl class="ometa"><dt>Kunde</dt><dd>${o.kunde}</dd><dt>Fahrzeug</dt><dd>Pkw, hydraulische Zweikreis-Bremsanlage mit ABS</dd><dt>Befunde</dt><dd>${o.faults.length} Fehler versteckt</dd></dl></div>
+   <div class="report">${o.text}</div><span class="lbl">Pflicht-Arbeitsschritte</span>
+   <ul class="osteps">${o.steps.map(s=>`<li class="${act&&PWO.done.has(s[0])?'done':''}">${s[1]}</li>`).join('')}</ul>
+   ${act?`<div class="btnrow"><a class="btn ghost" href="#pkw">Zum Pkw-Simulator</a><a class="btn ghost" href="#pkw-pruefstand">Zum Pkw-Prüfstand</a></div>
+   <span class="lbl">Befund (alle zutreffenden Fehler ankreuzen)</span><div class="odiag">${PK_FAULTS.map(f=>`<label><input type="checkbox" value="${f.id}"> ${f.name}</label>`).join('')}</div>
+   <div class="btnrow"><button class="btn" id="poDone">Auftrag abschließen</button><button class="btn ghost" id="poAbort">Abbrechen</button></div>`
+   :`<div class="btnrow"><button class="btn" id="poStart">${r?'Erneut bearbeiten':'Auftrag annehmen'}</button></div>${r?`<p class="note">Zuletzt erledigt: ${r.score} Punkte, ${r.fails} Fehlversuch${r.fails===1?'':'e'}, ${r.min} min.</p>`:''}`}<div id="pofb"></div>`;
+  D.querySelector('h2').textContent=o.title;
+  if($('#poStart'))$('#poStart').onclick=()=>{if(PWO.active&&PWO.active!==o.id)pkoAbort();pkoStart(o);};
+  if($('#poAbort'))$('#poAbort').onclick=()=>pkoAbort();
+  if($('#poDone'))$('#poDone').onclick=()=>{const miss=o.steps.filter(s=>!PWO.done.has(s[0]));if(miss.length){$('#pofb').innerHTML=`<div class="fb hint">Es fehlen noch Arbeitsschritte: ${miss.map(s=>s[1]).join(', ')}.</div>`;return;}
+    const sel=[...D.querySelectorAll('.odiag input:checked')].map(i=>i.value);if(!sel.length){$('#pofb').innerHTML='<div class="fb hint">Kreuze mindestens einen Befund an.</div>';return;}
+    if(o.faults.every(f=>sel.includes(f))&&sel.length===o.faults.length){const score=Math.max(0,100-PWO.fails*20),min=Math.max(1,Math.round((Date.now()-PWO.start)/60000));
+      PK_RES[o.id]={score,fails:PWO.fails,min};try{localStorage.setItem('dlb-pkorders',JSON.stringify(PK_RES));}catch(e){}
+      const ex=o.faults.map(id=>pkSolve(PK_FAULTS.find(f=>f.id===id))).join('<br><br>');PWO.active=null;$('#orderBanner').href='#auftraege';pkoBanner();logPk('Pkw-Auftrag '+o.id+' abgeschlossen: '+score+' Punkte.');pkoRender();
+      $('#pofb').innerHTML=`<div class="fb ok"><b>Auftrag erledigt: ${score} Punkte.</b><br>${ex}</div>`;}
+    else{PWO.fails++;const wrong=sel.filter(s=>!o.faults.includes(s)).length,missing=o.faults.filter(f=>!sel.includes(f)).length;
+      let msg=`Befund stimmt noch nicht (${PWO.fails}. Fehlversuch). `+(wrong?(wrong>1?`${wrong} angekreuzte Fehler liegen nicht vor. `:'1 angekreuzter Fehler liegt nicht vor. '):'')+(missing?`${missing} Fehler fehl${missing>1?'en':'t'} noch. `:'');
+      if(PWO.fails>=2){const h=o.faults.filter(f=>!sel.includes(f)).map(id=>PK_FAULTS.find(f=>f.id===id).hint);if(h.length)msg+='<b>Tipp:</b> '+h.join(' ');}
+      $('#pofb').innerHTML=`<div class="fb bad">${msg}</div>`;}};
+}
+// Schritt-Erkennung im Pkw-Simulator
+const PKT={hold:0,bkv:0,lastF:0,wasMotor:true};
+function pkTrack(dt){
+  if(P.force>=60&&Math.abs(P.force-PKT.lastF)<1){PKT.hold+=dt;if(PKT.hold>=8)pkoMark('hold');}else PKT.hold=0;PKT.lastF=P.force;
+  if(!P.motor&&P.force>50)PKT.bkv=1;
+  if(PKT.bkv===1&&P.motor&&P.force>50){pkoMark('bkv');PKT.bkv=2;logPk('Verstärkerprüfung: Motor gestartet, Pedal gibt '+(pkHas('bkv')?'NICHT nach, Verstärker ohne Wirkung.':'spürbar nach, Verstärker arbeitet.'));}
+  if(P.force>=400&&(P.road==='nass'||P.road==='glatt'))pkoMark('vollbr');
+}
+pkoRender();
 
 /* ---------- Ankuppeln ---------- */
 const SEQ={
@@ -2234,6 +2397,8 @@ seqStart('an');
 
 /* ---------- Quiz ---------- */
 const Q=[
+ {q:'Pkw-Prüfstand: Mit angezogener Handbremse bremst hinten links deutlich, hinten rechts fast gar nicht. Was ist wahrscheinlich?',o:['Handbremsseil rechts gerissen oder ausgehängt','Luft im Bremssystem','Bremskraftverstärker defekt','Bremsflüssigkeit zu alt'],c:[0],e:'Die Feststellbremse wirkt mechanisch über Seilzüge, Hydraulikfehler wirken sich darauf nicht aus.'},
+ {q:'Das Lenkrad flattert beim Bremsen. Was zeigt der Prüfstand an der Vorderachse typischerweise?',o:['Eine schwankende Bremskraft (Unrundheit)','Einen hohen Rollwiderstand ohne Pedal','Keine Bremskraft auf einer Seite','Eine zu hohe Abbremsung'],c:[0],e:'Verzogene Scheiben erzeugen bei jeder Radumdrehung eine Kraftschwankung.'},
  {q:'Pkw: Das Bremspedal fühlt sich weich und schwammig an. Was ist die wahrscheinlichste Ursache?',o:['Luft im Bremssystem','Defekter Bremskraftverstärker','Zu hoher Reifendruck','Verschlissene Stoßdämpfer'],c:[0],e:'Luft lässt sich zusammendrücken. Ein defekter Verstärker macht das Pedal dagegen hart.'},
  {q:'Warum muss Bremsflüssigkeit regelmäßig gewechselt werden?',o:['Sie nimmt Wasser auf, dadurch sinkt der Siedepunkt','Sie verdunstet','Sie wird dicker und das Pedal schwergängig','Sie greift die Reifen an'],c:[0],e:'Bei heißen Bremsen können sich sonst Dampfblasen bilden, das Pedal fällt durch.'},
  {q:'Welche Räder bremsen bei diagonaler Kreisaufteilung (X) zusammen in einem Kreis?',o:['Vorne links und hinten rechts','Beide Vorderräder','Beide Hinterräder','Vorne links und hinten links'],c:[0],e:'Der zweite Kreis versorgt vorne rechts und hinten links. Fällt ein Kreis aus, bremst noch ein Vorderrad.'},
@@ -2328,9 +2493,9 @@ const PAGES=[
  {id:'richtwerte',ch:1,t:'Richtwerte',v:'richtwerte'},{id:'leitungen',ch:1,t:'Zwei Leitungen',v:'leitungen'},{id:'federspeicher',ch:1,t:'Federspeicher',v:'federspeicher'},
  {id:'abfahrt',ch:1,t:'Abfahrtkontrolle',v:'abfahrt'},{id:'vorschriften',ch:1,t:'Vorschriften',v:'vorschriften'},{id:'ebs',ch:1,t:'EBS',v:'ebs'},
  {id:'bauteile',ch:2,t:'Bauteile',v:'bauteile'},{id:'simulator',ch:3,t:'Simulator',v:'bench'},{id:'fehlersuche',ch:4,t:'Fehlersuche',v:'bench'},
- {id:'pruefstand',ch:5,t:'Bremsenprüfstand',v:'pruefstand'},{id:'auftraege',ch:6,t:'Werkstattaufträge',v:'auftraege'},{id:'kuppeln',ch:7,t:'An- und Abkuppeln',v:'kuppeln'},{id:'pkw-grundlagen',ch:8,t:'Grundlagen',v:'pkwgrund'},{id:'pkw',ch:8,t:'Simulator & Fehlersuche',v:'pkw'},{id:'quiz',ch:9,t:'Quiz',v:'quiz'}];
+ {id:'pruefstand',ch:5,t:'Bremsenprüfstand',v:'pruefstand'},{id:'auftraege',ch:6,t:'Werkstattaufträge',v:'auftraege'},{id:'kuppeln',ch:7,t:'An- und Abkuppeln',v:'kuppeln'},{id:'pkw-grundlagen',ch:8,t:'Grundlagen',v:'pkwgrund'},{id:'pkw',ch:8,t:'Simulator & Fehlersuche',v:'pkw'},{id:'pkw-pruefstand',ch:8,t:'Prüfstand',v:'pkstand'},{id:'pkw-auftraege',ch:8,t:'Werkstattaufträge',v:'pkauftraege'},{id:'quiz',ch:9,t:'Quiz',v:'quiz'}];
 const CH={1:'Grundlagen',2:'Bauteile',3:'Simulator',4:'Fehlersuche',5:'Bremsenprüfstand',6:'Werkstattaufträge',7:'An- und Abkuppeln',8:'Pkw-Hydraulik',9:'Quiz'};
-const CHDESC={1:'Prinzip, Kreise, Vorschriften, EBS',2:'Alle Teile erklärt',3:'Anlage bedienen',4:'Fehler finden',5:'Bremskraft messen',6:'Aufträge mit Fehlern',7:'Reihenfolge üben',8:'Bremsflüssigkeit, ABS',9:'Prüfungsfragen'};
+const CHDESC={1:'Prinzip, Kreise, Vorschriften, EBS',2:'Alle Teile erklärt',3:'Anlage bedienen',4:'Fehler finden',5:'Bremskraft messen',6:'Aufträge mit Fehlern',7:'Reihenfolge üben',8:'Simulator, Prüfstand, Aufträge',9:'Prüfungsfragen'};
 const NAVGROUPS=[['Lkw · Druckluft','var(--red)',[1,2,3,4,5,6,7]],['Pkw · Hydraulik','var(--air)',[8]],['Wissen prüfen','var(--ok)',[9]]];
 (function(){
   const nav=$('#sidenav');let html='';
