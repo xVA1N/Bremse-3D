@@ -2470,8 +2470,8 @@ pkoRender();
 
 /* ---------- Bremsen halten + Tastatur ---------- */
 const HOLD={t:false,p:false};
-function holdStep(dt){if(HOLD.t){S.pedal=Math.min(1,S.pedal+dt*1.2);$('#pedal').value=Math.round(S.pedal*100);$('#pedalv').textContent=Math.round(S.pedal*100)+' %';}
-  if(HOLD.p){P.force=Math.min(300,P.force+dt*260);$('#pkForce').value=Math.round(P.force);$('#pkForcev').textContent=Math.round(P.force)+' N';}}
+function holdStep(dt){if(HOLD.t){S.pedal=Math.min(1,S.pedal+dt*0.3);$('#pedal').value=Math.round(S.pedal*100);$('#pedalv').textContent=Math.round(S.pedal*100)+' %';}
+  if(HOLD.p){P.force=Math.min(300,P.force+dt*75);$('#pkForce').value=Math.round(P.force);$('#pkForcev').textContent=Math.round(P.force)+' N';}}
 function holdOn(k){HOLD[k]=true;}
 function holdOff(k){if(!HOLD[k])return;HOLD[k]=false;if(k==='t'){S.pedal=0;syncCtl();}else{P.force=0;syncPk();}}
 [['holdBrake','t'],['pkHold','p']].forEach(([id,k])=>{const b=document.getElementById(id);
