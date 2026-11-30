@@ -118,6 +118,19 @@ table.vals th{font:600 11.5px/1.2 var(--f-body);text-transform:uppercase;letter-
 .fail3d{position:absolute;inset:auto 10px 10px 10px}
 .legend3d{font-size:12.5px;color:var(--muted)}
 .envbar{position:absolute;left:6px;bottom:6px;display:flex;gap:6px;flex-wrap:wrap}
+#psBox .envbar{display:none}
+#v-pruefstand .bench{grid-template-columns:minmax(0,1fr) 270px 400px}
+@media (max-width:1180px){#v-pruefstand .bench{grid-template-columns:minmax(0,1fr) 270px}}
+@media (max-width:860px){#v-pruefstand .bench{grid-template-columns:minmax(0,1fr)}}
+.svgbox:not(#psBox) .cams [data-v="stand"]{display:none}
+.psvals{display:grid;grid-template-columns:repeat(4,auto);gap:4px 10px;font-size:12.5px;color:var(--dashmuted);justify-content:space-between}
+.psvals b{font:500 14px var(--f-mono);color:var(--dashink);font-variant-numeric:tabular-nums}
+#psGauge text{font-family:var(--f-mono);fill:var(--dashmuted)}
+table.ps{font-size:13px}table.ps td,table.ps th{padding:5px 6px}table.ps tr.cur td{background:var(--surface2)}
+table.ps small{color:var(--red);font-weight:700}
+.ok{color:var(--ok);font-weight:700}.bad{color:var(--red);font-weight:700}
+.psres{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.psres b{font-family:var(--f-mono);font-variant-numeric:tabular-nums}.psres small{grid-column:1/-1;color:var(--muted);font-size:12px}
 .envbar .seg button{padding:4px 10px;font-size:12.5px}
 .envbar .seg button[aria-pressed="false"]{background:var(--surface)}
 .svgbox:not(.is3d) .envbar{display:none}
@@ -417,10 +430,13 @@ ol.done small{display:block;color:var(--muted);font-size:13px}
       </ul>
     </div>
     <div class="aside">
-      <span class="lbl">Prüfwerte Anhängersteuerung</span>
+      <span class="lbl">Prüfwerte</span>
       <table class="vals"><tbody>
         <tr><td>Abriss der gelben Leitung (simuliert), beim Bremsen</td><td class="num">rot ≤ 1,5 bar<br>in ≤ 2 s</td></tr>
         <tr><td>Selbsttätige Anhängerbremsung spricht an</td><td class="num">bevor rot<br>&lt; 2 bar</td></tr>
+        <tr><td>Bremskraftdifferenz an einer Achse (Prüfstand)</td><td class="num">≤ 25 %<br>vom höheren Wert</td></tr>
+        <tr><td>Abbremsung Betriebsbremse Lkw N2/N3, EZ ab 28.07.2010</td><td class="num">≥ 50 %</td></tr>
+        <tr><td>Abbremsung Feststellbremse</td><td class="num">≥ 16 %<br>oder Blockiergrenze</td></tr>
         <tr><td>Kühl- und Beruhigungsleitung Kompressor → Trockner<sup>*</sup></td><td class="num">ca. 5,5–6 m<br>mit Gefälle</td></tr>
       </tbody></table>
       <div class="merke"><span class="lbl">Kühl- und Beruhigungsleitung</span><p>Metallleitung zwischen Kompressor und Trockner bzw. Druckregler, oft als Spirale. Sie hat zwei Aufgaben: <b>Kühlen</b>, denn die verdichtete Luft ist sehr heiß und Wasser soll schon hier kondensieren, und <b>Beruhigen</b>, denn der Kolbenkompressor fördert stoßweise und die lange Leitung glättet die Druckstöße für Regler und Trockner. Verlegung mit Gefälle zum Trockner.</p></div>
@@ -500,6 +516,49 @@ ol.done small{display:block;color:var(--muted);font-size:13px}
         </div>
         <span class="lbl">Protokoll</span>
         <div class="log" id="log" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 Prüfstand -->
+  <section class="view" id="v-pruefstand" hidden>
+    <div class="bench">
+      <div class="card planbox">
+        <div class="planhead"><span class="lbl">Rollenbremsprüfstand</span><span class="note" id="psHint">Achse wählen, Rollen starten, langsam bremsen bis zum Höchstwert oder zur Schlupfabschaltung.</span></div>
+        <div class="svgbox is3d" id="psBox"></div>
+      </div>
+      <div class="side">
+        <div class="dash" aria-label="Anzeige Prüfstand">
+          <span class="lbl">Anzeige Bremskraft</span>
+          <svg class="gauge" id="psGauge" viewBox="0 0 320 120" aria-label="Bremskraft links und rechts"></svg>
+          <div class="psvals"><span>L <b id="psL">0,0</b> kN</span><span>R <b id="psR">0,0</b> kN</span><span>Diff <b id="psD">–</b></span><span>p <b id="psP">0,0</b> bar</span></div>
+        </div>
+        <div class="card controls">
+          <div class="ctl"><span class="lbl">Fahrzeug</span><div class="seg" id="psVar"><button data-v="deichsel">Gliederzug</button><button data-v="sattel">Sattelzug</button></div></div>
+          <div class="ctl"><span class="lbl">Achse auf den Rollen</span><div class="seg" id="psAxle"></div></div>
+          <div class="btnrow"><button class="btn ghost" id="psPrep">Fahrzeug vorbereiten</button><button class="btn" id="psRun">Rollen starten</button></div>
+          <div class="ctl"><label class="lbl" for="psPedal">Bremspedal <output id="psPedalv">0 %</output></label><input type="range" id="psPedal" min="0" max="100" value="0"></div>
+          <div class="ctl"><span class="lbl">Feststellbremse</span><div class="seg" id="psPark"><button data-v="fahrt">Gelöst</button><button data-v="gezogen">Gezogen</button></div></div>
+          <div class="ctl"><label class="lbl" for="psLoad">Beladung <output id="psLoadv">50 %</output></label><input type="range" id="psLoad" min="0" max="100" value="50"></div>
+        </div>
+      </div>
+      <div class="card side">
+        <div class="grow">
+          <span class="lbl">Ablauf</span>
+          <ol class="tasks">
+            <li>Fahrzeug vorbereiten: Motor an, Vorrat aufbauen, Feststellbremse lösen.</li>
+            <li>Achse wählen und Rollen starten. Ohne Pedal misst der Stand den Rollwiderstand.</li>
+            <li>Pedal langsam erhöhen, kurz halten (Unrundheit), dann bis zum Höchstwert oder zur Schlupfabschaltung.</li>
+            <li>Alle Achsen messen. An der HA zusätzlich die Feststellbremse ziehen.</li>
+          </ol>
+          <span class="lbl">Prüfprotokoll</span>
+          <div class="tbl"><table class="vals ps" id="psTable"><thead><tr><th>Achse</th><th>Rollw. L/R</th><th>Max L/R kN</th><th>Diff</th><th>Unr.</th><th>p</th></tr></thead><tbody></tbody></table></div>
+          <div id="psRes"></div>
+          <p class="note">B = Blockiergrenze erreicht. Die Abbremsung wird vereinfacht auf einen Bezugsdruck von 6,5 bar hochgerechnet (Beispielwert, im echten Fahrzeug vom ALB-Schild bzw. Hersteller).</p>
+          <button class="btn ghost" id="psClear" style="align-self:flex-start">Protokoll zurücksetzen</button>
+        </div>
+        <span class="lbl">Protokoll</span>
+        <div class="log" id="log2" aria-live="polite"></div>
       </div>
     </div>
   </section>
@@ -609,6 +668,12 @@ const PIPES=[
 
 /* ---------- Fehlerkatalog ---------- */
 const FAULTS=[
+ {id:'belagVeroelt',name:'Bremsbelag Hinterachse rechts verölt',report:'„Beim Bremsen zieht der Lkw nach links. Hinten rechts sieht die Felge innen ölig aus.“',
+  hint:'Auf dem Bremsenprüfstand die Hinterachse messen und links mit rechts vergleichen.',explain:'Öl am Belag (z. B. undichter Radnaben-Dichtring) senkt den Reibwert. Rechts entsteht deutlich weniger Bremskraft, die Differenz an der Achse liegt über 25 %. Das Fahrzeug zieht zur stärker bremsenden Seite.',fix:'Ursache des Ölverlusts beheben, Beläge erneuern, Trommel/Scheibe reinigen bzw. ersetzen. Immer achsweise.'},
+ {id:'trommelUnrund',name:'Bremstrommel Hinterachse links unrund',report:'„Das Bremspedal pulsiert bei leichten Bremsungen, das Fahrzeug ruckelt beim Ausrollen.“',
+  hint:'Auf dem Prüfstand an der Hinterachse einen gleichbleibenden Pedalweg halten und die Anzeige beobachten.',explain:'Die Trommel ist verzogen. Bei gleichem Druck schwankt die Bremskraft während jeder Radumdrehung. Der Prüfstand zeigt das als Unrundheit (Ovalität).',fix:'Trommel prüfen, ausdrehen im zulässigen Maß oder ersetzen, Beläge anpassen.'},
+ {id:'bremseFest',name:'Bremse Vorderachse rechts schwergängig',report:'„Das rechte Vorderrad wird heiß, obwohl ich kaum bremse. Der Lkw zieht leicht nach rechts.“',
+  hint:'Auf dem Prüfstand an der Vorderachse ohne Pedal den Rollwiderstand links und rechts vergleichen.',explain:'Der Bremszylinder oder die Nachstellung hängt, die Bremse liegt rechts dauernd leicht an. Der Prüfstand zeigt einen erhöhten Rollwiderstand am ungebremsten Rad.',fix:'Bremse gängig machen, Nachsteller und Zylinder prüfen. Heißgelaufene Bremse abkühlen lassen.'},
  {id:'kopfUndicht',name:'Kupplungskopf rot undicht (Dichtring)',report:'„Am Heck zischt es leise, sobald der Anhänger dran ist. Über Nacht ist der Druck in Kreis 3 deutlich weniger geworden.“',
   hint:'Motor aus und K3 beobachten, einmal mit und einmal ohne verbundene rote Leitung.',explain:'Der Dichtring am roten Kupplungskopf ist beschädigt. Solange die Vorratsleitung verbunden ist, entweicht Luft aus Kreis 3. Getrennt ist die Anlage dicht, weil der Kopf am Zugfahrzeug selbsttätig schließt.',fix:'Dichtring tauschen (Verschleißteil), Köpfe sauber halten und Deckel schließen.'},
  {id:'eingefroren',name:'Relaisventil eingefroren (Wasser im System)',report:'„Heute Morgen minus 12 Grad. Der Druck ist voll da, aber die Feststellbremse geht einfach nicht auf.“',
@@ -766,7 +831,7 @@ function init3D(){
       for(let i=0;i<3000;i++){g.fillStyle=`rgba(0,0,0,${rnd()*0.04})`;g.fillRect(rnd()*w,rnd()*h,2,2);}});
     const mat=(t,rx,ry,o={})=>{const tt=t.clone();tt.needsUpdate=true;tt.repeat.set(rx,ry);return new THREE.MeshStandardMaterial(Object.assign({map:tt,roughness:.9,metalness:0},o));};
     const slab=(x0,x1,z0,z1,y0,y1,m)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),m);b.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);env.add(b);return b;};
-    const X0=-18,X1=10,Z0=-7,Z1=9, PX0=-11.2,PX1=4.8,PW=0.6,PD=1.6;
+    const X0=-22,X1=16,Z0=-7,Z1=9, PX0=-11.2,PX1=4.8,PW=0.6,PD=1.6;
     // Boden mit Aussparung für die Grube
     slab(X0,X1,Z0,-PW,-0.2,0,mat(concrete,(X1-X0)/4,(-PW-Z0)/4));
     slab(X0,X1,PW,Z1,-0.2,0,mat(concrete,(X1-X0)/4,(Z1-PW)/4));
@@ -844,9 +909,9 @@ function init3D(){
     const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.0),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc)}));sg.position.set(7,2.2,3.6);sg.rotation.y=-Math.PI/2;g.add(sg);
     const sp=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,2.2,8),steel);sp.position.set(7.02,1.1,3.6);g.add(sp);
   })();
-  function setEnv(n){D3.envName=n;const road=n==='strasse';D3.envGroup.visible=!road;D3.roadGroup.visible=road;
+  function setEnv(n,save=true){D3.envName=n;const road=n==='strasse';D3.envGroup.visible=!road;D3.roadGroup.visible=road;
     scene.background=new THREE.Color(road?0xb9d1e6:0x2a2f35);scene.fog=new THREE.Fog(road?0xb9d1e6:0x2a2f35,road?40:26,road?110:60);
-    try{localStorage.setItem('dlb-env',n);}catch(e){}}
+    if(save)try{localStorage.setItem('dlb-env',n);}catch(e){}}
   function isVis(o){while(o){if(!o.visible)return false;o=o.parent;}return true;}
   setEnv(D3.envName||'werkstatt');
 
@@ -855,6 +920,7 @@ function init3D(){
   const MAT={frame:M(0x3c4652,.6,.45),steel:M(0x7b8693,.4,.6),dark:M(0x2a3038,.75,.3),rubber:M(0x16181b,.95,0),rim:M(0xa9b2bc,.35,.7),
     valve:M(0x95a0ac,.35,.65),alu:M(0xc3cad2,.3,.75),tank:M(0x3a5675,.45,.45),cyl:M(0x56616e,.5,.5),black:M(0x111316,.6,.2),
     red:M(0xd8332b,.45,.2),yel:M(0xe0b11c,.45,.2),brass:M(0xb08a3e,.35,.8),orange:M(0xd06a20,.5,.3)};
+  {const c=document.createElement('canvas');c.width=256;c.height=32;const g=c.getContext('2d');g.fillStyle='#1b1d20';g.fillRect(0,0,256,32);g.fillStyle='#0c0d0f';for(let i=0;i<32;i++)g.fillRect(i*8,0,4,32);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;MAT.tyre=new THREE.MeshStandardMaterial({map:t,roughness:.95,metalness:0});}
   const obstacles=[]; // [{box,id}]
   const parts={}; // id -> [meshes]
   const chassis=new THREE.Group(); scene.add(chassis);
@@ -875,7 +941,7 @@ function init3D(){
     cross.forEach(x=>box(p,0.08,0.16,0.83,MAT.frame,[x,0.95,0]));
   }
   function wheel(p,x,z){
-    cylZ(p,0.5,0.3,MAT.rubber,[x,0.5,z],null,true,36);
+    const ty=cylZ(p,0.5,0.3,MAT.tyre,[x,0.5,z],null,true,36);(D3.wheels=D3.wheels||[]).push({m:ty,grp:p,x});
     cylZ(p,0.3,0.31,MAT.rim,[x,0.5,z],null,false,28);
     cylZ(p,0.11,0.33,MAT.steel,[x,0.5,z],null,false,16);
   }
@@ -1074,6 +1140,39 @@ function init3D(){
   coilHit.rotation.z=Math.PI/2;coilHit.position.set(1.81,1.115,-0.66);coilHit.userData.id='kschl';chassis.add(coilHit);(parts.kschl=parts.kschl||[]).push(coilHit);
 
   // ---- Prüfung: Leitungen gegen Hindernisse und gegeneinander ----
+  // ---- Fahrzeuge in eine gemeinsame Gruppe (für den Prüfstand verschiebbar) ----
+  const rig=new THREE.Group();scene.add(rig);[chassis,trailer,semi].forEach(g=>{scene.remove(g);rig.add(g);});
+  pipes.forEach(p=>{if(p.parent===scene){rig.add(p.m);p.dots.forEach(d=>rig.add(d));p.parent=rig;}});
+  // ---- Rollenbremsprüfstand ----
+  const XR=-3.0;
+  const stand=new THREE.Group();scene.add(stand);stand.visible=false;
+  const stripeTex=(n,bg,fg)=>{const c=document.createElement('canvas');c.width=256;c.height=16;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,256,16);g.fillStyle=fg;for(let i=0;i<n;i++)g.fillRect(i*256/n,0,256/n/2,16);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;};
+  const rollM=new THREE.MeshStandardMaterial({map:stripeTex(28,'#9aa3ac','#5d666f'),roughness:.4,metalness:.7});
+  const rollers=[];
+  [-1,1].forEach(s=>{
+    const plate=new THREE.Mesh(new THREE.BoxGeometry(1.15,0.012,0.8),new THREE.MeshStandardMaterial({color:0x1d2227,roughness:.8}));plate.position.set(XR,0.006,s*1.0);stand.add(plate);
+    [-0.27,0.27].forEach(dx=>{const r=new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.14,0.62,32),rollM);r.rotation.x=Math.PI/2;r.position.set(XR+dx,-0.08,s*1.0);stand.add(r);rollers.push(r);});
+    [-0.57,0.57].forEach(dx=>{const e=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.03,0.82),new THREE.MeshStandardMaterial({color:0xe6b800}));e.position.set(XR+dx,0.015,s*1.0);stand.add(e);});
+    const mot=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.03,0.4),new THREE.MeshStandardMaterial({color:0x3d4650,metalness:.5,roughness:.5}));mot.position.set(XR,0.015,s*1.65);stand.add(mot);
+  });
+  const bc=document.createElement('canvas');bc.width=640;bc.height=340;const btex=new THREE.CanvasTexture(bc);
+  const board=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.38),new THREE.MeshBasicMaterial({map:btex}));board.position.set(XR,2.7,-6.96);stand.add(board);
+  const bframe=new THREE.Mesh(new THREE.BoxGeometry(2.72,1.5,0.04),new THREE.MeshStandardMaterial({color:0x2a2f35}));bframe.position.set(XR,2.7,-6.99);stand.add(bframe);
+  function drawBoard(st){const g=bc.getContext('2d');g.fillStyle='#0f1419';g.fillRect(0,0,640,340);
+    [[160,'LINKS',st.L,st.slipL],[480,'RECHTS',st.R,st.slipR]].forEach(([cx,lb,v,slip])=>{const cy=215,rr=125;
+      g.lineWidth=3;g.strokeStyle='#8b9aab';g.beginPath();g.arc(cx,cy,rr,Math.PI,0);g.stroke();
+      for(let k=0;k<=30;k+=5){const a=Math.PI+Math.PI*k/30;g.beginPath();g.moveTo(cx+Math.cos(a)*(rr-4),cy+Math.sin(a)*(rr-4));g.lineTo(cx+Math.cos(a)*(rr-18),cy+Math.sin(a)*(rr-18));g.stroke();
+        g.fillStyle='#c9d3dd';g.font='18px monospace';g.textAlign='center';g.fillText(k,cx+Math.cos(a)*(rr-36),cy+Math.sin(a)*(rr-36)+6);}
+      const a=Math.PI+Math.PI*Math.min(30,Math.max(0,v))/30;g.strokeStyle=slip?'#ff5a50':'#ff8b47';g.lineWidth=6;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a)*(rr-12),cy+Math.sin(a)*(rr-12));g.stroke();
+      g.fillStyle='#e6ecf2';g.beginPath();g.arc(cx,cy,9,0,7);g.fill();
+      g.font='bold 22px sans-serif';g.fillText(lb,cx,cy+42);g.font='bold 30px monospace';g.fillText(v.toFixed(1).replace('.',',')+' kN',cx,cy+80);
+      if(slip){g.fillStyle='#ff5a50';g.font='bold 18px sans-serif';g.fillText('SCHLUPF',cx,cy-40);}});
+    g.fillStyle='#93a2b2';g.font='18px sans-serif';g.textAlign='left';g.fillText(st.label,18,30);g.textAlign='right';g.fillText('Diff. '+st.diff+' %   p '+st.p+' bar',622,30);
+    btex.needsUpdate=true;}
+  drawBoard({L:0,R:0,slipL:false,slipR:false,label:'Rollenbremsprüfstand',diff:'–',p:'–'});
+  function setStand(on,axX){stand.visible=on;rig.position.x=on?XR-axX:0;if(on&&D3.envName!=='werkstatt')setEnv('werkstatt',false);}
+  function spinStep(dt){if(!stand.visible||!D3.spin)return;const w=D3.spin;rollers.forEach(r=>r.rotation.y-=w*3.6*dt);
+    (D3.wheels||[]).forEach(o=>{const q=new THREE.Vector3();o.m.getWorldPosition(q);if(Math.abs(q.x-XR)<0.15)o.m.rotation.y+=w*dt;});}
   window.__pipeCheck=function(){
     scene.updateMatrixWorld(true);
     const PP=pipes.filter(p=>isVis(p.parent)&&(!p.grp||p.grp===D3.variant));const boxes=obstacles.filter(o=>isVis(o.m)).map(o=>({b:new THREE.Box3().setFromObject(o.m),id:o.id}));
@@ -1104,7 +1203,7 @@ function init3D(){
   r.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
   r.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const id=hit(e);if(id&&D3.onPick)D3.onPick(id);});
 
-  const VIEWS={gesamt:[[-16,10.5,17.5],[-3.2,0.6,0]],zug:[[-3.5,4.2,5.2],[0.6,0.85,0]],anh:[[-12.5,4,5],[-8,0.8,0]],seite:[[-3,1.6,10.5],[-3,0.8,0]],unten:[[-2.6,-1.3,0.05],[-0.4,0.85,0]]};
+  const VIEWS={stand:[[0.6,1.7,4.8],[-3,0.35,0.6]],gesamt:[[-16,10.5,17.5],[-3.2,0.6,0]],zug:[[-3.5,4.2,5.2],[0.6,0.85,0]],anh:[[-12.5,4,5],[-8,0.8,0]],seite:[[-3,1.6,10.5],[-3,0.8,0]],unten:[[-2.6,-1.3,0.05],[-0.4,0.85,0]]};
   let fly=null;
   function setView(k){const [c,t]=(k==='anh'&&D3.variant==='sattel')?[[-15,5.5,8.5],[-6.5,1.2,0]]:VIEWS[k];fly={p0:cam.position.clone(),p1:V(...c),t0:ctl.target.clone(),t1:V(...t),k:0};}
   function focus(id){const ms_=(parts[id]||[]).filter(isVis);if(!ms_.length)return;const b=new THREE.Box3();ms_.forEach(m=>b.expandByObject(m));const c=b.getCenter(new THREE.Vector3());
@@ -1155,10 +1254,10 @@ function init3D(){
   function frameLoop(t){
     const fdt=Math.min(0.1,Math.max(0,t-(D3._lt||t)));D3._lt=t;
     if(fly){fly.k=Math.min(1,fly.k+fdt*1.6);const e=1-Math.pow(1-fly.k,3);cam.position.lerpVectors(fly.p0,fly.p1,e);ctl.target.lerpVectors(fly.t0,fly.t1,e);if(fly.k>=1)fly=null;}
-    ctl.update();update(t);r.render(scene,cam);
+    ctl.update();update(t);spinStep(fdt);r.render(scene,cam);
   }
   function setVariant(v){D3.variant=v;try{localStorage.setItem('dlb-var',v);}catch(e){}}
-  Object.assign(D3,{ok:true,r,cam,ctl,setView,focus,setFocus,setSel,size,frameLoop,pipes,parts,setEnv,setVariant});
+  Object.assign(D3,{ok:true,r,cam,ctl,setView,focus,setFocus,setSel,size,frameLoop,pipes,parts,setEnv,setVariant,setStand,drawBoard});
   if(window.ResizeObserver){new ResizeObserver(()=>size()).observe(document.body);}
   return true;
 }
@@ -1168,7 +1267,7 @@ function mount3D(box,mode){
   D3.host=box; if(D3.r.domElement.parentNode!==box) box.appendChild(D3.r.domElement);
   let tag=box.querySelector('.tag3d'); if(!tag){tag=document.createElement('div');tag.className='tag3d';tag.hidden=true;box.appendChild(tag);} D3.tag=tag;
   let cams=box.querySelector('.cams'); if(!cams){cams=document.createElement('div');cams.className='cams';
-    cams.innerHTML='<button data-v="gesamt">Gesamt</button><button data-v="zug">Zugfahrzeug</button><button data-v="anh">Anhänger</button><button data-v="seite">Seite</button><button data-v="unten">Aus der Grube</button>';
+    cams.innerHTML='<button data-v="gesamt">Gesamt</button><button data-v="zug">Zugfahrzeug</button><button data-v="anh">Anhänger</button><button data-v="seite">Seite</button><button data-v="unten">Aus der Grube</button><button data-v="stand">Prüfstand</button>';
     cams.querySelectorAll('button').forEach(b=>b.onclick=()=>D3.setView(b.dataset.v));box.appendChild(cams);}
   let eb=box.querySelector('.envbar'); if(!eb){eb=document.createElement('div');eb.className='envbar';
     eb.innerHTML='<div class="seg" data-k="env" aria-label="Umgebung"><button data-v="werkstatt">Werkstatt</button><button data-v="strasse">Straße</button></div><div class="seg" data-k="var" aria-label="Fahrzeug"><button data-v="deichsel">Gliederzug</button><button data-v="sattel">Sattelzug</button></div>';
@@ -1182,9 +1281,13 @@ function syncEnvBar(){document.querySelectorAll('.envbar').forEach(eb=>{segSet(e
 function applyView(){
   const pg=currentPage(); if(!pg) return;
   const v=pg.v; const is3=D3.on&&(v==='bench'||v==='bauteile');
+  if(D3.ok&&v!=='pruefstand'){D3.setStand(false);D3.spin=0;PS.run=false;}
+  if(v==='pruefstand'){const box=$('#psBox');
+    if(mount3D(box,'pruefstand')){D3.setFocus(null,null);D3.onPick=id=>{const c=byId(id);$('#psHint').textContent=c?c.name+': '+c.fn:'';};D3.setStand(true,psAxle().x);D3.setView('stand');}
+    psRender();return;}
   document.querySelectorAll('.viewtg').forEach(el=>segSet(el,D3.on?'3d':'2d'));
   document.querySelectorAll('.svgbox').forEach(b=>{const svg=b.querySelector('svg.plan');const act=is3&&b.closest('section.view')&&!b.closest('section.view').hidden;
-    svg.style.visibility=act?'hidden':'';b.classList.toggle('is3d',!!act);});
+    if(!svg)return;svg.style.visibility=act?'hidden':'';b.classList.toggle('is3d',!!act);});
   document.querySelectorAll('.legend2d').forEach(l=>l.hidden=is3);
   document.querySelectorAll('.legend3d').forEach(l=>l.hidden=!is3);
   if(is3){const box=document.querySelector(v==='bench'?'#v-bench .svgbox':'#v-bauteile .svgbox');
@@ -1312,7 +1415,7 @@ function simTasks(){
 simTasks();
 
 const logEl=$('#log');
-function logMsg(t){const d=document.createElement('div');d.textContent=new Date().toTimeString().slice(0,8)+'  '+t;logEl.prepend(d);while(logEl.children.length>40)logEl.lastChild.remove();}
+function logMsg(t){[logEl,document.getElementById('log2')].forEach(el=>{if(!el)return;const d=document.createElement('div');d.textContent=new Date().toTimeString().slice(0,8)+'  '+t;el.prepend(d);while(el.children.length>40)el.lastChild.remove();});}
 function events(){
   const warn=S.p1<5.5||S.p2<5.5;
   const ev={comp:[S.compOn,'Kompressor fördert.','Druckregler hat abgeschaltet, Kompressor im Leerlauf.'],
@@ -1452,9 +1555,105 @@ manual.addEventListener('change',()=>{
 
 let last=performance.now();
 function loop(t){const dt=clamp((t-last)/1000,0,0.1);last=t;let rem=dt;while(rem>0){const h=Math.min(0.02,rem);step(h);rem-=h;}
-  events();render();if(D3.ok&&D3.host)D3.frameLoop(t/1000);requestAnimationFrame(loop);}
+  events();render();psTick(dt);if(D3.ok&&D3.host)D3.frameLoop(t/1000);requestAnimationFrame(loop);}
 syncCtl();logMsg('Bereit: Motor aus, Feststellbremse gezogen, Anhänger gekuppelt.');
 requestAnimationFrame(loop);
+/* ---------- Bremsenprüfstand ---------- */
+const PS={ax:'VA',run:false,data:{},t:0,win:[],lastPedal:0,live:{L:0,R:0,slipL:false,slipR:false,p:0},bt:0};
+const ZGG={z:18,a_deichsel:18,a_sattel:24};
+function psVariant(){return D3.variant||'deichsel';}
+function psAxles(){const sat=psVariant()==='sattel';
+  const A=[{id:'VA',n:'Vorderachse',x:2.6,veh:'z',src:'hVA',c:3.6,m0:5.5,m1:7.1},{id:'HA',n:'Hinterachse',x:-1.6,veh:'z',src:'hHA',c:5.2,m0:3.5,m1:10.9,fs:true}];
+  (sat?[-9.4,-10.7,-12.0]:[-7.0,-9.4]).forEach((x,i)=>A.push({id:'A'+(i+1),n:(sat?'Auflieger':'Anhänger')+' Achse '+(i+1),x,veh:'a',src:'tbx',c:4.0,m0:sat?2.3:2.25,m1:sat?8.0:9.0}));
+  return A;}
+function psAxle(){return psAxles().find(a=>a.id===PS.ax)||psAxles()[0];}
+function psBuildAxleSeg(){const el=$('#psAxle');el.innerHTML=psAxles().map(a=>`<button data-v="${a.id}">${a.id==='VA'?'VA':a.id==='HA'?'HA':(psVariant()==='sattel'?'Aufl. ':'Anh. ')+a.id.slice(1)}</button>`).join('');
+  segInit(el,v=>{PS.ax=v;PS.run=false;D3.spin=0;segSet(el,v);if(D3.ok)D3.setStand(true,psAxle().x),D3.setView('stand');psRender();});segSet(el,PS.ax);}
+function psTick(dt){
+  const A=psAxle(); const F=S.fault;
+  const half=(A.m0+(A.m1-A.m0)*S.load)/2, Fmax=half*9.81*0.6;
+  const p=A.src==='tbx'?S.tbx:S[A.src];
+  let L=0,R=0,rrL=0.25,rrR=0.25;
+  if(PS.run){
+    PS.t+=dt;
+    let bL=A.c*Math.max(0,p-0.4),bR=bL;
+    if(A.fs){const fs=22*S.spring;bL+=fs;bR+=fs;}
+    if(F==='belagVeroelt'&&A.id==='HA') bR*=0.55;
+    if(F==='trommelUnrund'&&A.id==='HA') bL*=1+0.22*Math.sin(PS.t*2*Math.PI*1.2);
+    if(F==='bremseFest'&&A.id==='VA') rrR=1.9;
+    if(A.veh==='a'&&!S.coupled){bL=bR=0;}
+    L=rrL+bL;R=rrR+bR;
+    let slipL=L>Fmax,slipR=R>Fmax;if(slipL)L=Fmax;if(slipR)R=Fmax;
+    const d=PS.data[A.id]=PS.data[A.id]||{rrL:null,rrR:null,FL:0,FR:0,p:0,ov:0,slip:false,fsL:0,fsR:0,fsSlip:false};
+    if(S.pedal<0.02&&S.spring<0.05&&p<0.2){d.rrL=L;d.rrR=R;}
+    if(S.spring<0.05&&p>0.5&&L+R>d.FL+d.FR){d.FL=L;d.FR=R;d.p=p;}
+    if(A.fs&&S.pedal<0.02&&S.spring>0.9){d.fsL=Math.max(d.fsL,L);d.fsR=Math.max(d.fsR,R);if(slipL||slipR)d.fsSlip=true;}
+    const steady=Math.abs(S.pedal-PS.lastPedal)<0.004&&p>1;PS.lastPedal=S.pedal;
+    if(steady){PS.win.push([L,R,PS.t]);while(PS.win.length&&PS.t-PS.win[0][2]>1.6)PS.win.shift();
+      if(PS.win.length>4&&PS.t-PS.win[0][2]>=1.2){const ov=[0,1].map(k=>{const v=PS.win.map(w=>w[k]);const mx=Math.max(...v),mn=Math.min(...v);return mx>2?(mx-mn)/mx:0;});d.ov=Math.max(d.ov,...ov);}}
+    else PS.win=[];
+    PS.live={L,R,slipL,slipR,p};
+    if(slipL||slipR){PS.run=false;D3.spin=0;if(S.spring<0.05)d.slip=true;logMsg('Prüfstand: Schlupfabschaltung '+(slipL?'links':'rechts')+' ('+A.n+'). Die Blockiergrenze ist erreicht.');psRender();}
+  } else PS.live={L:0,R:0,slipL:false,slipR:false,p};
+  PS.bt+=dt;if(PS.bt>0.1){PS.bt=0;psLive();}
+}
+function psLive(){
+  const A=psAxle(),l=PS.live,mx=Math.max(l.L,l.R),diff=mx>2?Math.round(Math.abs(l.L-l.R)/mx*100):'–';
+  $('#psL').textContent=fmt(l.L);$('#psR').textContent=fmt(l.R);$('#psD').textContent=diff+(diff==='–'?'':' %');$('#psP').textContent=fmt(l.p);
+  psNeedle('L',l.L,l.slipL);psNeedle('R',l.R,l.slipR);
+  if(document.activeElement!==$('#psPedal')){$('#psPedal').value=Math.round(S.pedal*100);}$('#psPedalv').textContent=Math.round(S.pedal*100)+' %';
+  if(D3.ok&&D3.drawBoard&&D3.host&&D3.mode==='pruefstand')D3.drawBoard({L:l.L,R:l.R,slipL:l.slipL,slipR:l.slipR,label:A.n+(PS.run?' · läuft':' · Rollen stehen'),diff:diff,p:fmt(l.p)});
+  if(PS.run||PS._dirty){PS._dirty=false;psTable();}
+}
+function psNeedle(k,v,slip){const n=$('#psN'+k);if(!n)return;const a=-90+180*Math.min(30,Math.max(0,v))/30;n.setAttribute('transform',`rotate(${a} ${k==='L'?80:240} 92)`);n.setAttribute('stroke',slip?'var(--red)':'var(--brake)');}
+function psEval(){
+  const AX=psAxles(),pb=6.5,pa=0.4;let zz=0,za=0,fs=null;
+  const rows=AX.map(A=>{const d=PS.data[A.id];if(!d||!(d.FL+d.FR))return {A,d};
+    const mx=Math.max(d.FL,d.FR),diff=mx>0?Math.abs(d.FL-d.FR)/mx:0;
+    const k=d.p>pa+0.3?(pb-pa)/(d.p-pa):1;const fh=(d.FL-(d.rrL||0.25)+d.FR-(d.rrR||0.25))*k;
+    if(A.veh==='z')zz+=fh;else za+=fh;return {A,d,diff,fh};});
+  const ha=PS.data.HA;if(ha&&(ha.fsL+ha.fsR)>0)fs={z:(ha.fsL+ha.fsR-0.5)/(ZGG.z*9.81),slip:ha.fsSlip};
+  const zga=psVariant()==='sattel'?ZGG.a_sattel:ZGG.a_deichsel;
+  return {rows,zz:zz/(ZGG.z*9.81),za:za/(zga*9.81),fs,
+    doneZ:AX.filter(a=>a.veh==='z').every(a=>PS.data[a.id]&&PS.data[a.id].FL),doneA:AX.filter(a=>a.veh==='a').every(a=>PS.data[a.id]&&PS.data[a.id].FL)};}
+function psTable(){
+  const E=psEval(),pc=v=>Math.round(v*100)+' %';
+  const ok=(b)=>b?'<span class="ok">✓</span>':'<span class="bad">✗</span>';
+  $('#psTable tbody').innerHTML=E.rows.map(({A,d,diff,fh})=>`<tr${A.id===PS.ax?' class="cur"':''}><td>${A.id}</td>
+    <td class="num">${d&&d.rrL!=null?fmt(d.rrL)+' / '+fmt(d.rrR):'–'}</td>
+    <td class="num">${d&&d.FL?fmt(d.FL)+' / '+fmt(d.FR):'–'}${d&&d.slip?' <small>B</small>':''}</td>
+    <td class="num">${diff!=null?pc(diff)+' '+ok(diff<=0.25):'–'}</td>
+    <td class="num">${d&&d.ov?pc(d.ov):'–'}</td>
+    <td class="num">${d&&d.FL?fmt(d.p):'–'}</td></tr>`).join('');
+  const r=[];
+  r.push(`<div class="psres"><span>Betriebsbremse Zugfahrzeug</span><b>${E.doneZ?pc(E.zz)+' '+ok(E.zz>=0.5):'VA und HA messen'}</b><small>Soll ≥ 50 % (Lkw N2/N3 ab 28.07.2010)</small></div>`);
+  r.push(`<div class="psres"><span>Feststellbremse</span><b>${E.fs?pc(E.fs.z)+' '+ok(E.fs.z>=0.16||E.fs.slip)+(E.fs.slip&&E.fs.z<0.16?' (Blockiergrenze)':''):'HA mit gezogener Feststellbremse messen'}</b><small>Soll ≥ 16 % oder Blockiergrenze</small></div>`);
+  r.push(`<div class="psres"><span>Betriebsbremse ${psVariant()==='sattel'?'Auflieger':'Anhänger'}</span><b>${E.doneA?pc(E.za):'alle Achsen messen'}</b><small>Grenzwert nach Anlage 1 der HU-Bremsenrichtlinie</small></div>`);
+  $('#psRes').innerHTML=r.join('');
+}
+function psRender(){psBuildAxleSeg();segSet($('#psPark'),S.park==='gezogen'?'gezogen':'fahrt');segSet($('#psVar'),psVariant());
+  $('#psRun').textContent=PS.run?'Rollen stoppen':'Rollen starten';$('#psRun').classList.toggle('ghost',PS.run);
+  $('#psLoadv').textContent=Math.round(S.load*100)+' %';$('#psLoad').value=Math.round(S.load*100);PS._dirty=true;psLive();}
+(function(){
+  const g=$('#psGauge');
+  [[80,'L'],[240,'R']].forEach(([cx,k])=>{const cy=92,r=70;
+    g.insertAdjacentHTML('beforeend',`<path d="M${cx-r},${cy} A${r},${r} 0 0 1 ${cx+r},${cy}" fill="none" stroke="var(--dashmuted)" stroke-width="2"/>`);
+    for(let v=0;v<=30;v+=5){const a=Math.PI+Math.PI*v/30;const x1=cx+Math.cos(a)*(r-2),y1=cy+Math.sin(a)*(r-2),x2=cx+Math.cos(a)*(r-10),y2=cy+Math.sin(a)*(r-10);
+      g.insertAdjacentHTML('beforeend',`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--dashink)" stroke-width="1.5"/><text x="${cx+Math.cos(a)*(r-22)}" y="${cy+Math.sin(a)*(r-22)+4}" text-anchor="middle" font-size="10">${v}</text>`);}
+    g.insertAdjacentHTML('beforeend',`<line id="psN${k}" x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-62}" stroke="var(--brake)" stroke-width="3.5" stroke-linecap="round" transform="rotate(-90 ${cx} ${cy})"/><circle cx="${cx}" cy="${cy}" r="5" fill="var(--dashink)"/><text x="${cx}" y="${cy+18}" text-anchor="middle" font-size="11">${k==='L'?'links':'rechts'} · kN</text>`);});
+  $('#psRun').addEventListener('click',()=>{const A=psAxle();
+    if(!PS.run&&A.veh==='a'&&!S.coupled){logMsg('Prüfstand: Erst ankuppeln, sonst steht die Anhängerachse nicht auf den Rollen.');return;}
+    PS.run=!PS.run;D3.spin=PS.run?1:0;PS.win=[];
+    if(PS.run){const d=PS.data[A.id];if(d){if(S.spring>0.5){d.fsL=0;d.fsR=0;d.fsSlip=false;}else{d.FL=0;d.FR=0;d.p=0;d.ov=0;d.slip=false;d.rrL=null;d.rrR=null;}}}logMsg('Prüfstand: Rollen '+(PS.run?'gestartet':'gestoppt')+' ('+A.n+').');psRender();});
+  $('#psPedal').addEventListener('input',e=>{S.pedal=e.target.value/100;syncCtl();});
+  segInit($('#psPark'),v=>{S.park=v;syncCtl();psRender();logMsg('Handbremsventil: '+(v==='fahrt'?'Fahrt':'gezogen')+'.');});
+  segInit($('#psVar'),v=>{if(D3.ok)D3.setVariant(v);else{D3.variant=v;try{localStorage.setItem('dlb-var',v);}catch(e){}}if(typeof syncEnvBar==='function')syncEnvBar();PS.ax='VA';PS.data={};PS.run=false;D3.spin=0;if(D3.ok&&D3.host)D3.setStand(true,psAxle().x);psRender();});
+  $('#psLoad').addEventListener('input',e=>{S.load=e.target.value/100;syncCtl();$('#psLoadv').textContent=e.target.value+' %';});
+  $('#psClear').addEventListener('click',()=>{PS.data={};PS.run=false;D3.spin=0;psRender();logMsg('Prüfprotokoll zurückgesetzt.');});
+  $('#psPrep').addEventListener('click',()=>{S.motor=true;S.park='fahrt';S.pedal=0;syncCtl();psRender();logMsg('Prüfstand: Motor an, Feststellbremse gelöst. Warte, bis der Vorrat aufgebaut ist.');});
+  psRender();
+})();
+
 /* ---------- Ankuppeln ---------- */
 const SEQ={
  sa:[{t:'Auflieger auf Feststellbremse und Unterlegkeile prüfen',r:1,w:'Der Auflieger muss gesichert sein, bevor du darunter fährst.'},
@@ -1521,6 +1720,10 @@ seqStart('an');
 
 /* ---------- Quiz ---------- */
 const Q=[
+ {q:'Wie groß darf die Bremskraftdifferenz zwischen linkem und rechtem Rad einer Achse bei der HU höchstens sein?',o:['10 %','25 % bezogen auf den höheren Wert','50 %','Es gibt keinen Grenzwert'],c:[1],e:'Gemessen wird im oberen Prüfbereich auf dem Bremsenprüfstand.'},
+ {q:'Was misst der Bremsenprüfstand, bevor du das Pedal trittst?',o:['Den Rollwiderstand der Räder','Die Abbremsung','Den Vorratsdruck','Die Achslast'],c:[0],e:'Ein hoher Rollwiderstand deutet auf eine schleifende oder schwergängige Bremse hin.'},
+ {q:'Welche Abbremsung muss die Feststellbremse bei der HU mindestens erreichen?',o:['16 % oder die Blockiergrenze','50 %','5 %','100 %'],c:[0],e:'Kann wegen geringer Achslast die Blockiergrenze erreicht werden, gilt die Prüfung ebenfalls als bestanden.'},
+ {q:'Warum wird bei leeren Lkw auf dem Prüfstand oft auf einen Bezugsdruck hochgerechnet?',o:['Weil die Räder wegen geringer Last früh blockieren und die volle Bremskraft nicht messbar ist','Weil der Prüfstand zu schwach ist','Weil der ALB abgeschaltet werden muss','Weil der Kompressor zu langsam fördert'],c:[0],e:'Gemessen wird die Bremskraft bei einem Teildruck, dann wird über den Druck auf die Abbremsung des beladenen Fahrzeugs geschlossen.'},
  {q:'Der Kompressor läuft ständig, der Druck steigt nicht über etwa 7 bar. Was ist die wahrscheinlichste Ursache?',o:['Eine Undichtigkeit in der Anlage','Der Druckregler arbeitet korrekt','Die Feststellbremse ist gezogen','Der Anhänger ist nicht angekuppelt'],c:[0],e:'Der Abschaltdruck wird nicht erreicht, weil Luft entweicht.'},
  {q:'Ein Ventil ist bei Frost eingefroren. Wie gehst du vor?',o:['Mit offener Flamme auftauen','Fahrzeug in eine warme Halle bringen bzw. Werkstatt verständigen','Behälter entwässern und Ursache (Trockner) beheben lassen','Weiterfahren, es taut von selbst'],c:[1,2],e:'Offene Flamme beschädigt Dichtungen und Kunststoffteile und ist brandgefährlich.'},
  {q:'Woran erkennst du Wasser in der Druckluftanlage?',o:['Beim Entwässern tritt Wasser oder Emulsion aus','Die Warnleuchte blinkt','Der Druck steigt schneller','Am Geruch der Bremsen'],c:[0],e:'Darum werden Behälter regelmäßig entwässert, besonders in der kalten Jahreszeit.'},
@@ -1603,8 +1806,8 @@ const PAGES=[
  {id:'richtwerte',ch:1,t:'Richtwerte',v:'richtwerte'},{id:'leitungen',ch:1,t:'Zwei Leitungen',v:'leitungen'},{id:'federspeicher',ch:1,t:'Federspeicher',v:'federspeicher'},
  {id:'abfahrt',ch:1,t:'Abfahrtkontrolle',v:'abfahrt'},{id:'vorschriften',ch:1,t:'Vorschriften',v:'vorschriften'},
  {id:'bauteile',ch:2,t:'Bauteile',v:'bauteile'},{id:'simulator',ch:3,t:'Simulator',v:'bench'},{id:'fehlersuche',ch:4,t:'Fehlersuche',v:'bench'},
- {id:'kuppeln',ch:5,t:'An- und Abkuppeln',v:'kuppeln'},{id:'quiz',ch:6,t:'Quiz',v:'quiz'}];
-const CH={1:'Grundlagen',2:'Bauteile',3:'Simulator',4:'Fehlersuche',5:'An- und Abkuppeln',6:'Quiz'};
+ {id:'pruefstand',ch:5,t:'Bremsenprüfstand',v:'pruefstand'},{id:'kuppeln',ch:6,t:'An- und Abkuppeln',v:'kuppeln'},{id:'quiz',ch:7,t:'Quiz',v:'quiz'}];
+const CH={1:'Grundlagen',2:'Bauteile',3:'Simulator',4:'Fehlersuche',5:'Bremsenprüfstand',6:'An- und Abkuppeln',7:'Quiz'};
 (function(){
   const nav=$('#sidenav');let html='';
   for(const n in CH){const first=PAGES.find(p=>p.ch==n);
@@ -1617,7 +1820,7 @@ function route(){
   const h=location.hash.slice(1);const pg=PAGES.find(p=>p.id===h)||PAGES[0];const idx=PAGES.indexOf(pg);
   document.querySelectorAll('section.view').forEach(s=>s.hidden=s.id!=='v-'+pg.v);
   const subs=PAGES.filter(p=>p.ch===pg.ch);
-  document.querySelector('.app').classList.toggle('rail',pg.v==='bench'||pg.v==='bauteile');
+  document.querySelector('.app').classList.toggle('rail',pg.v==='bench'||pg.v==='bauteile'||pg.v==='pruefstand');
   $('#crumbNo').textContent=subs.length>1?pg.ch+'.'+(subs.indexOf(pg)+1):String(pg.ch);
   $('#crumbT').textContent=subs.length>1?CH[pg.ch]+' · '+pg.t:pg.t;
   document.querySelectorAll('#sidenav a').forEach(a=>{
