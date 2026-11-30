@@ -145,7 +145,17 @@ table.vals th{font:600 11.5px/1.2 var(--f-body);text-transform:uppercase;letter-
 a.btn{text-decoration:none;display:inline-block}
 .obanner{font:600 13px var(--f-body);color:#fff;background:var(--brake);padding:6px 12px;border-radius:14px;text-decoration:none;white-space:nowrap}
 @media (max-width:860px){.orders{grid-template-columns:minmax(0,1fr)}.obanner{font-size:12px}}
-.envbar{position:absolute;left:6px;bottom:6px;display:flex;gap:6px;flex-wrap:wrap}
+.envbar{position:absolute;left:6px;bottom:6px;display:flex;gap:6px;flex-wrap:wrap;max-width:48%}
+.tools3d{position:absolute;right:6px;bottom:6px;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:52%}
+.tools3d button,.tools3d select{border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 12.5px var(--f-body);padding:5px 9px;border-radius:4px;cursor:pointer}
+.tools3d button[aria-pressed="true"]{background:var(--air);color:#fff;border-color:var(--air)}
+.tools3d select{max-width:180px;font-weight:500;width:auto}
+.labels3d{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lab3d{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;font:600 11.5px var(--f-body);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:2px 8px;white-space:nowrap;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.lab3d:hover,.lab3d.sel{background:var(--air);color:#fff;border-color:var(--air)}
+.svgbox:not(.is3d) .tools3d,.svgbox:not(.is3d) .labels3d{display:none}
+.hold{user-select:none;-webkit-user-select:none;touch-action:none}
+.keys{font-size:12px}
 #psBox .envbar{display:none}
 #pkBox .envbar [data-k="var"]{display:none}
 #pksBox .cams,#pksBox .envbar{display:none}
@@ -538,7 +548,7 @@ ol.done small{display:block;color:var(--muted);font-size:13px}
         </div>
         <div class="card controls" aria-label="Bedienung">
           <div class="ctl"><span class="lbl">Motor</span><div class="seg" id="motor"><button data-v="0">Aus</button><button data-v="1">An</button></div></div>
-          <div class="ctl"><label class="lbl" for="pedal">Bremspedal <output id="pedalv">0 %</output></label><input type="range" id="pedal" min="0" max="100" value="0"></div>
+          <div class="ctl"><label class="lbl" for="pedal">Bremspedal <output id="pedalv">0 %</output></label><input type="range" id="pedal" min="0" max="100" value="0"><button class="btn ghost hold" id="holdBrake">Bremsen (gedrückt halten)</button></div>
           <div class="ctl"><span class="lbl">Handbremsventil</span><div class="seg" id="park"><button data-v="fahrt">Fahrt</button><button data-v="gezogen">Gezogen</button><button data-v="kontroll">Kontrolle</button></div></div>
           <div class="ctl"><span class="lbl">EBS (elektronische Bremse)</span><div class="seg" id="ebsSeg"><button data-v="0">Aus</button><button data-v="1">An</button></div></div>
           <div class="ctl"><label class="lbl" for="load">Beladung <output id="loadv">50 %</output></label><input type="range" id="load" min="0" max="100" value="50"></div>
@@ -552,6 +562,7 @@ ol.done small{display:block;color:var(--muted);font-size:13px}
               <button class="tg" id="tgIso"><span class="dot"></span>ISO 7638</button>
             </div>
           </div>
+          <p class="note keys">Tastatur: Leertaste = bremsen · M = Motor · F = Feststellbremse</p>
           <div class="btnrow"><button class="btn ghost" id="drain">Entwässern</button><button class="btn ghost" id="test8">8× Vollbremsung</button><button class="btn ghost" id="reset">Zurücksetzen</button></div>
         </div>
       </div>
@@ -595,7 +606,7 @@ ol.done small{display:block;color:var(--muted);font-size:13px}
           <div class="psvals"><span>L <b id="psL">0,0</b> kN</span><span>R <b id="psR">0,0</b> kN</span><span>Diff <b id="psD">–</b></span><span>p <b id="psP">0,0</b> bar</span></div>
         </div>
         <div class="card controls">
-          <div class="ctl"><span class="lbl">Fahrzeug</span><div class="seg" id="psVar"><button data-v="deichsel">Gliederzug</button><button data-v="sattel">Sattelzug</button></div></div>
+          <div class="ctl"><span class="lbl">Fahrzeug</span><div class="seg" id="psVar"><button data-v="deichsel">Gliederzug</button><button data-v="sattel">Sattelzug</button><button data-v="solo">Solo-Lkw</button></div></div>
           <div class="ctl"><span class="lbl">Achse auf den Rollen</span><div class="seg" id="psAxle"></div></div>
           <div class="btnrow"><button class="btn ghost" id="psPrep">Fahrzeug vorbereiten</button><button class="btn" id="psRun">Rollen starten</button></div>
           <div class="ctl"><label class="lbl" for="psPedal">Bremspedal <output id="psPedalv">0 %</output></label><input type="range" id="psPedal" min="0" max="100" value="0"></div>
@@ -675,12 +686,13 @@ ol.done small{display:block;color:var(--muted);font-size:13px}
         </div>
         <div class="card controls">
           <div class="ctl"><span class="lbl">Motor</span><div class="seg" id="pkMotor"><button data-v="0">Aus</button><button data-v="1">An</button></div></div>
-          <div class="ctl"><label class="lbl" for="pkForce">Pedalkraft <output id="pkForcev">0 N</output></label><input type="range" id="pkForce" min="0" max="500" value="0"></div>
+          <div class="ctl"><label class="lbl" for="pkForce">Pedalkraft <output id="pkForcev">0 N</output></label><input type="range" id="pkForce" min="0" max="500" value="0"><button class="btn ghost hold" id="pkHold">Bremsen (gedrückt halten)</button></div>
           <div class="ctl"><span class="lbl">Fahrzeug</span><div class="seg" id="pkDrive"><button data-v="0">Steht</button><button data-v="1">Fährt 60 km/h</button></div></div>
           <div class="ctl"><span class="lbl">Fahrbahn</span><div class="seg" id="pkRoad"><button data-v="trocken">trocken</button><button data-v="nass">nass</button><button data-v="glatt">glatt</button></div></div>
           <div class="ctl"><span class="lbl">Kreisaufteilung</span><div class="seg" id="pkSplit"><button data-v="X">X diagonal</button><button data-v="II">II vorn/hinten</button></div></div>
           <div class="ctl"><span class="lbl">Bremsflüssigkeit</span><div class="seg" id="pkDot"><button data-v="DOT3">DOT 3</button><button data-v="DOT4">DOT 4</button><button data-v="DOT5.1">DOT 5.1</button></div></div>
           <div class="ctl"><span class="lbl">Handbremse</span><div class="seg" id="pkHb"><button data-v="0">gelöst</button><button data-v="1">angezogen</button></div></div>
+          <p class="note keys">Tastatur: Leertaste = bremsen · M = Motor · F = Handbremse</p>
           <div class="btnrow"><button class="btn ghost" id="pkPump">Pumpen</button><button class="btn ghost" id="pkDescent">Bergabfahrt</button><button class="btn ghost" id="pkReset">Zurücksetzen</button></div>
         </div>
       </div>
@@ -991,7 +1003,7 @@ const KN=[{id:'loese',x:722,y:645,col:'var(--ink)',t:'Löseventil',info:{name:'L
 
 /* ---------- 3D-Ansicht ---------- */
 const D3={ok:false,on:false,host:null,mode:'bench'};
-D3.variant='deichsel';try{D3.on=localStorage.getItem('dlb-view')==='3d';D3.envName=localStorage.getItem('dlb-env')||'werkstatt';D3.variant=localStorage.getItem('dlb-var')||'deichsel';}catch(e){}
+D3.variant='deichsel';D3.labelsOn=false;try{D3.labelsOn=localStorage.getItem('dlb-lab')==='1';D3.on=localStorage.getItem('dlb-view')==='3d';D3.envName=localStorage.getItem('dlb-env')||'werkstatt';D3.variant=localStorage.getItem('dlb-var')||'deichsel';}catch(e){}
 function init3D(){
   if(D3.ok) return true;
   if(!window.THREE||!THREE.OrbitControls) return false;
@@ -1135,6 +1147,7 @@ function init3D(){
     const ty=cylZ(p,0.5,0.3,MAT.tyre,[x,0.5,z],null,true,36);(D3.wheels=D3.wheels||[]).push({m:ty,grp:p,x});
     cylZ(p,0.3,0.31,MAT.rim,[x,0.5,z],null,false,28);
     cylZ(p,0.11,0.33,MAT.steel,[x,0.5,z],null,false,16);
+    const sg=Math.sign(z)||1;for(let i=0;i<8;i++){const a=i/8*Math.PI*2;cylZ(p,0.022,0.04,MAT.steel,[x+Math.cos(a)*0.2,0.5+Math.sin(a)*0.2,z+sg*0.16],null,false,8);}
   }
   function axle(p,x,diff){
     cylZ(p,0.065,1.75,MAT.dark,[x,0.5,0],null,true,14);
@@ -1147,12 +1160,32 @@ function init3D(){
   box(chassis,0.5,0.3,0.35,MAT.dark,[2.3,1.15,0]); // Getriebe
   box(chassis,0.03,0.12,0.6,MAT.frame,[-4.24,0.95,0]); // Halter Kupplungsköpfe
   box(chassis,0.22,0.2,0.25,MAT.dark,[-4.32,0.72,0]); // Anhängekupplung
-  const cabG=new THREE.BoxGeometry(1.9,2.1,2.3);
-  const cab=new THREE.LineSegments(new THREE.EdgesGeometry(cabG),new THREE.LineBasicMaterial({color:0x7d8794,transparent:true,opacity:.6}));
-  cab.position.set(3.15,2.15,0); chassis.add(cab);
+  // ---- Details Lkw: Fahrerhaus, Tank, Kotflügel, Leuchten ----
+  {const cabM=new THREE.MeshStandardMaterial({color:0xdfe3e8,transparent:true,opacity:0.28,depthWrite:false,roughness:.4,metalness:.2});
+   const glassM=new THREE.MeshStandardMaterial({color:0x2c4258,transparent:true,opacity:0.35,depthWrite:false,roughness:.1});
+   D3.xrayMats=(D3.xrayMats||[]);D3.cabMat=cabM;
+   const cg=new THREE.Group();chassis.add(cg);
+   const add=(geo,mat,pos)=>{const m=new THREE.Mesh(geo,mat);m.position.set(pos[0],pos[1],pos[2]);cg.add(m);return m;};
+   add(new THREE.BoxGeometry(1.9,1.55,2.3),cabM,[3.15,1.88,0]);
+   add(new THREE.BoxGeometry(1.75,0.55,2.25),cabM,[3.08,2.92,0]);
+   add(new THREE.BoxGeometry(0.02,0.8,2.1),glassM,[4.11,2.15,0]);
+   [-1,1].forEach(s=>{add(new THREE.BoxGeometry(0.9,0.6,0.02),glassM,[3.55,2.25,s*1.151]);
+     add(new THREE.BoxGeometry(0.05,0.35,0.12),M(0x2a3038),[4.15,2.25,s*1.28]);
+     add(new THREE.BoxGeometry(0.06,0.14,0.32),new THREE.MeshStandardMaterial({color:0xfff6d8,emissive:0x77705a}),[4.15,1.0,s*0.85]);
+     add(new THREE.BoxGeometry(0.05,0.12,0.12),new THREE.MeshStandardMaterial({color:0xd8332b,emissive:0x551111}),[-4.18,0.82,s*0.9]);});
+   add(new THREE.BoxGeometry(0.12,0.28,2.35),M(0x3a434d,.6,.3),[4.2,0.82,0]);
+   add(new THREE.BoxGeometry(0.03,0.45,1.3),M(0x2a3038,.7,.3),[4.13,1.45,0]);
+   const cabEdges=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.9,1.55,2.3)),new THREE.LineBasicMaterial({color:0x7d8794,transparent:true,opacity:.5}));cabEdges.position.set(3.15,1.88,0);cg.add(cabEdges);
+   add(new THREE.BoxGeometry(0.06,0.1,2.2),M(0x3a434d,.6,.3),[-4.27,0.5,0]);}
+  {const tankM=M(0xaab3bc,.3,.75);cylX(chassis,0.25,0.9,tankM,[1.55,0.72,0.95]);
+   [1.27,1.83].forEach(x=>box(chassis,0.04,0.04,0.25,MAT.frame,[x,0.60,0.6],null,false));
+   cylY(chassis,0.06,0.04,M(0x1b1d20),[1.75,0.99,0.95],null,false,16);}
+  const mud=(p,x,y)=>[-1,1].forEach(s=>{box(p,1.15,0.03,0.4,MAT.black,[x,y,s*1.0],null,false);box(p,0.03,0.35,0.4,MAT.black,[x-0.58,y-0.17,s*1.0],null,false);});
+  mud(chassis,-1.6,1.1);
+
   // Anhänger
   frame(trailer,-10.6,-5.6,[-5.65,-6.4,-8.0,-10.55]);
-  axle(trailer,-7.0,false); axle(trailer,-9.4,false);
+  axle(trailer,-7.0,false); axle(trailer,-9.4,false); mud(trailer,-7.0,1.1); mud(trailer,-9.4,1.1);
   box(trailer,1.2,0.09,0.09,MAT.frame,[-5.0,0.75,0]); // Deichsel
   box(trailer,0.03,0.12,0.6,MAT.frame,[-5.58,1.12,0]); // Kopfhalter
 
@@ -1247,7 +1280,7 @@ function init3D(){
    box(semi,0.03,0.25,0.6,MAT.frame,[-0.38,1.48,0]);
    cylY(semi,0.05,0.08,MAT.steel,[-2.0,1.26,0],null,true,16);
    D3.legs=[];[-1,1].forEach(s=>{box(semi,0.09,0.7,0.09,MAT.steel,[-4.0,0.95,s*0.55]);D3.legs.push(box(semi,0.06,0.6,0.06,MAT.steel,[-4.0,0.45,s*0.55]));});
-   [-9.4,-10.7,-12.0].forEach(x=>axle(semi,x,false));
+   [-9.4,-10.7,-12.0].forEach(x=>{axle(semi,x,false);mud(semi,x,1.12);});
    head(semi,'tkR',-0.30,1.5,-0.2,MAT.red,1); head(semi,'tkG',-0.30,1.5,0.2,MAT.yel,1);
    box(semi,0.26,0.22,0.2,MAT.valve,[-8.6,1.12,0.25],'abv');
    cylZ(semi,0.03,0.06,MAT.black,[-8.66,1.12,0.38],'loese',false,16);
@@ -1385,9 +1418,16 @@ function init3D(){
   const PB=(w,h,d,mat,pos,id,solid)=>pAdd(new THREE.BoxGeometry(w,h,d),mat,pos,null,id,solid);
   const PX=(r1,l,mat,pos,id,solid,seg=24)=>pAdd(new THREE.CylinderGeometry(r1,r1,l,seg),mat,pos,[0,0,Math.PI/2],id,solid);
   const PZ=(r1,l,mat,pos,id,solid,seg=24)=>pAdd(new THREE.CylinderGeometry(r1,r1,l,seg),mat,pos,[Math.PI/2,0,0],id,solid);
-  {const bodyM=new THREE.MeshStandardMaterial({color:0x8fb3d9,transparent:true,opacity:0.1,depthWrite:false,roughness:.2});
+  {const bodyM=new THREE.MeshStandardMaterial({color:0x8fb3d9,transparent:true,opacity:0.12,depthWrite:false,roughness:.2,side:THREE.DoubleSide});D3.pkBodyMat=bodyM;
    const edgeM=new THREE.LineBasicMaterial({color:0x7d8794,transparent:true,opacity:.7});
-   [[4.4,0.6,1.76,0,0.64,0],[2.3,0.48,1.5,-0.35,1.18,0]].forEach(([w,h,d,x,y,z])=>{const g=new THREE.BoxGeometry(w,h,d);const m=new THREE.Mesh(g,bodyM);m.position.set(x,y,z);pkG.add(m);const e=new THREE.LineSegments(new THREE.EdgesGeometry(g),edgeM);e.position.copy(m.position);pkG.add(e);});}
+   const pts=[[-2.2,0.32],[-2.25,0.62],[-2.15,0.92],[-1.15,1.0],[-0.65,1.42],[0.55,1.44],[1.15,1.02],[2.1,0.9],[2.25,0.62],[2.2,0.32]];
+   const sh=new THREE.Shape();sh.moveTo(pts[0][0],pts[0][1]);pts.slice(1).forEach(q=>sh.lineTo(q[0],q[1]));sh.lineTo(pts[0][0],pts[0][1]);
+   const g=new THREE.ExtrudeGeometry(sh,{depth:1.68,bevelEnabled:true,bevelThickness:0.04,bevelSize:0.04,bevelSegments:2});g.translate(0,0,-0.84);
+   pkG.add(new THREE.Mesh(g,bodyM));pkG.add(new THREE.LineSegments(new THREE.EdgesGeometry(g,25),edgeM));
+   const glass=new THREE.MeshStandardMaterial({color:0x2c4258,transparent:true,opacity:0.3,depthWrite:false});
+   [-1,1].forEach(s=>{const w=new THREE.Mesh(new THREE.BoxGeometry(1.5,0.32,0.01),glass);w.position.set(-0.05,1.2,s*0.87);pkG.add(w);
+     const hl=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.08,0.3),new THREE.MeshStandardMaterial({color:0xfff6d8,emissive:0x77705a}));hl.position.set(2.24,0.75,s*0.58);pkG.add(hl);
+     const tl=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.1,0.3),new THREE.MeshStandardMaterial({color:0xd8332b,emissive:0x551111}));tl.position.set(-2.25,0.78,s*0.6);pkG.add(tl);});}
   PB(3.0,0.03,1.16,MAT.frame,[-0.55,0.30,0]);
   [-1,1].forEach(s=>PB(1.9,0.1,0.08,MAT.frame,[0,0.33,s*0.71]));
   PB(0.03,0.5,1.4,MAT.frame,[0.935,0.62,0]);
@@ -1397,6 +1437,7 @@ function init3D(){
   [['VL',1.35,1],['VR',1.35,-1],['HL',-1.35,1],['HR',-1.35,-1]].forEach(([wh,x,s])=>{
     pAdd(new THREE.TorusGeometry(0.25,0.08,12,32),MAT.rubber,[x,0.33,s*0.78],null,null,false);
     PZ(0.19,0.02,MAT.rim,[x,0.33,s*0.85],null,false);
+    for(let i=0;i<5;i++){const a=i/5*Math.PI*2;PZ(0.015,0.02,MAT.steel,[x+Math.cos(a)*0.08,0.33+Math.sin(a)*0.08,s*0.862],null,false,8);}
     pkDisc[wh]=PZ(0.15,0.022,MAT.steel.clone(),[x,0.33,s*0.70],null,false);
     PZ(0.05,0.1,MAT.steel,[x,0.33,s*0.73],null,false);
     PB(0.07,0.1,0.06,calMat,[x-0.14,0.41,s*0.70],'p_'+wh.toLowerCase());
@@ -1471,6 +1512,30 @@ function init3D(){
   function focus(id){const ms_=(parts[id]||[]).filter(isVis);if(!ms_.length)return;const b=new THREE.Box3();ms_.forEach(m=>b.expandByObject(m));const c=b.getCenter(new THREE.Vector3());
     const sz=Math.abs(c.z)<0.3?1:Math.sign(c.z);const dir=new THREE.Vector3(-0.45,c.y<0.8?0.35:0.6,0.8*sz).normalize();const dist=Math.max(2.2,Math.min(6,b.getSize(new THREE.Vector3()).length()*3));
     fly={p0:cam.position.clone(),p1:c.clone().add(dir.multiplyScalar(dist)),t0:ctl.target.clone(),t1:c,k:0};}
+  // ---- Bedienung: Beschriftungen, Röntgen, Fangbereich, Suche ----
+  D3.nameOf=id=>{const pk=typeof PK_COMPS!=='undefined'&&PK_COMPS.find(c=>c.id===id);if(pk)return pk.name;const c=byId(id);return c?c.name:null;};
+  function visibleIds(){const out=[];const seen=new Set();for(const id in parts){if(seen.has(id))continue;const m=parts[id].find(isVis);if(!m||!D3.nameOf(id))continue;seen.add(id);out.push([id,m]);}return out;}
+  const tmpV=new THREE.Vector3();
+  function screenOf(m){m.getWorldPosition(tmpV);const d=tmpV.distanceTo(cam.position);const p=tmpV.clone().project(cam);if(p.z>1||p.z<-1)return null;const rc=r.domElement.getBoundingClientRect();return {x:(p.x+1)/2*rc.width,y:(1-p.y)/2*rc.height,d};}
+  function nearestId(e){const rc=r.domElement.getBoundingClientRect();const px=e.clientX-rc.left,py=e.clientY-rc.top;let best=null,bd=26;
+    visibleIds().forEach(([id,m])=>{(parts[id]||[]).filter(isVis).forEach(mm=>{const s=screenOf(mm);if(!s)return;const dd=Math.hypot(s.x-px,s.y-py);if(dd<bd){bd=dd;best=id;}});});return best;}
+  const hitRaw=hit;
+  hit=function(e){return hitRaw(e)||nearestId(e);};
+  r.domElement.addEventListener('dblclick',e=>{const id=hit(e);if(id){D3.focus(id);if(D3.onPick)D3.onPick(id);}});
+  let labT=0;
+  function updLabels(dt){const L=D3.labelsEl;if(!L)return;if(!D3.labelsOn){if(L.childElementCount){L.innerHTML='';L._map={};}return;}labT+=dt;if(labT<0.08)return;labT=0;
+    const map=L._map||(L._map={});
+    const items=visibleIds().map(([id,m])=>{const s=screenOf(m);return s?{id,s}:null;}).filter(Boolean).sort((a,b)=>a.s.d-b.s.d);
+    const placed=[];const rc=r.domElement.getBoundingClientRect();const shown=new Set();
+    items.forEach(it=>{const nm=D3.nameOf(it.id).replace(/ \(.*\)$/,'');const w=Math.min(170,nm.length*6.4+16),h=20,x=it.s.x,y=it.s.y-14;
+      if(x<w/2||x>rc.width-w/2||y<h||y>rc.height-4)return;
+      if(placed.some(p=>Math.abs(p.x-x)<(p.w+w)/2+2&&Math.abs(p.y-y)<h+2))return;placed.push({x,y,w});
+      let el=map[it.id];if(!el){el=document.createElement('button');el.className='lab3d';el.dataset.id=it.id;el.textContent=nm;L.appendChild(el);map[it.id]=el;}
+      el.hidden=false;el.style.left=x+'px';el.style.top=y+'px';el.classList.toggle('sel',it.id===selId);shown.add(it.id);});
+    for(const id in map){if(!shown.has(id))map[id].hidden=true;}}
+  function setXray(on){D3.xray=on;[MAT.frame,MAT.dark,MAT.rubber,MAT.tyre,MAT.black].forEach(m=>{m.transparent=on;m.opacity=on?0.18:1;m.depthWrite=!on;m.needsUpdate=true;});
+    if(D3.cabMat){D3.cabMat.opacity=on?0.08:0.28;}}
+  function zoom(f){const d=cam.position.clone().sub(ctl.target);const n=Math.max(ctl.minDistance,Math.min(ctl.maxDistance,d.length()*f));fly={p0:cam.position.clone(),p1:ctl.target.clone().add(d.normalize().multiplyScalar(n)),t0:ctl.target.clone(),t1:ctl.target.clone(),k:0};}
   cam.position.set(...VIEWS.gesamt[0]);ctl.target.set(...VIEWS.gesamt[1]);
 
   // ---- Darstellung aus dem Simulatorzustand ----
@@ -1482,7 +1547,7 @@ function init3D(){
     if(pkG.visible)pkUpd();
     const coupled=S.coupled;
     const ebV=S.ebs||!!D3.forceEBS;D3.ebs.g.forEach(g=>g.visible=ebV);D3.ebs.cab1.visible=D3.ebs.cab2.visible=S.ebs&&coupled&&S.iso;(parts.alb||[]).forEach((m,i)=>{if(i===1||i===2)m.visible=!ebV;});
-    const sat=D3.variant==='sattel';trailer.visible=!sat;semi.visible=sat;tSemi.visible=sat;
+    const sat=D3.variant==='sattel',solo=D3.variant==='solo';trailer.visible=!sat&&!solo;semi.visible=sat;tSemi.visible=sat;
     trailer.position.x=coupled?0:-0.9;semi.position.x=coupled?0:-1.4;D3.legs.forEach(l=>l.position.y=coupled?0.45:0.3);
     pipes.forEach(p=>{
       let v=clamp((S[p.src]||0)/8.5,0,1);
@@ -1519,10 +1584,10 @@ function init3D(){
   function frameLoop(t){
     const fdt=Math.min(0.1,Math.max(0,t-(D3._lt||t)));D3._lt=t;
     if(fly){fly.k=Math.min(1,fly.k+fdt*1.6);const e=1-Math.pow(1-fly.k,3);cam.position.lerpVectors(fly.p0,fly.p1,e);ctl.target.lerpVectors(fly.t0,fly.t1,e);if(fly.k>=1)fly=null;}
-    ctl.update();update(t);spinStep(fdt);r.render(scene,cam);
+    ctl.update();update(t);spinStep(fdt);r.render(scene,cam);updLabels(fdt);
   }
-  function setVariant(v){D3.variant=v;try{localStorage.setItem('dlb-var',v);}catch(e){}}
-  Object.assign(D3,{ok:true,r,cam,ctl,setView,focus,setFocus,setSel,size,frameLoop,pipes,parts,setEnv,setVariant,setStand,drawBoard,setPkw,setPkStand});
+  function setVariant(v){const pv=D3.variant;D3.variant=v;try{localStorage.setItem('dlb-var',v);}catch(e){}variantSim(v,pv);}
+  Object.assign(D3,{ok:true,r,cam,ctl,setView,focus,setFocus,setSel,size,frameLoop,pipes,parts,setEnv,setVariant,setStand,drawBoard,setPkw,setPkStand,setXray,zoom,listIds:()=>visibleIds().map(([id])=>[id,D3.nameOf(id)]).sort((a,b)=>a[1].localeCompare(b[1],'de'))});
   if(window.ResizeObserver){new ResizeObserver(()=>size()).observe(document.body);}
   return true;
 }
@@ -1535,11 +1600,32 @@ function mount3D(box,mode){
     cams.innerHTML='<button data-v="gesamt">Gesamt</button><button data-v="zug">Zugfahrzeug</button><button data-v="anh">Anhänger</button><button data-v="seite">Seite</button><button data-v="unten">Aus der Grube</button><button data-v="stand">Prüfstand</button><button data-v="pkw" data-p>Gesamt</button><button data-v="pkwM" data-p>Motorraum</button><button data-v="pkwR" data-p>Rad vorne links</button><button data-v="pkwU" data-p>Von unten</button>';
     cams.querySelectorAll('button').forEach(b=>b.onclick=()=>D3.setView(b.dataset.v));box.appendChild(cams);}
   let eb=box.querySelector('.envbar'); if(!eb){eb=document.createElement('div');eb.className='envbar';
-    eb.innerHTML='<div class="seg" data-k="env" aria-label="Umgebung"><button data-v="werkstatt">Werkstatt</button><button data-v="strasse">Straße</button></div><div class="seg" data-k="var" aria-label="Fahrzeug"><button data-v="deichsel">Gliederzug</button><button data-v="sattel">Sattelzug</button></div>';
+    eb.innerHTML='<div class="seg" data-k="env" aria-label="Umgebung"><button data-v="werkstatt">Werkstatt</button><button data-v="strasse">Straße</button></div><div class="seg" data-k="var" aria-label="Fahrzeug"><button data-v="deichsel">Gliederzug</button><button data-v="sattel">Sattelzug</button><button data-v="solo">Solo-Lkw</button></div>';
     box.appendChild(eb);eb.querySelectorAll('.seg').forEach(sg=>segInit(sg,v=>{if(sg.dataset.k==='env')D3.setEnv(v);else D3.setVariant(v);syncEnvBar();}));}
   syncEnvBar();
+  let tl=box.querySelector('.tools3d'); if(!tl){tl=document.createElement('div');tl.className='tools3d';
+    tl.innerHTML='<select class="find3d" aria-label="Bauteil suchen"><option value="">Bauteil suchen …</option></select><button data-t="lab" aria-pressed="false">Beschriftungen</button><button data-t="xray" aria-pressed="false">Röntgen</button><button data-t="out" aria-label="Herauszoomen">−</button><button data-t="in" aria-label="Hineinzoomen">+</button><button data-t="home">Ansicht zurück</button>';
+    box.appendChild(tl);
+    const sel=tl.querySelector('select');
+    const fill=()=>{sel.innerHTML='<option value="">Bauteil suchen …</option>'+D3.listIds().map(([id,n])=>`<option value="${id}">${n}</option>`).join('');};
+    sel.addEventListener('focus',fill);sel.addEventListener('mousedown',fill);
+    sel.addEventListener('change',()=>{const id=sel.value;if(!id)return;if(D3.onPick)D3.onPick(id);D3.setSel&&D3.setSel(id);D3.focus(id);sel.value='';});
+    tl.querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=b.dataset.t;
+      if(t==='lab'){D3.labelsOn=!D3.labelsOn;try{localStorage.setItem('dlb-lab',D3.labelsOn?'1':'0');}catch(e){}}
+      else if(t==='xray')D3.setXray(!D3.xray);else if(t==='in')D3.zoom(0.75);else if(t==='out')D3.zoom(1.33);
+      else D3.setView({bench:'gesamt',bauteile:'gesamt',pkw:'pkw',pruefstand:'stand',pkstand:'pkstand'}[D3.mode]||'gesamt');
+      syncTools();});}
+  let lab=box.querySelector('.labels3d'); if(!lab){lab=document.createElement('div');lab.className='labels3d';box.appendChild(lab);
+    lab.addEventListener('click',e=>{const b=e.target.closest('.lab3d');if(!b)return;const id=b.dataset.id;if(D3.onPick)D3.onPick(id);D3.setSel&&D3.setSel(id);D3.focus(id);});}
+  document.querySelectorAll('.labels3d').forEach(l=>{if(l!==lab)l.innerHTML='';});
+  D3.labelsEl=lab;syncTools();
   D3.size(); return true;
 }
+function syncTools(){document.querySelectorAll('.tools3d').forEach(t=>{t.querySelector('[data-t="lab"]').setAttribute('aria-pressed',String(!!D3.labelsOn));t.querySelector('[data-t="xray"]').setAttribute('aria-pressed',String(!!D3.xray));});}
+function variantSim(v,pv){if(typeof S==='undefined'||!S)return;
+  if(v==='solo'){S.coupled=false;S.red=false;S.yellow=false;S.iso=false;}
+  else if(pv==='solo'){S.coupled=true;S.red=true;S.yellow=true;S.iso=true;}
+  if(typeof syncCtl==='function')syncCtl();}
 function syncEnvBar(){document.querySelectorAll('.envbar').forEach(eb=>{segSet(eb.querySelector('[data-k="env"]'),D3.envName);segSet(eb.querySelector('[data-k="var"]'),D3.variant);});
   document.querySelectorAll('.cams [data-v="unten"]').forEach(b=>b.textContent=D3.envName==='strasse'?'Von unten':'Aus der Grube');
   document.querySelectorAll('.cams [data-v="anh"]').forEach(b=>b.textContent=D3.variant==='sattel'?'Auflieger':'Anhänger');}
@@ -1846,6 +1932,7 @@ manual.addEventListener('change',()=>{
 let last=performance.now();
 function loop(t){const dt=clamp((t-last)/1000,0,0.1);last=t;let rem=dt;while(rem>0){const h=Math.min(0.02,rem);step(h);rem-=h;}
   {let r2=dt;while(r2>0){const h=Math.min(0.02,r2);pkStep(h);r2-=h;}}pkEvents();pkRenderInst();pksTick(dt);pkTrack(dt);
+  holdStep(dt);
   events();render();psTick(dt);if(D3.ok&&D3.host)D3.frameLoop(t/1000);requestAnimationFrame(loop);}
 syncCtl();logMsg('Bereit: Motor aus, Feststellbremse gezogen, Anhänger gekuppelt.');
 requestAnimationFrame(loop);
@@ -1855,6 +1942,7 @@ const ZGG={z:18,a_deichsel:18,a_sattel:24};
 function psVariant(){return D3.variant||'deichsel';}
 function psAxles(){const sat=psVariant()==='sattel';
   const A=[{id:'VA',n:'Vorderachse',x:2.6,veh:'z',src:'hVA',c:3.6,m0:5.5,m1:7.1},{id:'HA',n:'Hinterachse',x:-1.6,veh:'z',src:'hHA',c:5.2,m0:3.5,m1:10.9,fs:true}];
+  if(psVariant()==='solo')return A;
   (sat?[-9.4,-10.7,-12.0]:[-7.0,-9.4]).forEach((x,i)=>A.push({id:'A'+(i+1),n:(sat?'Auflieger':'Anhänger')+' Achse '+(i+1),x,veh:'a',src:'tbx',c:4.0,m0:sat?2.3:2.25,m1:sat?8.0:9.0}));
   return A;}
 function psAxle(){return psAxles().find(a=>a.id===PS.ax)||psAxles()[0];}
@@ -1920,7 +2008,7 @@ function psTable(){
   const r=[];
   r.push(`<div class="psres"><span>Betriebsbremse Zugfahrzeug</span><b>${E.doneZ?pc(E.zz)+' '+ok(E.zz>=0.5):'VA und HA messen'}</b><small>Soll ≥ 50 % (Lkw N2/N3 ab 28.07.2010)</small></div>`);
   r.push(`<div class="psres"><span>Feststellbremse</span><b>${E.fs?pc(E.fs.z)+' '+ok(E.fs.z>=0.16||E.fs.slip)+(E.fs.slip&&E.fs.z<0.16?' (Blockiergrenze)':''):'HA mit gezogener Feststellbremse messen'}</b><small>Soll ≥ 16 % oder Blockiergrenze</small></div>`);
-  r.push(`<div class="psres"><span>Betriebsbremse ${psVariant()==='sattel'?'Auflieger':'Anhänger'}</span><b>${E.doneA?pc(E.za):'alle Achsen messen'}</b><small>Grenzwert nach Anlage 1 der HU-Bremsenrichtlinie</small></div>`);
+  if(psVariant()!=='solo')r.push(`<div class="psres"><span>Betriebsbremse ${psVariant()==='sattel'?'Auflieger':'Anhänger'}</span><b>${E.doneA?pc(E.za):'alle Achsen messen'}</b><small>Grenzwert nach Anlage 1 der HU-Bremsenrichtlinie</small></div>`);
   $('#psRes').innerHTML=r.join('');
 }
 function psRender(){psBuildAxleSeg();segSet($('#psPark'),S.park==='gezogen'?'gezogen':'fahrt');segSet($('#psVar'),psVariant());
@@ -1939,7 +2027,7 @@ function psRender(){psBuildAxleSeg();segSet($('#psPark'),S.park==='gezogen'?'gez
     if(PS.run){const d=PS.data[A.id];if(d){if(S.spring>0.5){d.fsL=0;d.fsR=0;d.fsSlip=false;}else{d.FL=0;d.FR=0;d.p=0;d.ov=0;d.slip=false;d.rrL=null;d.rrR=null;}}}logMsg('Prüfstand: Rollen '+(PS.run?'gestartet':'gestoppt')+' ('+A.n+').');psRender();});
   $('#psPedal').addEventListener('input',e=>{S.pedal=e.target.value/100;syncCtl();});
   segInit($('#psPark'),v=>{S.park=v;syncCtl();psRender();logMsg('Handbremsventil: '+(v==='fahrt'?'Fahrt':'gezogen')+'.');});
-  segInit($('#psVar'),v=>{if(D3.ok)D3.setVariant(v);else{D3.variant=v;try{localStorage.setItem('dlb-var',v);}catch(e){}}if(typeof syncEnvBar==='function')syncEnvBar();PS.ax='VA';PS.data={};PS.run=false;D3.spin=0;if(D3.ok&&D3.host)D3.setStand(true,psAxle().x);psRender();});
+  segInit($('#psVar'),v=>{if(D3.ok)D3.setVariant(v);else{const pv=D3.variant;D3.variant=v;try{localStorage.setItem('dlb-var',v);}catch(e){}variantSim(v,pv);}if(typeof syncEnvBar==='function')syncEnvBar();PS.ax='VA';PS.data={};PS.run=false;D3.spin=0;if(D3.ok&&D3.host)D3.setStand(true,psAxle().x);psRender();});
   $('#psLoad').addEventListener('input',e=>{S.load=e.target.value/100;syncCtl();$('#psLoadv').textContent=e.target.value+' %';});
   $('#psClear').addEventListener('click',()=>{PS.data={};PS.run=false;D3.spin=0;psRender();logMsg('Prüfprotokoll zurückgesetzt.');});
   $('#psPrep').addEventListener('click',()=>{S.motor=true;S.park='fahrt';S.pedal=0;syncCtl();psRender();logMsg('Prüfstand: Motor an, Feststellbremse gelöst. Warte, bis der Vorrat aufgebaut ist.');});
@@ -2330,6 +2418,26 @@ function pkTrack(dt){
   if(P.force>=400&&(P.road==='nass'||P.road==='glatt'))pkoMark('vollbr');
 }
 pkoRender();
+
+/* ---------- Bremsen halten + Tastatur ---------- */
+const HOLD={t:false,p:false};
+function holdStep(dt){if(HOLD.t){S.pedal=Math.min(1,S.pedal+dt*1.2);$('#pedal').value=Math.round(S.pedal*100);$('#pedalv').textContent=Math.round(S.pedal*100)+' %';}
+  if(HOLD.p){P.force=Math.min(300,P.force+dt*260);$('#pkForce').value=Math.round(P.force);$('#pkForcev').textContent=Math.round(P.force)+' N';}}
+function holdOn(k){HOLD[k]=true;}
+function holdOff(k){if(!HOLD[k])return;HOLD[k]=false;if(k==='t'){S.pedal=0;syncCtl();}else{P.force=0;syncPk();}}
+[['holdBrake','t'],['pkHold','p']].forEach(([id,k])=>{const b=document.getElementById(id);
+  b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture&&b.setPointerCapture(e.pointerId);holdOn(k);});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>holdOff(k)));
+  b.addEventListener('keydown',e=>{if(e.key==='Enter'){holdOn(k);}});b.addEventListener('keyup',e=>{if(e.key==='Enter')holdOff(k);});});
+function keyCtx(){const v=currentPage().v;return (v==='bench'||v==='pruefstand')?'t':(v==='pkw'||v==='pkstand')?'p':null;}
+document.addEventListener('keydown',e=>{const tg=e.target;if(tg&&(tg.tagName==='SELECT'||tg.tagName==='TEXTAREA'||(tg.tagName==='INPUT'&&tg.type!=='range'&&tg.type!=='checkbox')))return;
+  const c=keyCtx();if(!c||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.code==='Space'){e.preventDefault();if(!e.repeat)holdOn(c);return;}
+  if(e.repeat)return;const k=e.key.toLowerCase();
+  if(k==='m'){if(c==='t'){S.motor=!S.motor;logMsg(S.motor?'Motor gestartet.':'Motor abgestellt.');syncCtl();}else{P.motor=!P.motor;logPk(P.motor?'Motor gestartet.':'Motor abgestellt.');syncPk();}}
+  if(k==='f'){if(c==='t'){S.park=S.park==='fahrt'?'gezogen':'fahrt';logMsg('Handbremsventil: '+(S.park==='fahrt'?'Fahrt':'gezogen')+'.');syncCtl();if(currentPage().v==='pruefstand')psRender();}
+    else{P.hb=!P.hb;logPk('Handbremse '+(P.hb?'angezogen.':'gelöst.'));syncPk();if(currentPage().v==='pkstand')pksRender();}}});
+document.addEventListener('keyup',e=>{if(e.code==='Space'){holdOff('t');holdOff('p');}});
 
 /* ---------- Ankuppeln ---------- */
 const SEQ={
