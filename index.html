@@ -1068,7 +1068,7 @@ function init3D(){
     const env=new THREE.Group();scene.add(env);
     const tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t;};
     let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
-    const concrete=tex(512,512,(g,w,h)=>{g.fillStyle='#8e9196';g.fillRect(0,0,w,h);
+    const concrete=tex(512,512,(g,w,h)=>{g.fillStyle='#8c9693';g.fillRect(0,0,w,h);
       for(let i=0;i<9000;i++){const v=110+rnd()*70|0;g.fillStyle=`rgba(${v},${v},${v+4},${0.18+rnd()*0.2})`;g.fillRect(rnd()*w,rnd()*h,1+rnd()*2,1+rnd()*2);}
       for(let i=0;i<6;i++){g.fillStyle=`rgba(70,72,76,${0.015+rnd()*0.025})`;g.beginPath();g.arc(rnd()*w,rnd()*h,20+rnd()*70,0,7);g.fill();}
       g.strokeStyle='rgba(60,62,66,.55)';g.lineWidth=3;g.strokeRect(0,0,w,h);});
@@ -1094,37 +1094,106 @@ function init3D(){
       const strip=new THREE.Mesh(new THREE.BoxGeometry(PX1-PX0-0.6,0.05,0.02),new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xf4f7ff,emissiveIntensity:0.9}));
       strip.position.set((PX0+PX1)/2,-0.45,s*(PW-0.011));env.add(strip);});
     [-7,-2,3].forEach(x=>{const pl=new THREE.PointLight(0xf4f7ff,0.45,5,2);pl.position.set(x,-0.6,0);env.add(pl);});
-    // Wände
-    const wallM=mat(wallT,(X1-X0)/6,1);
-    slab(X0,X1,Z0-0.2,Z0,0,5,wallM);
-    slab(X1,X1+0.2,Z0,Z1,0,5,mat(wallT,(Z1-Z0)/6,1));
-    // Sektionaltor in der Stirnwand
-    const doorM=new THREE.MeshStandardMaterial({color:0xb7c0c9,roughness:.5,metalness:.4});
-    for(let i=0;i<7;i++){const p=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.56,4.4),doorM);p.position.set(X1-0.03,0.3+i*0.6,0.2);env.add(p);}
-    slab(X1-0.08,X1,-2.15,-2.0,0,4.4,new THREE.MeshStandardMaterial({color:0xe6b800}));slab(X1-0.08,X1,2.4,2.55,0,4.4,new THREE.MeshStandardMaterial({color:0xe6b800}));
-    // Werkbank, Werkzeugwagen, Regal mit Reifen, Druckluftkessel
-    const steelB=new THREE.MeshStandardMaterial({color:0x5c6670,roughness:.5,metalness:.6});
-    const red=new THREE.MeshStandardMaterial({color:0xb3261e,roughness:.45,metalness:.3});
-    slab(1,5,Z0,Z0+0.75,0.85,0.92,new THREE.MeshStandardMaterial({color:0x9b7650,roughness:.8}));
-    [1.1,4.9].forEach(x=>slab(x-0.05,x+0.05,Z0+0.05,Z0+0.7,0,0.85,steelB));
-    slab(1,5,Z0,Z0+0.04,0.95,2.2,new THREE.MeshStandardMaterial({color:0x8a939c,roughness:.7}));
-    for(let i=0;i<10;i++){const t=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.22+rnd()*0.15,0.02),steelB);t.position.set(1.3+i*0.35,1.6,Z0+0.05);env.add(t);}
-    slab(5.5,6.4,Z0,Z0+0.6,0.1,1.1,red);for(let i=0;i<5;i++)slab(5.52,6.38,Z0+0.6,Z0+0.62,0.15+i*0.19,0.3+i*0.19,steelB);
-    [-6.5,-3.5].forEach(x=>slab(x-0.04,x+0.04,Z0,Z0+0.6,0,2.6,steelB));
-    [0.4,1.4,2.4].forEach(y=>slab(-6.5,-3.5,Z0,Z0+0.6,y,y+0.04,steelB));
-    const tyre=new THREE.MeshStandardMaterial({color:0x1a1b1d,roughness:.95});
-    for(let i=0;i<4;i++){const t=new THREE.Mesh(new THREE.TorusGeometry(0.36,0.14,12,28),tyre);t.position.set(-6.1+i*0.72,0.95,Z0+0.3);env.add(t);}
-    const kessel=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.4,1.8,28),new THREE.MeshStandardMaterial({color:0x2f5d8a,roughness:.5,metalness:.3}));kessel.position.set(-13,0.9,Z0+0.6);env.add(kessel);
-    const hose=new THREE.Mesh(new THREE.TorusGeometry(0.28,0.05,10,30),new THREE.MeshStandardMaterial({color:0xe6b800,roughness:.6}));hose.position.set(-11,1.6,Z0+0.08);env.add(hose);
-    // Hinweisschild
-    const sign=tex(512,128,(g,w,h)=>{g.fillStyle='#1d6bd6';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='bold 54px sans-serif';g.textAlign='center';g.fillText('BREMSEN-WERKSTATT',w/2,84);});
-    const sg=new THREE.Mesh(new THREE.PlaneGeometry(3.2,0.8),new THREE.MeshBasicMaterial({map:sign}));sg.position.set(-1,3.6,Z0+0.01);env.add(sg);
+    // ---- Halle ----
+    const roofG=new THREE.Group();env.add(roofG);D3.roofG=roofG;let tgt=env;
+    const B=(w,h,d,m,x,y,z,ry)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);if(ry)o.rotation.y=ry;tgt.add(o);return o;};
+    const C=(r,h,m,x,y,z,rx,rz,seg=20)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg),m);o.position.set(x,y,z);if(rx)o.rotation.x=rx;if(rz)o.rotation.z=rz;tgt.add(o);return o;};
+    const S=c=>new THREE.MeshStandardMaterial(Object.assign({roughness:.6,metalness:.2},typeof c==='number'?{color:c}:c));
+    const HH=6.8;
+    // Bodenmarkierungen
+    const yel=S({color:0xe6b800,roughness:.7}),grn=S({color:0x2e8b57,roughness:.8}),wht=S({color:0xeeeeee,roughness:.7});
+    const line=(x0,z0,x1,z1,w,m)=>{const dx=x1-x0,dz=z1-z0,L=Math.hypot(dx,dz);const o=B(L,0.004,w,m,(x0+x1)/2,0.003,(z0+z1)/2);o.rotation.y=-Math.atan2(dz,dx);};
+    line(-14,-2.6,8,-2.6,0.12,yel);line(-14,2.6,8,2.6,0.12,yel);line(-14,-2.6,-14,2.6,0.12,yel);
+    B(34,0.004,1.2,grn,-3,0.002,-4.9);line(-20,-5.5,14,-5.5,0.06,wht);line(-20,-4.3,14,-4.3,0.06,wht);
+    for(let x=-19;x<14;x+=3){const a=B(0.5,0.005,0.18,wht,x,0.004,-4.9);}
+    B(18,0.01,0.25,S({color:0x2a2e33,metalness:.6}),-3,0.005,3.4);
+    for(let x=-12;x<6;x+=0.2)B(0.03,0.012,0.22,S(0x4a4f55),x,0.007,3.4);
+    for(let i=0;i<7;i++){const o=new THREE.Mesh(new THREE.CircleGeometry(0.3+rnd()*0.5,20),S({color:0x3d4044,transparent:true,opacity:0.35,roughness:.3}));o.rotation.x=-Math.PI/2;o.position.set(-14+rnd()*24,0.006,(rnd()-0.5)*5);env.add(o);}
+    // Wände: Sockel, Sandwichpaneele, Fensterband
+    const panelT=tex(256,256,(g,w,h)=>{g.fillStyle='#c9ced3';g.fillRect(0,0,w,h);for(let x=0;x<w;x+=16){g.fillStyle='rgba(0,0,0,.10)';g.fillRect(x,0,3,h);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(x+4,0,2,h);}});
+    const plinthT=tex(256,128,(g,w,h)=>{g.fillStyle='#7d8389';g.fillRect(0,0,w,h);for(let i=0;i<2500;i++){g.fillStyle=`rgba(0,0,0,${rnd()*0.08})`;g.fillRect(rnd()*w,rnd()*h,2,2);}g.fillStyle='#e6b800';g.fillRect(0,0,w,6);});
+    const glassM=S({color:0xa9c6dd,emissive:0x2c4a63,roughness:.1,metalness:.3});
+    const frameM=S({color:0x5c6670,metalness:.6,roughness:.4});
+    function wall(axis,c,a0,a1,openings){ // axis 'z': Wand bei z=c entlang x; 'x': bei x=c entlang z
+      const seg=(p0,p1,y0,y1,m,rx)=>{const L=p1-p0,mid=(p0+p1)/2,h=y1-y0;if(L<=0.01)return;const mm=m.map?m:m;
+        if(axis==='z')B(L,h,0.2,mm,mid,(y0+y1)/2,c);else B(0.2,h,L,mm,c,(y0+y1)/2,mid);};
+      const bands=[[0,1.2,mat(plinthT,(a1-a0)/4,1)],[1.2,4.0,mat(panelT,(a1-a0)/2,1.4)],[4.0,5.0,glassM],[5.0,HH,mat(panelT,(a1-a0)/2,0.9)]];
+      bands.forEach(([y0,y1,m])=>{let p=a0;(openings||[]).forEach(o=>{if(y0<o[2]){seg(p,o[0],y0,y1,m);p=o[1];}});seg(p,a1,y0,y1,m);
+        (openings||[]).forEach(o=>{if(y0<o[2]&&y1>o[2])seg(o[0],o[1],o[2],y1,m);});});
+      for(let p=a0+1.5;p<a1;p+=1.5){if((openings||[]).some(o=>p>o[0]&&p<o[1]))continue;if(axis==='z')B(0.06,1.0,0.24,frameM,p,4.5,c);else B(0.24,1.0,0.06,frameM,c,4.5,p);}
+    }
+    wall('z',Z0-0.1,X0,X1,[]);
+    wall('x',X0-0.1,Z0,Z1,[]);
+    wall('x',X1+0.1,Z0,Z1,[[-6.2,-5.0,2.2],[-2.3,2.7,4.7]]);
+    // Sektionaltor
+    const doorM=S({color:0xb7c0c9,metalness:.4,roughness:.45});
+    for(let i=0;i<8;i++){B(0.06,0.56,4.9,doorM,X1+0.05,0.3+i*0.58,0.2);B(0.07,0.02,4.9,S(0x8a939c),X1+0.05,0.585+i*0.58,0.2);}
+    for(let k=0;k<4;k++)B(0.07,0.3,0.9,glassM,X1+0.04,2.9,-1.6+k*1.2);
+    [-2.42,2.82].forEach(z=>{B(0.12,4.8,0.12,yel,X1-0.02,2.4,z);const bo=C(0.08,1.0,yel,X1-0.7,0.5,z+(z<0?-0.3:0.3));C(0.085,0.08,S(0x111111),X1-0.7,0.75,z+(z<0?-0.3:0.3));});
+    B(0.06,2.1,1.1,S(0x3c6e47),X1+0.04,1.05,-5.6);
+    // Notausgang-Schild
+    const sgn=(w,h,draw,x,y,z,ry)=>{const t=tex(Math.round(w*200),Math.round(h*200),draw);t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t}));m.position.set(x,y,z);m.rotation.y=ry||0;env.add(m);};
+    sgn(0.8,0.3,(g,w,h)=>{g.fillStyle='#0f8a3c';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font=`bold ${h*0.45}px sans-serif`;g.textAlign='center';g.fillText('NOTAUSGANG →',w/2,h*0.65);},X1-0.01,2.5,-5.6,-Math.PI/2);
+    // Stützen und Dachbinder
+    const steelBlue=S({color:0x3e5a76,metalness:.5,roughness:.45});
+    for(let x=X0+0.2;x<=X1;x+=6){B(0.3,HH,0.3,steelBlue,x,HH/2,Z0+0.15);tgt=roofG;
+      const tr=y=>B(0.12,0.12,Z1-Z0,steelBlue,x,y,(Z0+Z1)/2);tr(HH-0.1);tr(HH-1.1);
+      for(let z=Z0;z<Z1;z+=1.6){const d=B(0.06,Math.hypot(1.0,1.6),0.06,steelBlue,x,HH-0.6,z+0.8);d.rotation.x=Math.atan2(1.6,1.0)*((Math.round((z-Z0)/1.6)%2)?1:-1);}tgt=env;}
+    tgt=roofG;for(let z=Z0;z<=Z1;z+=2)B(X1-X0,0.08,0.08,steelBlue,(X0+X1)/2,HH-0.05,z);tgt=env;
+    [X0+0.15,X1-0.15].forEach(x=>{for(let z=Z0+6;z<Z1;z+=6)B(0.3,HH,0.3,steelBlue,x,HH/2,z);});
     // Hallenleuchten
-    const lampM=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:1});
-    [-12,-6,0,6].forEach(x=>[-2.5,2.5].forEach(z=>{const l=new THREE.Mesh(new THREE.BoxGeometry(1.6,0.05,0.18),lampM);l.position.set(x,5.2,z);env.add(l);}));
-    // Radstopper vor dem Anhänger, Unterlegkeil
-    const keil=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,0.22,3),new THREE.MeshStandardMaterial({color:0xe6b800,roughness:.6}));keil.rotation.set(Math.PI/2,0,0);keil.position.set(-10.0,0.08,1.0);env.add(keil);
-    scene.fog=new THREE.Fog(0x2a2f35,26,60);
+    const lampM=S({color:0xffffff,emissive:0xfff8e8,emissiveIntensity:1});tgt=roofG;
+    for(let x=-18;x<=12;x+=6)for(const z of [-3.5,2.5]){C(0.02,1.2,S(0x333333),x,HH-1.7,z);C(0.35,0.18,S({color:0x6a737c,metalness:.7}),x,HH-2.35,z);const l=C(0.3,0.02,lampM,x,HH-2.45,z);}
+    // Hallenkran
+    const craneY=HH-1.5;B(X1-X0,0.25,0.2,yel,(X0+X1)/2,craneY,Z0+0.5);
+    const cx=-17;B(0.4,0.5,Z1-Z0-0.6,yel,cx,craneY+0.3,(Z0+Z1)/2);B(0.7,0.5,0.6,S(0x4a4f55),cx,craneY-0.05,0);
+    C(0.012,2.0,S(0x222222),cx,craneY-1.3,0);const hook=new THREE.Mesh(new THREE.TorusGeometry(0.12,0.03,8,16,Math.PI*1.4),S({color:0xe6b800,metalness:.6}));hook.position.set(cx,craneY-2.4,0);tgt.add(hook);
+    B(0.3,0.25,0.25,yel,cx,craneY-2.2,0);tgt=env;
+    // ---- Einrichtung ----
+    const steelB=S({color:0x5c6670,roughness:.5,metalness:.6}),red=S({color:0xb3261e,roughness:.45,metalness:.3}),dark=S(0x2a2e33),wood=S({color:0x9b7650,roughness:.8});
+    // Werkbank mit Schraubstock und Lochwand
+    B(4,0.06,0.75,wood,3,0.9,Z0+0.45);[1.1,4.9].forEach(x=>B(0.08,0.87,0.7,steelB,x,0.44,Z0+0.45));B(3.9,0.5,0.7,S(0x3e5a76),3,0.3,Z0+0.45);
+    B(4,1.3,0.04,S(0x8a939c),3,1.65,Z0+0.04);for(let i=0;i<12;i++){B(0.04,0.18+rnd()*0.2,0.02,steelB,1.25+i*0.32,1.7,Z0+0.08);}
+    B(0.2,0.15,0.15,S({color:0x3d4650,metalness:.7}),1.6,1.0,Z0+0.6);B(0.3,0.06,0.04,steelB,1.6,1.08,Z0+0.69);
+    // Werkzeugwagen
+    [5.6,6.6].forEach(x=>{B(0.85,1.0,0.55,red,x,0.58,Z0+0.45);for(let i=0;i<5;i++)B(0.8,0.015,0.01,steelB,x,0.2+i*0.18,Z0+0.73);[-0.33,0.33].forEach(dx=>[-0.2,0.2].forEach(dz=>C(0.04,0.04,dark,x+dx,0.04,Z0+0.45+dz,Math.PI/2)));});
+    // Schwerlastregal mit Teilekisten und Reifen
+    const up=S({color:0x2f5d8a,metalness:.5}),beam=S({color:0xe07a1f,metalness:.4});
+    [-9.8,-7.3,-4.8].forEach(x=>B(0.08,3,0.08,up,x,1.5,Z0+0.1));[-9.8,-7.3,-4.8].forEach(x=>B(0.08,3,0.08,up,x,1.5,Z0+0.9));
+    [0.4,1.4,2.4].forEach(y=>{[Z0+0.1,Z0+0.9].forEach(z=>B(5,0.1,0.06,beam,-7.3,y,z));B(5,0.03,0.8,steelB,-7.3,y+0.06,Z0+0.5);});
+    const bin=S({color:0x1d6bd6,roughness:.6});for(let i=0;i<8;i++)B(0.45,0.25,0.5,bin,-9.5+i*0.6,1.6,Z0+0.5);
+    const tyre=S({color:0x1a1b1d,roughness:.95});for(let i=0;i<4;i++){const t=new THREE.Mesh(new THREE.TorusGeometry(0.34,0.13,12,28),tyre);t.position.set(-9.3+i*0.7,0.85,Z0+0.5);env.add(t);}
+    for(let i=0;i<6;i++)B(0.35,0.3,0.4,S({color:[0x8a939c,0xc9b48a][i%2],roughness:.8}),-9.4+i*0.85,2.65,Z0+0.5);
+    // Druckluftstation
+    C(0.4,1.8,S({color:0x2f5d8a,metalness:.3}),-13,0.95,Z0+0.7);B(1.0,0.8,0.7,S(0x4a5560),-11.9,0.4,Z0+0.6);C(0.18,0.06,steelB,-11.9,0.84,Z0+0.6);
+    const reelM=S({color:0xe6b800});[[-11.0],[-4.0],[1.8],[7.8]].forEach(([x])=>{const r=new THREE.Mesh(new THREE.TorusGeometry(0.22,0.05,8,24),reelM);r.position.set(x,2.2,Z0+0.35);env.add(r);C(0.2,0.08,dark,x,2.2,Z0+0.35,Math.PI/2);});
+    // Ölfässer in Auffangwanne
+    B(2.2,0.18,1.0,yel,-18.6,0.09,Z0+0.8);[[-19.3,0x1d4f9c],[-18.6,0x1d4f9c],[-17.9,0x1b1d20]].forEach(([x,c])=>{C(0.29,0.88,S({color:c,metalness:.5,roughness:.4}),x,0.62,Z0+0.8,0,0,24);C(0.3,0.03,S({color:c,metalness:.5}),x,0.75,Z0+0.8);});
+    // Feuerlöscher und Schilder
+    [[-10.6],[0.6],[9.5]].forEach(([x])=>{C(0.08,0.5,red,x,1.15,Z0+0.12);C(0.03,0.08,dark,x,1.44,Z0+0.12);
+      sgn(0.3,0.3,(g,w,h)=>{g.fillStyle='#c62828';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font=`bold ${h*0.32}px sans-serif`;g.textAlign='center';g.fillRect(w*0.42,h*0.22,w*0.16,h*0.46);g.fillRect(w*0.45,h*0.14,w*0.1,h*0.08);g.font=`bold ${h*0.14}px sans-serif`;g.fillText('FEUERLÖSCHER',w/2,h*0.92);},x,1.9,Z0+0.02);});
+    sgn(0.4,0.4,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.strokeStyle='#c62828';g.lineWidth=w*0.08;g.beginPath();g.arc(w/2,h/2,w*0.4,0,7);g.stroke();g.beginPath();g.moveTo(w*0.22,h*0.22);g.lineTo(w*0.78,h*0.78);g.stroke();g.fillStyle='#222';g.fillRect(w*0.25,h*0.47,w*0.38,h*0.08);},-14.5,2.6,Z0+0.02);
+    sgn(0.4,0.4,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#1d5fb4';g.beginPath();g.arc(w/2,h/2,w*0.42,0,7);g.fill();g.fillStyle='#fff';g.font=`bold ${h*0.2}px sans-serif`;g.textAlign='center';g.fillText('SCHUTZ-',w/2,h*0.48);g.fillText('BRILLE',w/2,h*0.68);},-13.8,2.6,Z0+0.02);
+    // Meisterbüro (Container mit Fenster)
+    const offM=S({color:0xdfe3e8,roughness:.6});const ox0=11,ox1=15.8,oz0=Z0,oz1=-3.6;
+    B(ox1-ox0,0.12,oz1-oz0,dark,(ox0+ox1)/2,2.85,(oz0+oz1)/2);
+    B(0.1,2.8,oz1-oz0,offM,ox0,1.4,(oz0+oz1)/2);
+    B(ox1-ox0,1.0,0.1,offM,(ox0+ox1)/2,0.5,oz1);B(ox1-ox0,0.5,0.1,offM,(ox0+ox1)/2,2.55,oz1);B(ox1-ox0-1.2,1.3,0.06,glassM,(ox0+ox1)/2+0.6,1.65,oz1);
+    B(0.9,2.05,0.08,S(0x5c6670),ox0+0.6,1.03,oz1);
+    sgn(1.6,0.35,(g,w,h)=>{g.fillStyle='#1d6bd6';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font=`bold ${h*0.5}px sans-serif`;g.textAlign='center';g.fillText('Meisterbüro',w/2,h*0.68);},(ox0+ox1)/2,3.2,oz1+0.06);
+    B(1.4,0.05,0.7,wood,13.6,0.75,Z0+1.2);B(0.5,0.35,0.05,S(0x1b1d20),13.6,1.0,Z0+1.0);
+    // Mobile Hebebühne (4 Säulen) an der linken Wand
+    [[-21.2,-3],[-21.2,-1.6],[-21.2,1.6],[-21.2,3]].forEach(([x,z])=>{B(0.6,0.08,0.7,yel,x,0.04,z);B(0.3,2.6,0.3,yel,x,1.38,z);B(0.12,0.1,0.5,dark,x+0.25,0.5,z);B(0.25,0.35,0.2,S(0x333a42),x,2.3,z+0.2);});
+    // Reifenmontiermaschine
+    B(1.0,0.5,0.8,S({color:0xc62828}),12.5,0.25,6.5);C(0.45,0.12,steelB,12.5,0.56,6.5);B(0.12,1.3,0.12,steelB,12.95,1.1,6.5);B(0.6,0.1,0.1,steelB,12.7,1.7,6.5);
+    // Absaugschlauch
+    const hoseM=S({color:0xe07a1f,roughness:.7});const hp=new THREE.CatmullRomCurve3([new THREE.Vector3(4.6,HH-1.2,1.9),new THREE.Vector3(4.7,4.5,2.0),new THREE.Vector3(4.6,3.2,1.9),new THREE.Vector3(4.5,2.6,1.85)]);
+    env.add(new THREE.Mesh(new THREE.TubeGeometry(hp,30,0.07,10,false),hoseM));
+    // Hinweisschild Werkstatt
+    sgn(3.6,0.8,(g,w,h)=>{g.fillStyle='#1d6bd6';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font=`bold ${h*0.48}px sans-serif`;g.textAlign='center';g.fillText('BREMSEN-WERKSTATT',w/2,h*0.66);},5.2,3.5,Z0+0.02);
+    // Unterlegkeile
+    [[-10.0,1.0],[-10.0,-1.0]].forEach(([x,z])=>{const k=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,0.22,3),yel);k.rotation.set(Math.PI/2,0,0);k.position.set(x,0.08,z);env.add(k);});
+    scene.fog=new THREE.Fog(0x22262b,30,70);
     D3.envGroup=env;
   })();
   // ---- Landstraße ----
@@ -1157,7 +1226,7 @@ function init3D(){
     const sp=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,2.2,8),steel);sp.position.set(7.02,1.1,3.6);g.add(sp);
   })();
   function setEnv(n,save=true){D3.envName=n;const road=n==='strasse';D3.envGroup.visible=!road;D3.roadGroup.visible=road;
-    scene.background=new THREE.Color(road?0xb9d1e6:0x2a2f35);scene.fog=new THREE.Fog(road?0xb9d1e6:0x2a2f35,road?40:26,road?110:60);
+    scene.background=new THREE.Color(road?0xb9d1e6:0x22262b);scene.fog=new THREE.Fog(road?0xb9d1e6:0x22262b,road?40:30,road?110:70);
     if(save)try{localStorage.setItem('dlb-env',n);}catch(e){}}
   function isVis(o){while(o){if(!o.visible)return false;o=o.parent;}return true;}
   setEnv(D3.envName||'werkstatt');
@@ -1550,7 +1619,7 @@ function init3D(){
   r.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
   r.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const id=hit(e);if(id&&D3.onPick)D3.onPick(id);});
 
-  const VIEWS={pkstand:[[0.3,1.3,3.4],[-3,0.25,0.6]],pkw:[[4.6,2.3,3.8],[0,0.5,0]],pkwM:[[2.9,1.9,1.5],[1.2,0.8,0.05]],pkwR:[[1.9,0.75,2.3],[1.3,0.38,0.7]],pkwU:[[-2.8,-1.3,0.3],[0.3,0.32,0]],stand:[[0.6,1.7,4.8],[-3,0.35,0.6]],gesamt:[[-16,10.5,17.5],[-3.2,0.6,0]],zug:[[-3.5,4.2,5.2],[0.6,0.85,0]],anh:[[-12.5,4,5],[-8,0.8,0]],seite:[[-3,1.6,10.5],[-3,0.8,0]],unten:[[-2.6,-1.3,0.05],[-0.4,0.85,0]]};
+  const VIEWS={pkstand:[[0.3,1.3,3.4],[-3,0.25,0.6]],pkw:[[4.6,2.3,3.8],[0,0.5,0]],pkwM:[[2.9,1.9,1.5],[1.2,0.8,0.05]],pkwR:[[1.9,0.75,2.3],[1.3,0.38,0.7]],pkwU:[[-2.8,-1.3,0.3],[0.3,0.32,0]],stand:[[0.6,1.7,4.8],[-3,0.35,0.6]],gesamt:[[-13.5,5.2,13],[-3.4,0.8,0]],zug:[[-3.5,4.2,5.2],[0.6,0.85,0]],anh:[[-12.5,4,5],[-8,0.8,0]],seite:[[-3,1.6,10.5],[-3,0.8,0]],unten:[[-2.6,-1.3,0.05],[-0.4,0.85,0]]};
   let fly=null;
   function setView(k){const [c,t]=(k==='anh'&&D3.variant==='sattel')?[[-15,5.5,8.5],[-6.5,1.2,0]]:VIEWS[k];fly={p0:cam.position.clone(),p1:V(...c),t0:ctl.target.clone(),t1:V(...t),k:0};}
   function focus(id){const ms_=(parts[id]||[]).filter(isVis);if(!ms_.length)return;const b=new THREE.Box3();ms_.forEach(m=>b.expandByObject(m));const c=b.getCenter(new THREE.Vector3());
@@ -1588,6 +1657,7 @@ function init3D(){
   function setFocus(ids,sel){focusIds=ids;selId=sel;}
   function setSel(id){selId=id;}
   function update(t){
+    if(D3.roofG)D3.roofG.visible=cam.position.y<6.3;
     if(pkG.visible)pkUpd();
     const coupled=S.coupled;
     const ebV=S.ebs||!!D3.forceEBS;D3.ebs.g.forEach(g=>g.visible=ebV);D3.ebs.cab1.visible=D3.ebs.cab2.visible=S.ebs&&coupled&&S.iso;(parts.alb||[]).forEach((m,i)=>{if(i===1||i===2)m.visible=!ebV;});
