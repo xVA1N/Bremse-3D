@@ -117,6 +117,10 @@ table.vals th{font:600 11.5px/1.2 var(--f-body);text-transform:uppercase;letter-
 .tag3d{position:absolute;pointer-events:none;font:600 12.5px var(--f-body);background:var(--surface);color:var(--ink);border:1px solid var(--line);padding:3px 8px;border-radius:4px;transform:translate(-50%,-150%);white-space:nowrap;z-index:2}
 .fail3d{position:absolute;inset:auto 10px 10px 10px}
 .legend3d{font-size:12.5px;color:var(--muted)}
+.envbar{position:absolute;left:6px;bottom:6px;display:flex;gap:6px;flex-wrap:wrap}
+.envbar .seg button{padding:4px 10px;font-size:12.5px}
+.envbar .seg button[aria-pressed="false"]{background:var(--surface)}
+.svgbox:not(.is3d) .envbar{display:none}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--muted);flex:none}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:20px;height:4px;border-radius:2px;display:inline-block}
@@ -503,7 +507,7 @@ ol.done small{display:block;color:var(--muted);font-size:13px}
   <!-- 5 Kuppeln -->
   <section class="view" id="v-kuppeln" hidden>
     <div class="seqtop">
-      <div class="seg" id="seqMode" style="min-width:260px"><button data-v="an">Ankuppeln</button><button data-v="ab">Abkuppeln</button></div>
+      <div class="seg" id="seqMode" style="min-width:min(100%,460px)"><button data-v="an">Ankuppeln</button><button data-v="ab">Abkuppeln</button><button data-v="sa">Aufsatteln</button><button data-v="sb">Absatteln</button></div>
       <button class="btn ghost" id="seqReset">Neu mischen</button>
       <div class="stats"><span>Fehlversuche <b id="seqFails">0</b></span></div>
       <span class="note">Tippe die Schritte in der richtigen Reihenfolge an.</span>
@@ -605,6 +609,12 @@ const PIPES=[
 
 /* ---------- Fehlerkatalog ---------- */
 const FAULTS=[
+ {id:'kopfUndicht',name:'Kupplungskopf rot undicht (Dichtring)',report:'„Am Heck zischt es leise, sobald der Anhänger dran ist. Über Nacht ist der Druck in Kreis 3 deutlich weniger geworden.“',
+  hint:'Motor aus und K3 beobachten, einmal mit und einmal ohne verbundene rote Leitung.',explain:'Der Dichtring am roten Kupplungskopf ist beschädigt. Solange die Vorratsleitung verbunden ist, entweicht Luft aus Kreis 3. Getrennt ist die Anlage dicht, weil der Kopf am Zugfahrzeug selbsttätig schließt.',fix:'Dichtring tauschen (Verschleißteil), Köpfe sauber halten und Deckel schließen.'},
+ {id:'eingefroren',name:'Relaisventil eingefroren (Wasser im System)',report:'„Heute Morgen minus 12 Grad. Der Druck ist voll da, aber die Feststellbremse geht einfach nicht auf.“',
+  hint:'Vergleiche den Druck in K3 mit dem Druck an den Federspeichern, wenn das Handbremsventil auf Fahrt steht. Prüfe auch die Behälter.',explain:'Wasser in der Anlage ist im Relaisventil gefroren. Obwohl Kreis 3 voll ist, kommt keine Luft in die Federspeicher, sie bleiben angelegt. Ursache ist meist ein verbrauchter Lufttrockner.',fix:'Nicht mit offener Flamme auftauen. Fahrzeug in eine warme Halle, Behälter entwässern, Trocknerkartusche erneuern lassen.'},
+ {id:'leckK4',name:'Leck in Kreis 4 (Nebenverbraucher)',report:'„Die Luftfederung sackt ab und der Kompressor springt ständig an. Die Bremse fühlt sich ganz normal an.“',
+  hint:'Welcher Balken im Kombiinstrument fällt, und was passiert mit K1 und K2?',explain:'Kreis 4 verliert Luft. Das Vierkreisschutzventil hält die Bremskreise gefüllt, darum bremst das Fahrzeug normal. Der Kompressor muss aber ständig nachfördern.',fix:'Leck an Luftfederung, Getriebe- oder Türbetätigung suchen lassen. Fahrhöhe beobachten.'},
  {id:'leckK1',name:'Leck in Kreis 1 (Hinterachse)',report:'„Die Warnleuchte geht immer wieder an und der Kompressor hört gar nicht mehr auf zu laufen. Eine Nadel am Manometer steht viel tiefer als die andere.“',
   hint:'Vergleiche beide Nadeln des Doppelmanometers mit laufendem und abgestelltem Motor.',explain:'Kreis 1 verliert Luft. Das Vierkreisschutzventil hält die intakten Kreise auf rund 6,8 bar, deshalb funktioniert die Vorderachse weiter. Der Druckregler erreicht den Abschaltdruck nie, der Kompressor läuft dauernd.',fix:'Nicht weiterfahren. Leck suchen (Zischen, Seifenwasser), Werkstatt.'},
  {id:'leckK3',name:'Leck in Kreis 3 (Feststellbremse/Anhänger)',report:'„Ich kriege die Feststellbremse nicht richtig gelöst, und nach dem Abstellen des Motors bremst plötzlich auch der Anhänger.“',
@@ -662,6 +672,8 @@ function step(dt){
   // Lecks
   if(F==='leckK1') S.p1-=S.p1*0.6*dt;
   if(F==='leckK3') S.p3-=S.p3*0.25*dt;
+  if(F==='leckK4') S.p4-=S.p4*0.35*dt;
+  if(F==='kopfUndicht'&&S.coupled&&S.red) S.p3-=0.09*dt;
   // Betriebsbremse
   const alb = F==='alb'?0.4:0.4+0.6*S.load;
   const tVA=S.pedal*Math.min(S.p2,8);
@@ -674,7 +686,7 @@ function step(dt){
   if(F==='zylHA'&&S.hHA>0.2) S.p1-=0.12*S.hHA*dt;
   S.hHAraw=S.pedal*Math.min(S.p1,8);
   // Feststellbremse
-  const spT = S.park==='fahrt'?Math.min(S.p3,8):0;
+  const spT = (S.park==='fahrt'&&F!=='eingefroren')?Math.min(S.p3,8):0;
   const oSp=S.sp; S.sp=approach(S.sp,spT,4,dt);
   if(S.sp>oSp) S.p3-=(S.sp-oSp)*0.1;
   S.spc = S.park==='fahrt'?Math.min(S.p3,8):0;
@@ -723,7 +735,7 @@ const KN=[{id:'loese',x:722,y:645,col:'var(--ink)',t:'Löseventil',info:{name:'L
 
 /* ---------- 3D-Ansicht ---------- */
 const D3={ok:false,on:false,host:null,mode:'bench'};
-try{D3.on=localStorage.getItem('dlb-view')==='3d';}catch(e){}
+D3.variant='deichsel';try{D3.on=localStorage.getItem('dlb-view')==='3d';D3.envName=localStorage.getItem('dlb-env')||'werkstatt';D3.variant=localStorage.getItem('dlb-var')||'deichsel';}catch(e){}
 function init3D(){
   if(D3.ok) return true;
   if(!window.THREE||!THREE.OrbitControls) return false;
@@ -803,6 +815,40 @@ function init3D(){
     scene.fog=new THREE.Fog(0x2a2f35,26,60);
     D3.envGroup=env;
   })();
+  // ---- Landstraße ----
+  (function roadScene(){
+    const g=new THREE.Group();scene.add(g);g.visible=false;D3.roadGroup=g;
+    let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+    const tex=(w,h,draw,rx,ry)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=4;return t;};
+    const asphalt=tex(256,256,(c,w,h)=>{c.fillStyle='#4a4d52';c.fillRect(0,0,w,h);for(let i=0;i<7000;i++){const v=50+rnd()*60|0;c.fillStyle=`rgba(${v},${v},${v},.5)`;c.fillRect(rnd()*w,rnd()*h,1.5,1.5);}},20,3);
+    const grass=tex(256,256,(c,w,h)=>{c.fillStyle='#5f7f3c';c.fillRect(0,0,w,h);for(let i=0;i<6000;i++){c.fillStyle=`rgba(${60+rnd()*60|0},${100+rnd()*60|0},${40+rnd()*30|0},.6)`;c.fillRect(rnd()*w,rnd()*h,1,3);}},40,40);
+    const plane=(w,d,mat,x,y,z)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat);m.rotation.x=-Math.PI/2;m.position.set(x,y,z);g.add(m);return m;};
+    plane(220,220,new THREE.MeshStandardMaterial({map:grass,roughness:1}),-5,-0.02,0);
+    plane(120,7.9,new THREE.MeshStandardMaterial({map:asphalt,roughness:.95}),-5,0,-1.75);
+    plane(120,0.9,new THREE.MeshStandardMaterial({color:0x9a958a,roughness:1}),-5,-0.005,2.6);
+    const white=new THREE.MeshStandardMaterial({color:0xf2f2f2,roughness:.7});
+    plane(120,0.15,white,-5,0.004,1.95);plane(120,0.15,white,-5,0.004,-5.45);
+    for(let x=-64;x<56;x+=9) plane(3,0.12,white,x,0.004,-1.75);
+    const postM=new THREE.MeshStandardMaterial({color:0xf5f5f5,roughness:.6}),blackM=new THREE.MeshStandardMaterial({color:0x111111}),refl=new THREE.MeshStandardMaterial({color:0xff7a00,emissive:0x552200});
+    for(let x=-60;x<55;x+=12){const p=new THREE.Mesh(new THREE.BoxGeometry(0.1,1.0,0.1),postM);p.position.set(x,0.5,3.1);g.add(p);
+      const b=new THREE.Mesh(new THREE.BoxGeometry(0.102,0.25,0.102),blackM);b.position.set(x,0.85,3.1);g.add(b);
+      const r=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.08,0.02),refl);r.position.set(x,0.85,3.04);g.add(r);}
+    const steel=new THREE.MeshStandardMaterial({color:0xaab3bb,roughness:.4,metalness:.7});
+    for(let x=-60;x<55;x+=2){const p=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.75,0.08),steel);p.position.set(x,0.375,-6.3);g.add(p);}
+    const rail=new THREE.Mesh(new THREE.BoxGeometry(116,0.3,0.05),steel);rail.position.set(-3,0.62,-6.22);g.add(rail);
+    const trunkM=new THREE.MeshStandardMaterial({color:0x5b4330,roughness:.9}),leafM=[0x3f6b2e,0x4d7a34,0x355e28].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.9}));
+    for(let i=0;i<46;i++){const side=i%2?1:-1;const x=-60+rnd()*112;const z=side>0?5+rnd()*22:-9-rnd()*22;const s=0.8+rnd()*0.8;
+      const t=new THREE.Mesh(new THREE.CylinderGeometry(0.12*s,0.16*s,1.6*s,8),trunkM);t.position.set(x,0.8*s,z);g.add(t);
+      const c=new THREE.Mesh(rnd()>0.5?new THREE.ConeGeometry(1.1*s,3*s,10):new THREE.SphereGeometry(1.3*s,12,10),leafM[i%3]);c.position.set(x,(rnd()>0.5?2.9:2.6)*s,z);g.add(c);}
+    const sc=document.createElement('canvas');sc.width=256;sc.height=160;const sx=sc.getContext('2d');sx.fillStyle='#1d5fb4';sx.fillRect(0,0,256,160);sx.strokeStyle='#fff';sx.lineWidth=8;sx.strokeRect(8,8,240,144);sx.fillStyle='#fff';sx.font='bold 40px sans-serif';sx.textAlign='center';sx.fillText('Autohof',128,72);sx.font='bold 34px sans-serif';sx.fillText('500 m',128,124);
+    const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.0),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc)}));sg.position.set(7,2.2,3.6);sg.rotation.y=-Math.PI/2;g.add(sg);
+    const sp=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,2.2,8),steel);sp.position.set(7.02,1.1,3.6);g.add(sp);
+  })();
+  function setEnv(n){D3.envName=n;const road=n==='strasse';D3.envGroup.visible=!road;D3.roadGroup.visible=road;
+    scene.background=new THREE.Color(road?0xb9d1e6:0x2a2f35);scene.fog=new THREE.Fog(road?0xb9d1e6:0x2a2f35,road?40:26,road?110:60);
+    try{localStorage.setItem('dlb-env',n);}catch(e){}}
+  function isVis(o){while(o){if(!o.visible)return false;o=o.parent;}return true;}
+  setEnv(D3.envName||'werkstatt');
 
 
   const M=(c,rough=.5,met=.4)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:met});
@@ -927,6 +973,37 @@ function init3D(){
     ring(trailer,0.112,0.011,MAT.dark,[x,0.62,z+s*0.005],null,'tzyl');
     const rod=cylZ(trailer,0.011,0.12,MAT.alu,[x,0.62,z+s*0.13],'tzyl',false,8);rod.userData.rod=s;}));
 
+  // ---- Sattelzug: Sattelkupplung und Kupplungsköpfe hinter dem Fahrerhaus ----
+  const tSemi=new THREE.Group();chassis.add(tSemi);
+  const semi=new THREE.Group();scene.add(semi);
+  box(tSemi,0.7,0.12,0.8,MAT.dark,[-2.0,1.16,0]);
+  [-1,1].forEach(s=>box(tSemi,0.7,0.03,0.1,MAT.frame,[-2.0,1.085,s*0.45]));
+  box(tSemi,0.03,0.14,0.6,MAT.frame,[1.88,1.45,0]);
+  box(tSemi,0.05,0.36,0.05,MAT.frame,[1.88,1.25,0]);
+  head(tSemi,'kkR',1.80,1.45,-0.2,MAT.red,-1); head(tSemi,'kkG',1.80,1.45,0.2,MAT.yel,-1);
+  // ---- Sattelauflieger ----
+  {const x0=-12.6,x1=-0.4,L=x1-x0,cx=(x0+x1)/2;
+   [-1,1].forEach(s=>{box(semi,L,0.3,0.015,MAT.frame,[cx,1.45,s*0.5]);box(semi,L,0.015,0.12,MAT.frame,[cx,1.3075,s*0.5]);box(semi,L,0.015,0.12,MAT.frame,[cx,1.5925,s*0.5]);});
+   [-1.0,-3.0,-4.5,-6.0,-7.5,-10.0,-12.55].forEach(x=>box(semi,0.06,0.12,0.985,MAT.frame,[x,1.42,0]));
+   box(semi,L,0.04,2.5,M(0x6b4f35,.85,0),[cx,1.63,0]);
+   box(semi,0.06,0.9,2.4,MAT.steel,[-0.45,2.1,0]);
+   box(semi,0.03,0.25,0.6,MAT.frame,[-0.38,1.48,0]);
+   cylY(semi,0.05,0.08,MAT.steel,[-2.0,1.26,0],null,true,16);
+   D3.legs=[];[-1,1].forEach(s=>{box(semi,0.09,0.7,0.09,MAT.steel,[-4.0,0.95,s*0.55]);D3.legs.push(box(semi,0.06,0.6,0.06,MAT.steel,[-4.0,0.45,s*0.55]));});
+   [-9.4,-10.7,-12.0].forEach(x=>axle(semi,x,false));
+   head(semi,'tkR',-0.30,1.5,-0.2,MAT.red,1); head(semi,'tkG',-0.30,1.5,0.2,MAT.yel,1);
+   box(semi,0.26,0.22,0.2,MAT.valve,[-8.6,1.12,0.25],'abv');
+   cylZ(semi,0.03,0.06,MAT.black,[-8.66,1.12,0.38],'loese',false,16);
+   cylZ(semi,0.03,0.06,MAT.red,[-8.54,1.12,0.38],'parkT',false,16);
+   cylX(semi,0.18,0.6,MAT.tank,[-7.4,0.98,-0.3],'tb');
+   [-1,1].forEach(s=>{const cap=addTo(semi,new THREE.SphereGeometry(0.18,24,12,0,Math.PI*2,0,Math.PI/2),MAT.tank,[-7.4+s*0.3,0.98,-0.3],[0,0,-s*Math.PI/2],'tb',false);cap.scale.set(1,0.45,1);
+     ring(semi,0.188,0.012,MAT.dark,[-7.4+s*0.2,0.98,-0.3],[0,Math.PI/2,0],'tb');box(semi,0.03,0.2,0.05,MAT.frame,[-7.4+s*0.2,1.26,-0.3],'tb',false);});
+   cylY(semi,0.025,0.06,MAT.brass,[-7.4,0.78,-0.3],'tb',false,10);
+   [-9.15,-10.45,-11.75].forEach(x=>[-1,1].forEach(s=>{const z=s*0.66;
+     cylZ(semi,0.11,0.06,MAT.cyl,[x,0.62,z-s*0.03],'tzyl');cylZ(semi,0.11,0.06,MAT.cyl,[x,0.62,z+s*0.04],'tzyl');
+     ring(semi,0.112,0.011,MAT.dark,[x,0.62,z+s*0.005],null,'tzyl');
+     const rod=cylZ(semi,0.011,0.12,MAT.alu,[x,0.62,z+s*0.13],'tzyl',false,8);rod.userData.rod=s;}));
+  }
   // ---- Leitungen ----
   const pipes=[];
   function rounded(pts,rad=0.05){const P=pts.map(a=>V(a[0],a[1],a[2]));const path=new THREE.CurvePath();let cur=P[0].clone();
@@ -946,7 +1023,7 @@ function init3D(){
     const mat=new THREE.MeshStandardMaterial({color:col,roughness:.4,metalness:.25});
     const m=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(24,Math.round(len*70)),rad,8,false),mat);parent.add(m);
     const dots=[];for(let i=0;i<Math.max(2,Math.round(len*1.6));i++){const d=new THREE.Mesh(new THREE.SphereGeometry(rad*1.9,8,6),new THREE.MeshBasicMaterial({color:0xcfe6ff}));d.visible=false;parent.add(d);dots.push(d);}
-    const P={src,curve,mat,m,dots,ends,kind,rad,len,parent};pipes.push(P);return P;}
+    const P={src,curve,mat,m,dots,ends,kind,rad,len,parent,grp:parent===trailer?'deichsel':(parent===semi||parent===tSemi)?'sattel':null};pipes.push(P);return P;}
   const R=(src,pts,ends,kind,par)=>pipe(par||chassis,src,rounded(pts),ends,kind);
   // Energieversorgung
   R('ps',[[2.79,1.2,-0.47],[2.55,1.2,-0.66],[2.24,1.2,-0.66]],['komp','kschl']);
@@ -982,6 +1059,16 @@ function init3D(){
   R('yIn',[[-5.62,1.12,0.2],[-5.8,1.12,0.2],[-5.8,0.66,0.2],[-8.2,0.66,0.2],[-8.2,0.62,0.2],[-8.2,0.62,0.66],[-8.2,0.665,0.66]],['tkG','abv'],'y',trailer);
   R('pt',[[-8.335,0.84,0.66],[-8.45,0.84,0.66],[-8.45,0.58,0.66],[-8.45,0.58,-0.62],[-8.45,0.61,-0.64]],['abv','tb'],null,trailer);
   [[-7.25,1],[-7.25,-1],[-9.65,1],[-9.65,-1]].forEach(([x,s])=>R('tb',[[-8.335,0.70,0.60],[-8.55,0.70,0.60],[-8.55,0.64,0.60],[-8.55,0.64,0.0],[x,0.64,0.0],[x,0.80,0.0],[x,0.80,s*0.66],[x,0.735,s*0.66]],['abv','tzyl'],null,trailer));
+  // Sattelzug-Leitungen
+  R('rOut',[[-3.175,0.80,-0.06],[-3.05,0.80,-0.06],[-3.05,0.80,-0.55],[-3.05,1.14,-0.55],[0.6,1.14,-0.55],[0.6,1.14,-0.2],[1.8,1.14,-0.2],[1.8,1.405,-0.2]],['asv','kkR'],'r',tSemi);
+  R('yOut',[[-3.175,0.80,0.06],[-2.95,0.80,0.06],[-2.95,0.80,-0.62],[-2.95,1.22,-0.62],[0.68,1.22,-0.62],[0.68,1.22,0.2],[1.8,1.22,0.2],[1.8,1.405,0.2]],['asv','kkG'],'y',tSemi);
+  const shR=pipe(scene,'rHose',new Helix([1.74,1.45,-0.2],[-0.24,1.5,-0.2],0.045,12),['kkR','tkR'],'r',0.014);shR.hose='r';shR.grp='sattel';
+  const shG=pipe(scene,'yHose',new Helix([1.74,1.45,0.2],[-0.24,1.5,0.2],0.045,12),['kkG','tkG'],'y',0.014);shG.hose='y';shG.grp='sattel';
+  hoseR.grp='deichsel';hoseG.grp='deichsel';
+  R('rIn',[[-0.42,1.45,-0.2],[-0.6,1.45,-0.2],[-0.6,1.26,-0.2],[-8.4,1.26,-0.2],[-8.4,1.12,-0.2],[-8.4,1.12,0.25],[-8.47,1.12,0.25]],['tkR','abv'],'r',semi);
+  R('yIn',[[-0.42,1.45,0.2],[-0.65,1.45,0.2],[-0.65,1.26,0.2],[-8.6,1.26,0.2],[-8.6,1.235,0.2]],['tkG','abv'],'y',semi);
+  R('pt',[[-8.735,1.15,0.25],[-8.85,1.15,0.25],[-8.85,0.98,0.25],[-8.85,0.98,-0.3],[-7.8,0.98,-0.3]],['abv','tb'],null,semi);
+  [-9.15,-10.45,-11.75].forEach(x=>[-1,1].forEach(s=>R('tb',[[-8.6,1.01,0.25],[-8.6,0.80,0.25],[-8.6,0.80,0.0],[x,0.80,0.0],[x,0.80,s*0.66],[x,0.735,s*0.66]],['abv','tzyl'],null,semi)));
   // Kühlschlange als klickbares Bauteil (unsichtbare Hülle)
   const coilHit=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.9,10),new THREE.MeshBasicMaterial({visible:false}));
   coilHit.rotation.z=Math.PI/2;coilHit.position.set(1.81,1.115,-0.66);coilHit.userData.id='kschl';chassis.add(coilHit);(parts.kschl=parts.kschl||[]).push(coilHit);
@@ -989,16 +1076,16 @@ function init3D(){
   // ---- Prüfung: Leitungen gegen Hindernisse und gegeneinander ----
   window.__pipeCheck=function(){
     scene.updateMatrixWorld(true);
-    const boxes=obstacles.map(o=>({b:new THREE.Box3().setFromObject(o.m),id:o.id}));
+    const PP=pipes.filter(p=>isVis(p.parent)&&(!p.grp||p.grp===D3.variant));const boxes=obstacles.filter(o=>isVis(o.m)).map(o=>({b:new THREE.Box3().setFromObject(o.m),id:o.id}));
     const out=[];
-    const samples=pipes.map(p=>{const n=Math.max(40,Math.round(p.len*120));const a=[];for(let i=0;i<=n;i++){const q=p.curve.getPoint(i/n).clone();p.parent.localToWorld(q);a.push(q);}return a;});
-    pipes.forEach((p,i)=>{
+    const samples=PP.map(p=>{const n=Math.max(40,Math.round(p.len*120));const a=[];for(let i=0;i<=n;i++){const q=p.curve.getPoint(i/n).clone();p.parent.localToWorld(q);a.push(q);}return a;});
+    PP.forEach((p,i)=>{
       const pts=samples[i];
       boxes.forEach(B=>{if(B.id&&p.ends.includes(B.id))return;
         const bb=B.b.clone().expandByScalar(p.rad*0.9);
         const hit=pts.find(q=>bb.containsPoint(q));
         if(hit) out.push(`${p.src}[${p.ends}] schneidet ${B.id||'Rahmen/Achse'} bei ${hit.x.toFixed(2)},${hit.y.toFixed(2)},${hit.z.toFixed(2)}`);});
-      for(let j=i+1;j<pipes.length;j++){const o=pipes[j];if(o.src===p.src)continue;
+      for(let j=i+1;j<PP.length;j++){const o=PP[j];if(o.src===p.src)continue;
         const lim=p.rad+o.rad+0.006;let hit=null;
         for(const a of pts){for(const b of samples[j]){if(a.distanceTo(b)<lim){hit=a;break;}}if(hit)break;}
         if(hit)out.push(`${p.src} berührt ${o.src} bei ${hit.x.toFixed(2)},${hit.y.toFixed(2)},${hit.z.toFixed(2)}`);}
@@ -1010,7 +1097,7 @@ function init3D(){
   const pickables=()=>Object.values(parts).flat();
   let down=null,hover=null;
   function hit(e){const rc=r.domElement.getBoundingClientRect();ms.set(((e.clientX-rc.left)/rc.width)*2-1,-((e.clientY-rc.top)/rc.height)*2+1);ray.setFromCamera(ms,cam);
-    const h=ray.intersectObjects(pickables(),false).find(x=>x.object.visible!==false||x.object.userData.id==='kschl');return h?h.object.userData.id:null;}
+    const h=ray.intersectObjects(pickables(),false).find(x=>isVis(x.object));return h?h.object.userData.id:null;}
   r.domElement.addEventListener('pointermove',e=>{hover=hit(e);r.domElement.style.cursor=hover?'pointer':'grab';
     const tag=D3.tag;if(!tag)return;if(hover){const c=byId(hover);const rc=D3.host.getBoundingClientRect();tag.hidden=false;tag.textContent=c?c.name:hover;tag.style.left=(e.clientX-rc.left)+'px';tag.style.top=(e.clientY-rc.top)+'px';}else tag.hidden=true;});
   r.domElement.addEventListener('pointerleave',()=>{hover=null;if(D3.tag)D3.tag.hidden=true;});
@@ -1019,8 +1106,8 @@ function init3D(){
 
   const VIEWS={gesamt:[[-16,10.5,17.5],[-3.2,0.6,0]],zug:[[-3.5,4.2,5.2],[0.6,0.85,0]],anh:[[-12.5,4,5],[-8,0.8,0]],seite:[[-3,1.6,10.5],[-3,0.8,0]],unten:[[-2.6,-1.3,0.05],[-0.4,0.85,0]]};
   let fly=null;
-  function setView(k){const [c,t]=VIEWS[k];fly={p0:cam.position.clone(),p1:V(...c),t0:ctl.target.clone(),t1:V(...t),k:0};}
-  function focus(id){const ms_=parts[id];if(!ms_||!ms_.length)return;const b=new THREE.Box3();ms_.forEach(m=>b.expandByObject(m));const c=b.getCenter(new THREE.Vector3());
+  function setView(k){const [c,t]=(k==='anh'&&D3.variant==='sattel')?[[-15,5.5,8.5],[-6.5,1.2,0]]:VIEWS[k];fly={p0:cam.position.clone(),p1:V(...c),t0:ctl.target.clone(),t1:V(...t),k:0};}
+  function focus(id){const ms_=(parts[id]||[]).filter(isVis);if(!ms_.length)return;const b=new THREE.Box3();ms_.forEach(m=>b.expandByObject(m));const c=b.getCenter(new THREE.Vector3());
     const sz=Math.abs(c.z)<0.3?1:Math.sign(c.z);const dir=new THREE.Vector3(-0.45,c.y<0.8?0.35:0.6,0.8*sz).normalize();const dist=Math.max(2.2,Math.min(6,b.getSize(new THREE.Vector3()).length()*3));
     fly={p0:cam.position.clone(),p1:c.clone().add(dir.multiplyScalar(dist)),t0:ctl.target.clone(),t1:c,k:0};}
   cam.position.set(...VIEWS.gesamt[0]);ctl.target.set(...VIEWS.gesamt[1]);
@@ -1032,10 +1119,12 @@ function init3D(){
   function setSel(id){selId=id;}
   function update(t){
     const coupled=S.coupled;
-    trailer.position.x=coupled?0:-0.9;
+    const sat=D3.variant==='sattel';trailer.visible=!sat;semi.visible=sat;tSemi.visible=sat;
+    trailer.position.x=coupled?0:-0.9;semi.position.x=coupled?0:-1.4;D3.legs.forEach(l=>l.position.y=coupled?0.45:0.3);
     pipes.forEach(p=>{
       let v=clamp((S[p.src]||0)/8.5,0,1);
       let hidden=(p.hose==='r'&&!(coupled&&S.red))||(p.hose==='y'&&!(coupled&&S.yellow));
+      if((p.grp&&p.grp!==D3.variant)||!isVis(p.parent))hidden=true;
       p.m.visible=!hidden;
       if(!p.kind||p.kind==='ctrl'){p.mat.color.copy(cGrey).lerp(cAir,v);}
       p.mat.emissive.copy(p.kind==='r'?cRed:p.kind==='y'?new THREE.Color(0xe0b11c):cAir).multiplyScalar(v*0.28);
@@ -1043,7 +1132,7 @@ function init3D(){
       p.mat.transparent=!!dim;p.mat.opacity=dim?0.12:1;
       const prevV=p._v===undefined?v:p._v;const flowing=!hidden&&!dim&&(Math.abs(v-prevV)>0.0004||(p.src==='ps'&&S.compOn));p._v=v;
       p._flow=flowing?Math.min(1,(p._flow||0)+0.2):Math.max(0,(p._flow||0)-0.05);
-      p.dots.forEach((d,i)=>{d.visible=p._flow>0.05;if(d.visible){const q=p.curve.getPoint(((t*0.35/p.len)+i/p.dots.length)%1);d.position.copy(q);}});
+      p.dots.forEach((d,i)=>{d.visible=!hidden&&p._flow>0.05;if(d.visible){const q=p.curve.getPoint(((t*0.35/p.len)+i/p.dots.length)%1);d.position.copy(q);}});
     });
     const bVA=clamp(S.hVA/8,0,1),bHA=clamp(S.hHA/8,0,1),spring=clamp(S.spring,0,1),bT=clamp(S.tbx/8,0,1);
     for(const id in parts){parts[id].forEach(m=>{
@@ -1068,7 +1157,8 @@ function init3D(){
     if(fly){fly.k=Math.min(1,fly.k+fdt*1.6);const e=1-Math.pow(1-fly.k,3);cam.position.lerpVectors(fly.p0,fly.p1,e);ctl.target.lerpVectors(fly.t0,fly.t1,e);if(fly.k>=1)fly=null;}
     ctl.update();update(t);r.render(scene,cam);
   }
-  Object.assign(D3,{ok:true,r,cam,ctl,setView,focus,setFocus,setSel,size,frameLoop,pipes,parts});
+  function setVariant(v){D3.variant=v;try{localStorage.setItem('dlb-var',v);}catch(e){}}
+  Object.assign(D3,{ok:true,r,cam,ctl,setView,focus,setFocus,setSel,size,frameLoop,pipes,parts,setEnv,setVariant});
   if(window.ResizeObserver){new ResizeObserver(()=>size()).observe(document.body);}
   return true;
 }
@@ -1080,8 +1170,15 @@ function mount3D(box,mode){
   let cams=box.querySelector('.cams'); if(!cams){cams=document.createElement('div');cams.className='cams';
     cams.innerHTML='<button data-v="gesamt">Gesamt</button><button data-v="zug">Zugfahrzeug</button><button data-v="anh">Anhänger</button><button data-v="seite">Seite</button><button data-v="unten">Aus der Grube</button>';
     cams.querySelectorAll('button').forEach(b=>b.onclick=()=>D3.setView(b.dataset.v));box.appendChild(cams);}
+  let eb=box.querySelector('.envbar'); if(!eb){eb=document.createElement('div');eb.className='envbar';
+    eb.innerHTML='<div class="seg" data-k="env" aria-label="Umgebung"><button data-v="werkstatt">Werkstatt</button><button data-v="strasse">Straße</button></div><div class="seg" data-k="var" aria-label="Fahrzeug"><button data-v="deichsel">Gliederzug</button><button data-v="sattel">Sattelzug</button></div>';
+    box.appendChild(eb);eb.querySelectorAll('.seg').forEach(sg=>segInit(sg,v=>{if(sg.dataset.k==='env')D3.setEnv(v);else D3.setVariant(v);syncEnvBar();}));}
+  syncEnvBar();
   D3.size(); return true;
 }
+function syncEnvBar(){document.querySelectorAll('.envbar').forEach(eb=>{segSet(eb.querySelector('[data-k="env"]'),D3.envName);segSet(eb.querySelector('[data-k="var"]'),D3.variant);});
+  document.querySelectorAll('.cams [data-v="unten"]').forEach(b=>b.textContent=D3.envName==='strasse'?'Von unten':'Aus der Grube');
+  document.querySelectorAll('.cams [data-v="anh"]').forEach(b=>b.textContent=D3.variant==='sattel'?'Auflieger':'Anhänger');}
 function applyView(){
   const pg=currentPage(); if(!pg) return;
   const v=pg.v; const is3=D3.on&&(v==='bench'||v==='bauteile');
@@ -1324,6 +1421,7 @@ function scenarioState(id){
   if(id==='kompressor') Object.assign(o,{ps:2.5,p1:2.5,p2:2.5,p3:2.5,p4:2.5,rOut:2.5,yOut:2.5,rIn:2.5,yIn:2.5,pt:2.5});
   if(id==='regler'||id==='leckK1') o.motor=true;
   if(id==='parkT') Object.assign(o,{parkT:true,park:'fahrt',sp:8,tb:0,yOut:0,yIn:0});
+  if(id==='eingefroren') o.water=1;
   return freshState(o);
 }
 function fb(cls,html){$('#diagFb').innerHTML=`<div class="fb ${cls}">${html}</div>`;}
@@ -1359,6 +1457,26 @@ syncCtl();logMsg('Bereit: Motor aus, Feststellbremse gezogen, Anhänger gekuppel
 requestAnimationFrame(loop);
 /* ---------- Ankuppeln ---------- */
 const SEQ={
+ sa:[{t:'Auflieger auf Feststellbremse und Unterlegkeile prüfen',r:1,w:'Der Auflieger muss gesichert sein, bevor du darunter fährst.'},
+     {t:'Höhe prüfen: Auflieger etwas tiefer als die Sattelplatte, Kupplung geöffnet',r:2,w:'Sonst fährt der Königszapfen nicht sauber in die Sattelkupplung.'},
+     {t:'Langsam rückwärts unterfahren, bis die Sattelkupplung hörbar einrastet',r:3,w:'Erst muss mechanisch gekuppelt sein.'},
+     {t:'Verriegelung prüfen: Sicherungsbügel, Sichtprüfung, Zugprobe',r:4,w:'Ein nicht verriegelter Königszapfen ist lebensgefährlich. Erst prüfen, dann weiter.'},
+     {t:'Zugmaschine mit Feststellbremse sichern',r:5,w:'Du steigst aus und arbeitest hinter dem Fahrerhaus.'},
+     {t:'Gelben Kupplungskopf (Bremse) verbinden',r:6,w:'Gelb vor rot, wie beim Anhänger.'},
+     {t:'Roten Kupplungskopf (Vorrat) verbinden',r:7,w:'Rot zuletzt, dann füllt sich der Auflieger.'},
+     {t:'Elektrische Steckverbindungen anschließen',r:8,lo:6,w:'Elektrik geht vor oder nach den Luftleitungen, aber nach dem Sichern.'},
+     {t:'Stützwinden ganz hochkurbeln',r:9,w:'Erst wenn der Auflieger sicher auf der Sattelplatte liegt.'},
+     {t:'Parkventil des Aufliegers lösen, Unterlegkeile entfernen',r:10,w:'Die Sicherung kommt erst weg, wenn alles verbunden und hochgekurbelt ist.'},
+     {t:'Bremsprobe und Lichtprobe',r:11,w:'Zum Schluss prüfst du die Wirkung.'}],
+ sb:[{t:'Auf festem, ebenem Untergrund abstellen, Feststellbremse ziehen',r:1,w:'Der Untergrund muss die Stützwinden tragen.'},
+     {t:'Parkventil des Aufliegers ziehen, Unterlegkeile anlegen',r:2,w:'Der Auflieger muss allein gesichert sein.'},
+     {t:'Stützwinden herunterkurbeln, bis sie tragen',r:3,w:'Bevor du die Leitungen trennst, muss der Auflieger stehen können.'},
+     {t:'Roten Kupplungskopf (Vorrat) trennen',r:4,w:'Rot zuerst: Der Auflieger bremst sofort automatisch.'},
+     {t:'Gelben Kupplungskopf (Bremse) trennen',r:5,w:'Gelb nach rot.'},
+     {t:'Elektrische Steckverbindungen trennen',r:6,lo:4,w:'Elektrik mit den Luftleitungen trennen, aber nach dem Sichern.'},
+     {t:'Köpfe und Stecker in die Halter stecken',r:7,w:'Schützt Dichtungen und Kontakte.'},
+     {t:'Sattelkupplung entriegeln',r:8,w:'Erst wenn keine Leitung mehr verbunden ist.'},
+     {t:'Langsam unter dem Auflieger herausfahren',r:9,w:'Zuletzt die mechanische Trennung.'}],
  an:[{t:'Anhänger auf Feststellbremse und Unterlegkeile prüfen',r:1,w:'Bevor du dich näherst, muss der Anhänger gegen Wegrollen gesichert sein.'},
      {t:'Rückwärts heranfahren und ankuppeln',r:2,w:'Erst wenn mechanisch gekuppelt ist, ergibt das Verbinden der Leitungen Sinn.'},
      {t:'Verriegelung der Anhängekupplung prüfen (Anzeige, Sicherung)',r:3,w:'Eine nicht verriegelte Kupplung ist der gefährlichste Fehler. Erst prüfen, dann weiter.'},
@@ -1391,7 +1509,7 @@ function seqPick(s,btn){
   const need=Math.min(...seq.pool.map(x=>x.r));
   const ok=s.r===need||(s.lo!==undefined&&s.lo<=need);
   if(ok){seq.done.push(s);seq.pool=seq.pool.filter(x=>x!==s);seq.stepFails=0;
-    $('#seqFb').innerHTML=seq.pool.length?'':`<div class="fb ok">Fertig! ${seq.fails===0?'Ohne einen Fehlversuch.':seq.fails+' Fehlversuch'+(seq.fails>1?'e':'')+'.'} Präge dir besonders ${seq.mode==='an'?'„gelb vor rot“':'„rot vor gelb“'} ein.</div>`;
+    $('#seqFb').innerHTML=seq.pool.length?'':`<div class="fb ok">Fertig! ${seq.fails===0?'Ohne einen Fehlversuch.':seq.fails+' Fehlversuch'+(seq.fails>1?'e':'')+'.'} Präge dir besonders ${(seq.mode==='an'||seq.mode==='sa')?'„gelb vor rot“':'„rot vor gelb“'} ein.</div>`;
     seqRender();}
   else{seq.fails++;seq.stepFails++;btn.classList.remove('shake');void btn.offsetWidth;btn.classList.add('shake');
     const nxt=seq.pool.filter(x=>x.r===need)[0];
@@ -1403,6 +1521,15 @@ seqStart('an');
 
 /* ---------- Quiz ---------- */
 const Q=[
+ {q:'Der Kompressor läuft ständig, der Druck steigt nicht über etwa 7 bar. Was ist die wahrscheinlichste Ursache?',o:['Eine Undichtigkeit in der Anlage','Der Druckregler arbeitet korrekt','Die Feststellbremse ist gezogen','Der Anhänger ist nicht angekuppelt'],c:[0],e:'Der Abschaltdruck wird nicht erreicht, weil Luft entweicht.'},
+ {q:'Ein Ventil ist bei Frost eingefroren. Wie gehst du vor?',o:['Mit offener Flamme auftauen','Fahrzeug in eine warme Halle bringen bzw. Werkstatt verständigen','Behälter entwässern und Ursache (Trockner) beheben lassen','Weiterfahren, es taut von selbst'],c:[1,2],e:'Offene Flamme beschädigt Dichtungen und Kunststoffteile und ist brandgefährlich.'},
+ {q:'Woran erkennst du Wasser in der Druckluftanlage?',o:['Beim Entwässern tritt Wasser oder Emulsion aus','Die Warnleuchte blinkt','Der Druck steigt schneller','Am Geruch der Bremsen'],c:[0],e:'Darum werden Behälter regelmäßig entwässert, besonders in der kalten Jahreszeit.'},
+ {q:'Der Druck in Kreis 4 fällt ab. Welche Aussage stimmt?',o:['Die Betriebsbremse bleibt funktionsfähig','Die Federspeicher fallen sofort ein','Der Anhänger bremst automatisch','Die Vorderachse bremst nicht mehr'],c:[0],e:'Kreis 4 versorgt nur Nebenverbraucher. Die Bremskreise sind durch das Vierkreisschutzventil gesichert.'},
+ {q:'Warum solltest du auf langen Gefällestrecken die Dauerbremse (Motorbremse, Retarder) nutzen?',o:['Damit die Betriebsbremse nicht überhitzt und ihre Wirkung verliert','Damit weniger Druckluft verbraucht wird','Weil die Betriebsbremse am Gefälle nicht wirkt','Damit der Anhänger nicht mitbremst'],c:[0,1],e:'Überhitzte Bremsen verlieren Wirkung (Fading), häufiges Bremsen kostet Vorrat.'},
+ {q:'Was geschieht, wenn du in kurzen Abständen immer wieder auf das Bremspedal trittst?',o:['Der Vorratsdruck sinkt','Der Vorratsdruck steigt','Die Bremswirkung wird stärker','Der Druckregler schaltet ab'],c:[0],e:'Jede Betätigung verbraucht Luft aus den Behältern.'},
+ {q:'Womit sicherst du einen abgestellten Sattelauflieger?',o:['Parkventil (Feststellbremse) des Aufliegers ziehen','Unterlegkeile anlegen','Nur die rote Leitung trennen','Die Stützwinden hochkurbeln'],c:[0,1],e:'Die automatische Bremsung über die rote Leitung lässt mit der Zeit nach. Darum gehören Feststellbremse und Keile dazu.'},
+ {q:'Ein Kupplungskopf zischt, solange die Leitung verbunden ist. Was ist die wahrscheinlichste Ursache?',o:['Ein beschädigter Dichtring','Ein defekter Druckregler','Ein leerer Lufttrockner','Ein klemmender ALB-Regler'],c:[0],e:'Dichtringe an Kupplungsköpfen sind Verschleißteile und schnell getauscht.'},
+ {q:'Beim Aufsatteln: Was muss vor dem Verbinden der Leitungen geprüft werden?',o:['Die Verriegelung der Sattelkupplung','Der Reifendruck am Auflieger','Die Ladungssicherung','Der Ölstand'],c:[0],e:'Ein nicht verriegelter Königszapfen kann zum Abriss des Aufliegers führen.'},
  {q:'Welche Aufgaben hat die Kühl- und Beruhigungsleitung zwischen Kompressor und Lufttrockner?',o:['Sie kühlt die heiße Druckluft ab','Sie glättet die stoßweise Förderung des Kompressors','Sie begrenzt den Höchstdruck','Sie versorgt den Anhänger mit Vorrat'],c:[0,1],e:'Kühlen und Beruhigen. Den Höchstdruck begrenzt der Druckregler.'},
  {q:'Welche Farbe hat der Kupplungskopf der Vorratsleitung?',o:['Gelb','Rot','Schwarz','Blau'],c:[1],e:'Rot = Vorrat, gelb = Bremse.'},
  {q:'Was passiert, wenn während der Fahrt die Vorratsleitung (rot) abreißt?',o:['Der Anhänger wird automatisch gebremst','Der Anhänger rollt ungebremst weiter','Das Zugfahrzeug verliert seine Betriebsbremse','Die Warnleuchte geht an, sonst passiert nichts'],c:[0],e:'Das Anhängerbremsventil steuert bei Druckabfall in der roten Leitung eine Vollbremsung aus dem Anhänger-Behälter aus.'},
