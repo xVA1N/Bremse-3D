@@ -1,0 +1,240 @@
+<title>Druckluftbremse 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: Vollbild-3D-Werkstatt (bewusst einheitlich dunkel), Bedienung oben links, Bauteil-Info rechts */
+:root{
+  --bg:#0f1419; --panel:rgba(20,27,35,.92); --ink:#e6ecf2; --muted:#93a2b2; --line:#2e3a47;
+  --air:#5ea3ff; --red:#ff5a50; --yel:#f0c232; --brake:#ff8b47; --ok:#3fcc7c;
+  --f-disp:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Barlow",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body);overflow:hidden}
+[hidden]{display:none!important}
+#stage{position:fixed;inset:0}
+canvas{display:block}
+.hud{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:10px;width:290px;max-width:calc(100vw - 32px)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;backdrop-filter:blur(6px)}
+h1{font:700 24px/1.1 var(--f-disp);margin:0}
+.sub{color:var(--muted);font-size:13px;margin-top:4px}
+.lbl{font:600 11px/1 var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.tg{border:1px solid var(--line);background:#1b242e;color:var(--ink);font:600 13.5px var(--f-body);padding:8px;border-radius:5px;cursor:pointer;text-align:left;display:flex;gap:8px;align-items:center}
+.tg .d{width:9px;height:9px;border-radius:50%;background:var(--line);flex:none}
+.tg[aria-pressed="true"]{border-color:var(--air)}
+.tg[aria-pressed="true"] .d{background:var(--ok)}
+.tg:focus-visible{outline:2px solid var(--air);outline-offset:2px}
+.gauges{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.g{background:#0b0f14;border-radius:5px;padding:6px;text-align:center}
+.g b{display:block;font:500 16px var(--f-mono);font-variant-numeric:tabular-nums}
+.g span{font-size:11px;color:var(--muted)}
+.g.warn b{color:var(--red)}
+.info{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));width:310px;max-width:calc(100vw - 32px)}
+.info h2{font:700 22px/1.1 var(--f-disp);margin:4px 0 6px}
+.info p{margin:0 0 6px}
+.grp{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;color:var(--muted)}
+.grp i{width:10px;height:10px;border-radius:2px}
+.hint{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);font-size:13px;color:var(--muted);background:var(--panel);padding:6px 12px;border-radius:20px;border:1px solid var(--line);white-space:nowrap}
+.tag{position:fixed;pointer-events:none;font:600 12.5px var(--f-body);background:var(--panel);border:1px solid var(--line);padding:3px 8px;border-radius:4px;transform:translate(-50%,-140%);white-space:nowrap}
+.views{display:flex;gap:6px;margin-top:8px}
+.views button{flex:1;border:1px solid var(--line);background:#1b242e;color:var(--ink);font:600 12.5px var(--f-body);padding:6px;border-radius:5px;cursor:pointer}
+@media (max-width:700px){
+  .hud{width:auto;right:max(16px,env(safe-area-inset-right,0px))}
+  .info{top:auto;bottom:calc(52px + env(safe-area-inset-bottom,0px));left:max(16px,env(safe-area-inset-left,0px));width:auto;max-height:34vh;overflow:auto}
+  .hint{white-space:normal;width:calc(100vw - 32px);text-align:center}
+}
+</style>
+
+<div id="stage" aria-label="3D-Modell eines Lkw-Fahrgestells mit Druckluftbremsanlage"></div>
+
+<div class="hud">
+  <div class="box">
+    <h1>Druckluftbremse 3D</h1>
+    <p class="sub">Vorschau: Fahrgestell mit Bremsanlage, vereinfachte Bauteilformen.</p>
+    <div class="btns">
+      <button class="tg" id="bMotor"><span class="d"></span>Motor an</button>
+      <button class="tg" id="bBrake"><span class="d"></span>Bremspedal</button>
+      <button class="tg" id="bPark" aria-pressed="true"><span class="d"></span>Feststellbremse</button>
+      <button class="tg" id="bXray"><span class="d"></span>Nur Bremsanlage</button>
+    </div>
+    <div class="gauges">
+      <div class="g" id="gK1"><b>0,0</b><span>K1</span></div>
+      <div class="g" id="gK2"><b>0,0</b><span>K2</span></div>
+      <div class="g" id="gK3"><b>0,0</b><span>K3</span></div>
+      <div class="g" id="gK4"><b>0,0</b><span>K4</span></div>
+    </div>
+    <div class="views"><button data-v="iso">Schräg</button><button data-v="side">Seite</button><button data-v="top">Oben</button><button data-v="rear">Heck</button></div>
+  </div>
+</div>
+
+<div class="info box" id="info">
+  <span class="lbl">So geht's</span>
+  <h2>Bauteil anklicken</h2>
+  <p>Drehe das Fahrgestell mit der Maus oder dem Finger und klicke ein Bauteil an. Starte den Motor und beobachte, wie sich die Behälter füllen, dann trete die Bremse.</p>
+  <p class="sub">Leitungen werden mit steigendem Druck blauer. Wirkende Bremszylinder leuchten orange.</p>
+</div>
+
+<div class="hint">Ziehen: drehen · Scrollen/Pinch: zoomen · Rechtsklick ziehen: verschieben · Klick: Bauteil</div>
+<div class="tag" id="tag" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const stage=$('#stage');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(2,devicePixelRatio));
+renderer.setClearColor(0x0f1419);
+stage.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+scene.fog=new THREE.Fog(0x0f1419,18,40);
+const camera=new THREE.PerspectiveCamera(38,1,0.1,100);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.target.set(0,0.8,0);controls.maxPolarAngle=Math.PI*0.49;controls.minDistance=3;controls.maxDistance=20;
+
+scene.add(new THREE.HemisphereLight(0xcfe0ff,0x20262e,0.75));
+const sun=new THREE.DirectionalLight(0xffffff,0.85);sun.position.set(5,9,6);scene.add(sun);
+const grid=new THREE.GridHelper(30,30,0x2e3a47,0x1b232c);scene.add(grid);
+
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.35},o));
+const steel=M(0x5c6773), dark=M(0x262d35,{roughness:.8}), rubber=M(0x15181c,{roughness:.9,metalness:0});
+const chassis=new THREE.Group();scene.add(chassis);
+
+// Rahmen
+[-0.45,0.45].forEach(z=>{const r=new THREE.Mesh(new THREE.BoxGeometry(8,0.25,0.08),steel);r.position.set(-0.2,0.95,z);chassis.add(r);});
+[-3.9,-2.6,-1,0.8,2.2,3.6].forEach(x=>{const c=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.18,0.9),steel);c.position.set(x,0.95,0);chassis.add(c);});
+// Achsen + Räder
+const axles=[{x:2.6},{x:-1.8}];
+axles.forEach(a=>{
+  const ax=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,2,12),dark);ax.rotation.x=Math.PI/2;ax.position.set(a.x,0.5,0);chassis.add(ax);
+  [-1,1].forEach(s=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.5,0.32,28),rubber);w.rotation.x=Math.PI/2;w.position.set(a.x,0.5,s*1.0);chassis.add(w);
+    const h=new THREE.Mesh(new THREE.CylinderGeometry(0.26,0.26,0.34,20),steel);h.rotation.x=Math.PI/2;h.position.copy(w.position);chassis.add(h);});
+});
+// Fahrerhaus als Umriss
+const cabG=new THREE.BoxGeometry(1.9,2.2,2.3);
+const cab=new THREE.LineSegments(new THREE.EdgesGeometry(cabG),new THREE.LineBasicMaterial({color:0x4b5866}));
+cab.position.set(3.15,2.2,0);chassis.add(cab);
+const cabT=new THREE.Mesh(cabG,new THREE.MeshBasicMaterial({color:0x5ea3ff,transparent:true,opacity:0.04,depthWrite:false}));cabT.position.copy(cab.position);chassis.add(cabT);
+
+// ---------- Bauteile ----------
+const GRP={e:['Energieversorgung','#5ea3ff'],b:['Betriebsbremse','#ff8b47'],f:['Feststellbremse','#3fcc7c'],a:['Anhängersteuerung','#f0c232']};
+const parts=[]; const pick=[];
+function part(id,name,grp,text,mesh,pos){mesh.position.set(...pos);mesh.traverse(o=>{if(o.isMesh){o.userData.id=id;pick.push(o);o.material=o.material.clone();}});
+  const p={id,name,grp,text,mesh};parts.push(p);scene.add(mesh);return p;}
+function grpOf(...meshes){const g=new THREE.Group();meshes.forEach(m=>g.add(m));return g;}
+const cyl=(r,l,mat,axis='x')=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,l,24),mat);if(axis==='x')m.rotation.z=Math.PI/2;if(axis==='z')m.rotation.x=Math.PI/2;return m;};
+const box=(w,h,d,mat)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+
+part('komp','Kompressor','e','Wird vom Motor angetrieben und verdichtet die angesaugte Luft. Fördert nur bei laufendem Motor.',
+  grpOf(cyl(0.16,0.35,M(0x8a95a3),'y'),box(0.3,0.12,0.3,dark)),[2.9,1.25,-0.15]);
+part('apu','Luftaufbereitung (Druckregler, Trockner, Vierkreisschutz)','e','Begrenzt den Druck (ab ca. 8,1 bar Leerlauf), trocknet die Luft und verteilt sie gesichert auf vier Kreise.',
+  grpOf(box(0.4,0.3,0.25,M(0x3d4a58)),(()=>{const c=cyl(0.1,0.3,M(0x8a95a3),'y');c.position.set(0,0.28,0);return c;})()),[1.5,0.85,-0.68]);
+const tankMat=()=>M(0x2a3644);
+const tanks={
+  b1:part('b1','Luftbehälter Kreis 1','e','Vorrat für die Betriebsbremse der Hinterachse. Entwässerungsventil an der tiefsten Stelle.',cyl(0.19,0.9,tankMat()),[0.3,0.72,-0.78]),
+  b2:part('b2','Luftbehälter Kreis 2','e','Vorrat für die Betriebsbremse der Vorderachse.',cyl(0.19,0.9,tankMat()),[-0.75,0.72,-0.78]),
+  b3:part('b3','Luftbehälter Kreis 3','f','Versorgt Federspeicher und Anhänger.',cyl(0.19,0.9,tankMat()),[0.3,0.72,0.78]),
+  b4:part('b4','Luftbehälter Kreis 4','e','Nebenverbraucher: Luftfederung, Getriebe, Türen.',cyl(0.15,0.7,tankMat()),[-0.7,0.72,0.78]),
+};
+part('bbv','Betriebsbremsventil','b','Zweikreisiges Ventil am Pedal. Dosiert den Druck in Kreis 1 und 2 und steuert den Anhänger mit.',grpOf(box(0.22,0.22,0.22,M(0x6b7684)),(()=>{const p=box(0.05,0.35,0.15,dark);p.position.set(0.12,0.2,0);p.rotation.z=-0.5;return p;})()),[3.55,1.25,0.35]);
+part('hbv','Handbremsventil','f','Feststellbremshebel im Fahrerhaus. Entlüftet die Federspeicher: Feder bremst, Druckluft löst.',grpOf(box(0.14,0.14,0.14,M(0x6b7684)),(()=>{const l=cyl(0.02,0.3,dark,'y');l.position.set(0,0.18,0);return l;})()),[3.0,1.9,0.55]);
+const cylMat=()=>M(0x7c8794);
+const mz=[-1,1].map(s=>part('mzVA','Membranzylinder Vorderachse','b','Wandelt Bremsdruck in Kraft am Bremshebel. Kein Federspeicher an der Vorderachse.',cyl(0.13,0.22,cylMat(),'z'),[2.85,0.62,s*0.62]));
+const kz=[-1,1].map(s=>part('kzHA','Kombizylinder Hinterachse','b','Membranteil für die Betriebsbremse plus Federspeicherteil für die Feststellbremse.',grpOf((()=>{const a=cyl(0.14,0.2,cylMat(),'z');a.position.z=0;return a;})(),(()=>{const b=cyl(0.17,0.3,M(0x5c6773),'z');b.position.z=-s*0.24;return b;})()),[-1.45,0.62,s*0.62]));
+part('alb','ALB-Regler','b','Passt den Bremsdruck an der Hinterachse an die Beladung an.',box(0.15,0.18,0.12,M(0x6b7684)),[-1.8,0.82,0.15]);
+part('rel','Relaisventil','f','Belüftet und entlüftet die Federspeicher schnell, gesteuert vom Handbremsventil.',box(0.18,0.14,0.14,M(0x6b7684)),[-1.2,0.82,-0.15]);
+part('asv','Anhängersteuerventil','a','Hält die rote Leitung unter Vorrat und gibt in die gelbe Leitung Bremsdruck. Abreißfunktion bei Leitungsbruch.',box(0.25,0.2,0.2,M(0x6b7684)),[-3.3,0.85,0]);
+part('kkR','Kupplungskopf rot (Vorrat)','a','Versorgt den Anhänger mit Vorratsluft. Druckverlust führt zur automatischen Bremsung.',cyl(0.07,0.12,M(0xff5a50,{metalness:.1}),'x'),[-4.25,1.05,-0.2]);
+part('kkG','Kupplungskopf gelb (Bremse)','a','Überträgt den Bremssteuerdruck zum Anhänger. Ankuppeln gelb vor rot.',cyl(0.07,0.12,M(0xf0c232,{metalness:.1}),'x'),[-4.25,1.05,0.2]);
+
+// ---------- Leitungen ----------
+const P=(x,y,z)=>new THREE.Vector3(x,y,z);
+const pipes=[];
+function pipe(src,pts,base){const curve=new THREE.CatmullRomCurve3(pts,false,'catmullrom',0.1);
+  const mat=new THREE.MeshStandardMaterial({color:base||0x3a4552,roughness:.4,metalness:.2,emissive:0x000000});
+  const m=new THREE.Mesh(new THREE.TubeGeometry(curve,64,0.025,8,false),mat);scene.add(m);
+  const dots=[];for(let i=0;i<4;i++){const d=new THREE.Mesh(new THREE.SphereGeometry(0.04,8,8),new THREE.MeshBasicMaterial({color:0xbfe0ff}));d.visible=false;scene.add(d);dots.push(d);}
+  const p={src,curve,mat,dots,fixed:base};pipes.push(p);return p;}
+pipe('ps',[P(2.9,1.15,-0.15),P(2.5,1.0,-0.6),P(1.7,0.85,-0.68)]);
+pipe('p1',[P(1.3,0.8,-0.7),P(0.75,0.75,-0.78)]);
+pipe('p2',[P(1.3,0.75,-0.62),P(0.5,0.55,-0.6),P(-0.3,0.72,-0.78)]);
+pipe('p3',[P(1.5,0.75,-0.55),P(1.0,0.75,0),P(0.75,0.72,0.75)]);
+pipe('p4',[P(1.5,0.7,-0.55),P(0.9,0.62,0.2),P(-0.35,0.72,0.78)]);
+pipe('p1',[P(0.3,0.9,-0.75),P(1.5,1.08,-0.4),P(3.45,1.2,0.25)]);
+pipe('p2',[P(-0.75,0.9,-0.75),P(1.2,1.12,-0.3),P(3.5,1.15,0.3)]);
+pipe('hva',[P(3.5,1.12,0.4),P(3.0,0.85,0.5),P(2.85,0.65,0.55)]);
+pipe('hva',[P(3.5,1.12,0.3),P(3.1,0.95,-0.2),P(2.85,0.65,-0.55)]);
+pipe('hha',[P(3.4,1.15,0.35),P(0,1.08,0.25),P(-1.75,0.85,0.15)]);
+pipe('hha',[P(-1.8,0.78,0.15),P(-1.5,0.66,0.45)]);
+pipe('hha',[P(-1.8,0.78,0.1),P(-1.6,0.7,-0.2),P(-1.5,0.66,-0.45)]);
+pipe('p3',[P(0.3,0.9,0.75),P(-0.5,0.98,0.2),P(-1.15,0.85,-0.1)]);
+pipe('sp',[P(-1.25,0.8,-0.1),P(-1.4,0.72,0.6),P(-1.45,0.66,0.82)]);
+pipe('sp',[P(-1.25,0.8,-0.2),P(-1.4,0.68,-0.82)]);
+pipe('p3',[P(0.4,0.92,0.7),P(-1.5,1.0,0.0),P(-3.2,0.9,0)]);
+pipe('red',[P(-3.42,0.88,-0.05),P(-3.9,1.0,-0.2),P(-4.2,1.05,-0.2)],0xff5a50);
+pipe('yel',[P(-3.42,0.88,0.05),P(-3.9,1.0,0.2),P(-4.2,1.05,0.2)],0xf0c232);
+
+// ---------- Zustand ----------
+const S={motor:false,brake:false,park:true,p:{p1:0,p2:0,p3:0,p4:0,ps:0},b:0,sp:0,comp:false};
+const blue=new THREE.Color(0x5ea3ff),grey=new THREE.Color(0x3a4552);
+function press(src){if(src in S.p)return S.p[src];if(src==='hva')return S.b*S.p.p2;if(src==='hha')return S.b*S.p.p1*0.8;if(src==='sp')return S.sp;if(src==='red')return Math.min(S.p.p3,8);if(src==='yel')return S.b*Math.min(S.p.p1,8)+(S.park?Math.min(S.p.p3,8):0);return 0;}
+function step(dt){
+  if(S.motor){if(S.p.ps>=8.1)S.comp=false;else if(S.p.ps<=7.3)S.comp=true;}else S.comp=false;
+  if(S.comp)S.p.ps=Math.min(8.2,S.p.ps+0.9*dt);
+  ['p1','p2','p3','p4'].forEach(k=>{if(S.p.ps>S.p[k])S.p[k]+=Math.min(S.p.ps-S.p[k],1.2*dt);});
+  const bt=S.brake?1:0, ob=S.b; S.b+=(bt-S.b)*Math.min(1,6*dt);
+  if(S.b>ob){S.p.p1-=(S.b-ob)*0.5;S.p.p2-=(S.b-ob)*0.5;S.p.ps=Math.max(...['p1','p2','p3','p4'].map(k=>S.p[k]))*0.98;}
+  const st=S.park?0:Math.min(S.p.p3,8); S.sp+=(st-S.sp)*Math.min(1,3*dt);
+}
+
+// ---------- Interaktion ----------
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let hover=null,sel=null,downAt=null;
+const tag=$('#tag');
+function hit(e){const r=renderer.domElement.getBoundingClientRect();mouse.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(mouse,camera);const h=ray.intersectObjects(pick,false)[0];return h?h.object.userData.id:null;}
+renderer.domElement.addEventListener('pointermove',e=>{hover=hit(e);renderer.domElement.style.cursor=hover?'pointer':'grab';
+  if(hover){const p=parts.find(x=>x.id===hover);tag.hidden=false;tag.textContent=p.name;tag.style.left=e.clientX+'px';tag.style.top=e.clientY+'px';}else tag.hidden=true;});
+renderer.domElement.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY];});
+renderer.domElement.addEventListener('pointerup',e=>{if(!downAt||Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])>5)return;const id=hit(e);if(id)select(id);});
+function select(id){sel=id;const p=parts.find(x=>x.id===id);const g=GRP[p.grp];
+  $('#info').innerHTML=`<span class="grp"><i style="background:${g[1]}"></i>${g[0]}</span><h2></h2><p></p><p class="sub">Erneut anderes Bauteil anklicken oder ins Leere klicken und weiterdrehen.</p>`;
+  $('#info h2').textContent=p.name;$('#info p').textContent=p.text;
+  const c=new THREE.Vector3();p.mesh.getWorldPosition(c);flyTo(c);}
+let fly=null;
+function flyTo(t){fly={from:controls.target.clone(),to:t.clone(),k:0};}
+const VIEWS={iso:[P(-6,5,7),P(0,0.8,0)],side:[P(0,1.5,9),P(0,0.8,0)],top:[P(0.01,11,0.01),P(0,0.8,0)],rear:[P(-8.5,2.5,0.01),P(-2,0.9,0)]};
+document.querySelectorAll('.views button').forEach(b=>b.onclick=()=>{const [c,t]=VIEWS[b.dataset.v];camera.position.copy(c);controls.target.copy(t);fly=null;});
+camera.position.copy(VIEWS.iso[0]);
+const tgl=(id,key,on)=>{const b=$(id);b.onclick=()=>{S[key]=!S[key];b.setAttribute('aria-pressed',S[key]);if(on)on(S[key]);};b.setAttribute('aria-pressed',S[key]);};
+tgl('#bMotor','motor');tgl('#bBrake','brake');tgl('#bPark','park');
+S.xray=false;tgl('#bXray','xray',v=>{chassis.visible=!v;});
+
+// ---------- Darstellung ----------
+const orange=new THREE.Color(0xff8b47),red=new THREE.Color(0xff5a50),black=new THREE.Color(0);
+function render(dt,t){
+  pipes.forEach(p=>{const v=Math.max(0,Math.min(1,press(p.src)/8.5));
+    if(!p.fixed)p.mat.color.copy(grey).lerp(blue,v);
+    p.mat.emissive.copy(p.fixed?new THREE.Color(p.fixed):blue).multiplyScalar(v*0.35);
+    const flowing=(p.src==='ps'&&S.comp)||(['p1','p2','p3','p4'].includes(p.src)&&S.comp&&S.p[p.src]<8)||(['hva','hha','yel'].includes(p.src)&&Math.abs((S.brake?1:0)-S.b)>0.02)||(p.src==='sp'&&Math.abs((S.park?0:Math.min(S.p.p3,8))-S.sp)>0.05);
+    p.dots.forEach((d,i)=>{d.visible=flowing;if(flowing){d.position.copy(p.curve.getPoint(((t*0.6)+i/4)%1));}});});
+  Object.values(tanks).forEach(tk=>{const v=S.p[tk.id.replace('b','p')]/8.2;tk.mesh.material.emissive.copy(blue).multiplyScalar(v*0.25);});
+  $('#gK1 b').textContent=S.p.p1.toFixed(1).replace('.',',');$('#gK2 b').textContent=S.p.p2.toFixed(1).replace('.',',');
+  $('#gK3 b').textContent=S.p.p3.toFixed(1).replace('.',',');$('#gK4 b').textContent=S.p.p4.toFixed(1).replace('.',',');
+  $('#gK1').classList.toggle('warn',S.p.p1<5.5);$('#gK2').classList.toggle('warn',S.p.p2<5.5);
+  const bVA=S.b*S.p.p2/8, bHA=S.b*S.p.p1/8, spring=Math.max(0,Math.min(1,(5.5-S.sp)/3.5));
+  mz.forEach(p=>{p.mesh.material.emissive.copy(orange).multiplyScalar(bVA*0.8);p.mesh.scale.y=1+bVA*0.25;});
+  kz.forEach(p=>{const [a,b]=p.mesh.children;a.material.emissive.copy(orange).multiplyScalar(bHA*0.8);b.material.emissive.copy(red).multiplyScalar(spring*0.6);});
+  parts.forEach(p=>{const on=p.id===sel||p.id===hover;p.mesh.traverse(o=>{if(o.isMesh&&o.userData.id&&!['mzVA','kzHA','b1','b2','b3','b4'].includes(p.id))o.material.emissive.setHex(on?0x1d3a66:0);});
+    if(['b1','b2','b3','b4'].includes(p.id)&&(p.id===sel||p.id===hover))p.mesh.material.emissive.add(new THREE.Color(0x1d3a66));});
+}
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();}
+addEventListener('resize',resize);resize();
+let last=performance.now();
+function loop(now){const dt=Math.min(0.05,Math.max(0,(now-last)/1000));last=now;step(dt);
+  if(fly){fly.k=Math.min(1,fly.k+dt*2);controls.target.lerpVectors(fly.from,fly.to,1-Math.pow(1-fly.k,3));if(fly.k>=1)fly=null;}
+  controls.update();render(dt,now/1000);renderer.render(scene,camera);requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+})();
+</script>

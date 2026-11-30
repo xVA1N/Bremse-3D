@@ -1,0 +1,1505 @@
+<title>Druckluftbremse Übungsstand</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: App mit fester Kapitelleiste links, jede Seite füllt genau einen Bildschirm; Rot/Gelb tragen die Bedeutung der Kupplungsköpfe */
+:root{
+  --bg:#e9edf1; --surface:#ffffff; --surface2:#f3f5f8; --ink:#16202a; --muted:#566473; --line:#c8d0d9;
+  --air:#1d6bd6; --red:#cf2b23; --yel:#c99700; --brake:#dd5a12; --ok:#1d8048;
+  --dash:#121820; --dash2:#1f2934; --dashink:#e6ecf2; --dashmuted:#8b9aab;
+  --f-disp:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1318; --surface:#161d25; --surface2:#1c252f; --ink:#e4e9ee; --muted:#93a1b0; --line:#2d3946;
+  --air:#5ea3ff; --red:#ff5a50; --yel:#f0c232; --brake:#ff8b47; --ok:#3fcc7c;
+  --dash:#080b0f; --dash2:#18212b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1318; --surface:#161d25; --surface2:#1c252f; --ink:#e4e9ee; --muted:#93a1b0; --line:#2d3946;
+  --air:#5ea3ff; --red:#ff5a50; --yel:#f0c232; --brake:#ff8b47; --ok:#3fcc7c;
+  --dash:#080b0f; --dash2:#18212b; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0;
+  display:flex;flex-direction:column}
+h1,h2,h3{font-family:var(--f-disp);font-weight:700;letter-spacing:.01em;text-wrap:balance;margin:0;line-height:1.1}
+h2{font-size:30px} h3{font-size:19px}
+p{margin:0}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--air);outline-offset:2px}
+.lbl{font:600 11.5px/1.1 var(--f-body);letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+.note{font-size:13.5px;color:var(--muted)}
+.chip{display:inline-block;font:600 11.5px/1 var(--f-body);letter-spacing:.06em;text-transform:uppercase;padding:5px 7px;border-radius:3px;color:#fff;vertical-align:1px}
+.chip.r{background:var(--red)} .chip.y{background:var(--yel);color:#1a1400}
+
+/* --- Kopfleiste --- */
+.topbar{display:flex;align-items:center;gap:16px;padding-block:12px;border-bottom:1px solid var(--line);flex:none}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand h1{font-size:22px;white-space:nowrap}
+.brand i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.crumb{flex:1;min-width:0;display:flex;align-items:baseline;gap:10px;justify-content:center}
+.crumb b{font:700 20px/1 var(--f-disp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumb span{font:500 13px var(--f-mono);color:var(--muted)}
+.pager{display:flex;gap:6px}
+.pbtn{border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 14px var(--f-body);padding:8px 14px;border-radius:5px;cursor:pointer;white-space:nowrap}
+.pbtn.next{background:var(--air);border-color:var(--air);color:#fff}
+.pbtn:disabled{opacity:.4;cursor:default}
+
+/* --- Rahmen --- */
+.app{flex:1;min-height:0;display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;padding-block:16px}
+.sidenav{display:flex;flex-direction:column;gap:2px;overflow-y:auto;min-height:0;min-width:0}
+.sidenav .ch{display:grid;grid-template-columns:26px 1fr;gap:6px;align-items:baseline;text-decoration:none;color:var(--ink);padding:9px 10px;border-radius:5px;font-weight:600}
+.sidenav .ch .n{font:700 18px/1 var(--f-disp);color:var(--muted)}
+.sidenav .sub{text-decoration:none;color:var(--muted);padding:5px 10px 5px 42px;border-radius:5px;font-size:14px}
+.sidenav a:hover{background:var(--surface2)}
+.sidenav a[aria-current="page"]{background:var(--surface);color:var(--ink);box-shadow:inset 3px 0 0 var(--air)}
+.sidenav .ch.active .n{color:var(--air)}
+.app.rail{grid-template-columns:52px minmax(0,1fr)}
+.app.rail .sidenav .sub,.app.rail .sidenav .ch span:last-child{display:none}
+.app.rail .sidenav .ch{grid-template-columns:1fr;text-align:center;padding:10px 0}
+.app.rail .sidenav .ch.active{background:var(--surface);box-shadow:inset 3px 0 0 var(--air)}
+main{min-height:0;min-width:0;display:flex;flex-direction:column}
+.view{flex:1;min-height:0;display:flex;flex-direction:column}
+.view[hidden]{display:none}
+.scroll{overflow-y:auto;min-height:0}
+
+/* --- Grundlagen-Seiten --- */
+.sheet{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-content:start;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:28px}
+.sheet .text{display:flex;flex-direction:column;gap:12px;max-width:62ch}
+.sheet .text p{font-size:16.5px}
+.sheet ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:16px}
+.sheet .aside{display:flex;flex-direction:column;gap:12px;min-width:0}
+.merke{border:1px solid var(--line);border-left:4px solid var(--air);background:var(--surface2);border-radius:4px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.chain{display:flex;flex-direction:column;gap:0}
+.chain div{display:grid;grid-template-columns:32px 1fr;gap:10px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:5px;background:var(--surface2)}
+.chain div b{font:700 18px var(--f-disp);color:var(--air)}
+.chain .arrow{border:0;background:none;padding:0 0 0 22px;height:18px;color:var(--muted);font-size:13px;display:block}
+.areas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.area{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:5px;padding:12px;background:var(--surface2);display:flex;flex-direction:column;gap:6px}
+.area h3{font-size:18px}
+.area a{color:var(--air);font-weight:600;font-size:13.5px;margin-top:auto}
+.circ{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.circ div{border:1px solid var(--line);border-radius:5px;padding:12px;background:var(--surface2)}
+.circ b{display:block;font:700 26px/1.1 var(--f-disp)}
+table.vals{width:100%;border-collapse:collapse;font-size:15px}
+table.vals th,table.vals td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.vals td.num{font-family:var(--f-mono);white-space:nowrap;font-variant-numeric:tabular-nums}
+table.vals th{font:600 11.5px/1.2 var(--f-body);text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.hoses{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hose{border-radius:6px;padding:14px;color:#fff;display:flex;flex-direction:column;gap:6px}
+.hose.r{background:var(--red)} .hose.y{background:var(--yel);color:#1a1400}
+.hose b{font:700 22px var(--f-disp)}
+.check{list-style:none;padding:0!important}
+.check li{display:grid;grid-template-columns:26px 1fr;gap:6px}
+.check li::before{content:"";width:16px;height:16px;border:2px solid var(--air);border-radius:3px;margin-top:4px}
+
+/* --- Werkbank (Bauteile, Simulator, Fehlersuche) --- */
+.bench{flex:1;min-height:0;display:grid;gap:14px;grid-template-columns:minmax(0,1fr) 280px 300px}
+.bench.parts{grid-template-columns:210px minmax(0,1fr) 300px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;min-height:0;min-width:0;display:flex;flex-direction:column;gap:10px}
+.planbox{padding:10px}
+.planhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex:none}
+.planhead .legend,.planhead .legend3d{flex:1;min-width:0}
+.viewtg{flex:none}.viewtg button{padding:5px 12px;font-size:13px}
+.svgbox canvas.c3d{position:absolute;inset:0;display:block;touch-action:none}
+.cams{position:absolute;right:6px;top:6px;display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;max-width:70%}
+.cams button{border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 12px var(--f-body);padding:4px 8px;border-radius:4px;cursor:pointer}
+.svgbox:not(.is3d) .cams,.svgbox:not(.is3d) .tag3d{display:none}
+.tag3d{position:absolute;pointer-events:none;font:600 12.5px var(--f-body);background:var(--surface);color:var(--ink);border:1px solid var(--line);padding:3px 8px;border-radius:4px;transform:translate(-50%,-150%);white-space:nowrap;z-index:2}
+.fail3d{position:absolute;inset:auto 10px 10px 10px}
+.legend3d{font-size:12.5px;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--muted);flex:none}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:20px;height:4px;border-radius:2px;display:inline-block}
+.svgbox{flex:1;min-height:0;position:relative}
+svg.plan{position:absolute;inset:0;width:100%;height:100%;display:block}
+.plan .zone{font:700 13px var(--f-disp);letter-spacing:.18em;fill:var(--muted)}
+.plan .comp rect.box{fill:var(--surface2);stroke:var(--line);stroke-width:1.5}
+.plan .comp .lvl{fill:var(--air)}
+.plan .comp .brk{fill:var(--brake)}
+.plan .comp text{font:600 12.5px var(--f-body);fill:var(--ink);pointer-events:none}
+.plan .comp text.v{font:500 11px var(--f-mono);fill:var(--muted)}
+.plan .comp,.plan .knob{cursor:pointer;transition:opacity .2s}
+.plan .comp:hover rect.box,.plan .comp.sel rect.box{stroke:var(--air);stroke-width:3}
+.plan .comp:focus,.plan .knob:focus{outline:none}
+.plan .comp:focus-visible rect.box{stroke:var(--air);stroke-width:3}
+.plan .pipe{fill:none;stroke-width:5;stroke-linejoin:round;stroke-linecap:round;transition:opacity .2s}
+.plan .pipe.bgp{stroke:var(--line);stroke-width:7}
+.plan .pipe.ctrl{stroke-width:3;stroke-dasharray:6 5}
+.plan .pipe.bgp.ctrl{stroke-width:4;stroke-dasharray:none}
+.plan .flow{animation:flow .6s linear infinite;stroke-dasharray:10 8}
+@keyframes flow{to{stroke-dashoffset:-18}}
+@media (prefers-reduced-motion:reduce){.plan .flow{animation:none}}
+.plan .knob text{font:600 11px var(--f-body);fill:var(--ink)}
+.plan .divider{stroke:var(--line);stroke-width:2;stroke-dasharray:4 6}
+.plan .dim{opacity:.22}
+.plan .gband{fill:var(--air);fill-opacity:.07}
+/* Bauteilliste */
+.plist{overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.plist h4{margin:10px 0 4px;font:600 11.5px/1 var(--f-body);letter-spacing:.11em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px}
+.plist h4:first-child{margin-top:0}
+.plist h4 i{width:10px;height:10px;border-radius:2px;background:var(--c)}
+.plist button{text-align:left;border:0;background:none;color:var(--ink);padding:6px 10px;border-radius:4px;cursor:pointer;font-size:14px}
+.plist button:hover{background:var(--surface2)}
+.plist button[aria-current="true"]{background:var(--air);color:#fff}
+.detail h3{font-size:24px}
+.detail dl{margin:0;display:flex;flex-direction:column;gap:4px}
+.detail dt{margin-top:8px}
+.detail dd{margin:0}
+.detail .grp{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.detail .grp i{width:10px;height:10px;border-radius:2px;background:var(--c)}
+.stepper{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px;border-top:1px solid var(--line)}
+/* Instrumente + Bedienung */
+.dash{background:var(--dash);color:var(--dashink);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:10px;flex:none}
+.dash .lbl{color:var(--dashmuted)}
+.gauge-row{display:grid;grid-template-columns:118px 1fr;gap:10px;align-items:center}
+.gauge text{font-family:var(--f-mono);fill:var(--dashmuted)}
+.bars{display:flex;flex-direction:column;gap:4px;font-size:12px}
+.bar{display:grid;grid-template-columns:62px 1fr 30px;gap:6px;align-items:center}
+.bar span:first-child{color:var(--dashmuted);white-space:nowrap}
+.bar .track{height:6px;background:var(--dash2);border-radius:3px;overflow:hidden}
+.bar .fill{height:100%;width:0;background:var(--air);border-radius:3px}
+.bar .fill.b{background:var(--brake)} .bar .fill.r{background:var(--red)} .bar .fill.y{background:var(--yel)}
+.bar output{font-family:var(--f-mono);text-align:right;font-variant-numeric:tabular-nums}
+.lamps{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.lamp{font:600 10.5px/1.15 var(--f-body);text-align:center;padding:6px 3px;border-radius:4px;background:var(--dash2);color:var(--dashmuted)}
+.lamp.on.red{background:var(--red);color:#fff}
+.lamp.on.amb{background:var(--yel);color:#1a1400}
+.lamp.on.grn{background:var(--ok);color:#fff}
+.controls{display:flex;flex-direction:column;gap:9px;overflow-y:auto;min-height:0}
+.ctl{display:flex;flex-direction:column;gap:5px}
+.ctl label{display:flex;justify-content:space-between}
+.ctl label output{font:500 12px var(--f-mono);color:var(--ink);letter-spacing:0;text-transform:none}
+.seg{display:flex;border:1px solid var(--line);border-radius:5px;overflow:hidden}
+.seg button{flex:1;border:0;background:var(--surface2);color:var(--ink);font:600 13.5px var(--f-body);padding:7px 4px;cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--air);color:#fff}
+.tgs{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.tg{border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:600 12.5px var(--f-body);padding:6px 8px;border-radius:5px;cursor:pointer;display:flex;align-items:center;gap:7px;text-align:left}
+.tg[aria-pressed="true"]{border-color:var(--air);box-shadow:inset 0 0 0 1px var(--air)}
+.tg .dot{width:9px;height:9px;border-radius:50%;background:var(--line);flex:none}
+.tg[aria-pressed="true"] .dot{background:var(--ok)}
+.tg.r .dot{outline:2px solid var(--red)} .tg.y .dot{outline:2px solid var(--yel)}
+input[type=range]{width:100%;accent-color:var(--air);margin:0}
+.btn{border:0;background:var(--air);color:#fff;font:600 14px var(--f-body);padding:9px 14px;border-radius:5px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btnrow{display:flex;gap:6px;flex-wrap:wrap}
+select{font:500 14px var(--f-body);padding:8px;border-radius:5px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);width:100%}
+.side{display:flex;flex-direction:column;gap:10px;min-height:0}
+.side .grow{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.tasks{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.tasks li::marker{font-weight:700;color:var(--air)}
+.log{font:500 11.5px/1.45 var(--f-mono);height:120px;flex:none;overflow:auto;background:var(--surface2);border-radius:4px;padding:6px 8px;color:var(--muted)}
+.log div{border-bottom:1px dashed var(--line);padding:2px 0}
+.log div:first-child{color:var(--ink)}
+.report{background:var(--surface2);border-left:4px solid var(--brake);padding:10px 12px;font-style:italic}
+.stats{display:flex;gap:16px;font-size:13.5px;color:var(--muted)}
+.stats b{font-family:var(--f-mono);color:var(--ink);font-variant-numeric:tabular-nums}
+.fb{padding:9px 11px;border-radius:4px;font-size:14px}
+.fb.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);border:1px solid var(--ok)}
+.fb.bad{background:color-mix(in srgb,var(--red) 14%,transparent);border:1px solid var(--red)}
+.fb.hint{background:color-mix(in srgb,var(--yel) 16%,transparent);border:1px solid var(--yel)}
+
+/* --- Kuppeln --- */
+.seqtop{display:flex;flex-wrap:wrap;gap:10px;align-items:center;flex:none;margin-bottom:12px}
+.seqgrid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pool{display:flex;flex-direction:column;gap:6px;overflow-y:auto}
+.step{text-align:left;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:500 14.5px/1.35 var(--f-body);padding:9px 12px;border-radius:5px;cursor:pointer}
+.step:hover{border-color:var(--air)}
+.step.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+ol.done{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px;counter-reset:s;overflow-y:auto}
+ol.done li{counter-increment:s;display:grid;grid-template-columns:26px 1fr;gap:8px;padding:7px 10px;border-radius:5px;background:color-mix(in srgb,var(--ok) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--ok) 40%,var(--line));font-size:14.5px}
+ol.done li::before{content:counter(s);font:700 18px/1.2 var(--f-disp);color:var(--ok)}
+ol.done small{display:block;color:var(--muted);font-size:13px}
+
+/* --- Quiz --- */
+.quizwrap{flex:1;min-height:0;overflow-y:auto;display:flex;justify-content:center}
+.quiz{width:100%;max-width:780px;align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:24px;display:flex;flex-direction:column;gap:14px}
+.qhead{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:14px}
+.progress{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden}
+.progress div{height:100%;background:var(--air)}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:5px;padding:10px 12px;cursor:pointer;background:var(--surface2)}
+.opt input{margin-top:5px;accent-color:var(--air)}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--surface))}
+.opt.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--surface))}
+.qfoot{display:flex;gap:10px;flex-wrap:wrap}
+.reslist{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.big{font:700 56px/1 var(--f-disp);font-variant-numeric:tabular-nums}
+
+/* --- Kleinere Bildschirme: normal scrollen --- */
+@media (max-width:1180px){
+  .bench{grid-template-columns:minmax(0,1fr) 280px}
+  .bench .side{grid-column:1/-1}
+  .bench.parts{grid-template-columns:200px minmax(0,1fr)}
+  .bench.parts .detail{grid-column:1/-1}
+  body{height:auto;display:block}
+  html{height:auto}
+  .app,.view,main,.bench,.sheet{min-height:auto}
+  .planbox{height:min(72vh,620px)}
+  .bench.parts .planbox{height:min(60vh,520px)}
+}
+@media (max-width:860px){
+  .app.rail{grid-template-columns:minmax(0,1fr)}.app.rail .sidenav .ch span:last-child{display:inline}.app.rail .sidenav .ch{grid-template-columns:auto auto;padding:9px 10px}
+  .app{grid-template-columns:minmax(0,1fr);gap:12px}
+  .sidenav{flex-direction:row;overflow-x:auto;gap:4px;padding-bottom:4px}
+  .sidenav .sub{display:none}
+  .sidenav .ch{white-space:nowrap;grid-template-columns:auto auto}
+  .bench,.bench.parts{grid-template-columns:minmax(0,1fr)}
+  .bench .side,.bench.parts .detail{grid-column:auto}
+  .planbox{height:auto}.svgbox{aspect-ratio:1000/680;flex:none}
+  .sheet{grid-template-columns:1fr;padding:18px}
+  .seqgrid{grid-template-columns:1fr}
+  .crumb{display:none}
+  .brand h1{font-size:19px}
+  .plist{max-height:220px}
+}
+@media (max-width:480px){.areas,.circ,.hoses{grid-template-columns:1fr}.pbtn{padding:8px 10px}}
+</style>
+
+<header class="topbar">
+  <div class="brand"><h1>Druckluftbremse Übungsstand</h1><i style="background:var(--red)"></i><i style="background:var(--yel)"></i></div>
+  <div class="crumb"><span id="crumbNo">1.1</span><b id="crumbT">Prinzip</b></div>
+  <div class="pager"><button class="pbtn" id="prev">‹ Zurück</button><button class="pbtn next" id="next">Weiter ›</button></div>
+</header>
+
+<div class="app">
+  <nav class="sidenav" id="sidenav" aria-label="Kapitel"></nav>
+  <main>
+
+  <!-- 1 Grundlagen -->
+  <section class="view" id="v-prinzip" hidden><div class="sheet">
+    <div class="text">
+      <span class="lbl">Grundlagen</span><h2>Das Prinzip</h2>
+      <p>Bei der Druckluftbremse bremst nicht deine Fußkraft. Ein Kompressor erzeugt Druckluft, die in Behältern gespeichert wird. Das Bremspedal ist nur ein Ventil: Es dosiert, wie viel dieser gespeicherten Energie in die Bremszylinder strömt.</p>
+      <ul>
+        <li>Große Bremskraft bei kleiner Pedalkraft</li>
+        <li>Der Vorrat ist begrenzt: Jede Bremsung verbraucht Luft</li>
+        <li>Undichtigkeiten sind hörbar und am Manometer sichtbar</li>
+        <li>Der Anhänger wird mitgebremst und bremst bei Abriss automatisch</li>
+      </ul>
+    </div>
+    <div class="aside">
+      <span class="lbl">Weg der Luft</span>
+      <div class="chain">
+        <div><b>1</b>Kompressor verdichtet</div><span class="arrow">↓</span>
+        <div><b>2</b>Druckregler begrenzt den Druck</div><span class="arrow">↓</span>
+        <div><b>3</b>Lufttrockner entfeuchtet</div><span class="arrow">↓</span>
+        <div><b>4</b>Vierkreisschutzventil verteilt</div><span class="arrow">↓</span>
+        <div><b>5</b>Behälter speichern</div><span class="arrow">↓</span>
+        <div><b>6</b>Ventile dosieren (Pedal, Handbremse)</div><span class="arrow">↓</span>
+        <div><b>7</b>Zylinder erzeugen Bremskraft</div>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="view" id="v-bereiche" hidden><div class="sheet">
+    <div class="text">
+      <span class="lbl">Grundlagen</span><h2>Vier Bereiche der Anlage</h2>
+      <p>Jedes Bauteil gehört zu einem von vier Bereichen. Wenn du weißt, zu welchem Bereich ein Bauteil gehört, weißt du auch, was bei seinem Ausfall betroffen ist.</p>
+      <div class="merke"><span class="lbl">Hinweis</span><p>Bei neueren Fahrzeugen sind Druckregler, Trockner und Vierkreisschutz oft in einer Einheit (Luftaufbereitung, APU) zusammengefasst, und die Bremse wird elektronisch geregelt (EBS). Das Prinzip bleibt gleich.</p></div>
+    </div>
+    <div class="aside"><div class="areas" id="areas"></div></div>
+  </div></section>
+
+  <section class="view" id="v-kreise" hidden><div class="sheet">
+    <div class="text">
+      <span class="lbl">Grundlagen</span><h2>Die vier Kreise</h2>
+      <p>Das Vierkreisschutzventil teilt die Luft auf vier getrennte Kreise auf und sichert sie gegeneinander ab.</p>
+      <p>Wird ein Kreis undicht, werden die anderen weiter befüllt und bleiben funktionsfähig. Darum fällt bei einem Leck nie die ganze Bremse auf einmal aus.</p>
+      <div class="merke"><span class="lbl">Merke</span><p>Die Zuordnung von Kreis 1 und 2 zur Vorder- bzw. Hinterachse ist herstellerabhängig.</p></div>
+    </div>
+    <div class="aside"><div class="circ">
+      <div><b>Kreis 1</b>Betriebsbremse Hinterachse</div>
+      <div><b>Kreis 2</b>Betriebsbremse Vorderachse</div>
+      <div><b>Kreis 3</b>Feststellbremse (Federspeicher) und Anhänger</div>
+      <div><b>Kreis 4</b>Nebenverbraucher: Luftfederung, Getriebe, Türen, Sitz</div>
+    </div></div>
+  </div></section>
+
+  <section class="view" id="v-richtwerte" hidden><div class="sheet">
+    <div class="text">
+      <span class="lbl">Grundlagen</span><h2>Richtwerte</h2>
+      <p>Diese Werte gelten für die klassische Anlage und genau so arbeitet auch der Simulator.</p>
+      <div class="merke"><span class="lbl">Achtung</span><p>Viele neuere Lkw arbeiten mit höherem Systemdruck (etwa 10 bis 12,5 bar). Maßgeblich ist immer die Betriebsanleitung deines Fahrzeugs.</p></div>
+    </div>
+    <div class="aside"><table class="vals">
+      <thead><tr><th>Größe</th><th>Wert</th></tr></thead>
+      <tbody>
+        <tr><td>Abschaltdruck Druckregler</td><td class="num">ca. 8,1 bar</td></tr>
+        <tr><td>Einschaltdruck Druckregler</td><td class="num">ca. 7,3 bar</td></tr>
+        <tr><td>Sicherheitsventil öffnet</td><td class="num">ca. 10 bar</td></tr>
+        <tr><td>Warnleuchte / Summer</td><td class="num">unter ca. 5,5 bar</td></tr>
+        <tr><td>Federspeicher gelöst ab</td><td class="num">ca. 5–6 bar</td></tr>
+        <tr><td>Vorratsleitung <span class="chip r">rot</span></td><td class="num">ständig Vorratsdruck</td></tr>
+        <tr><td>Bremsleitung <span class="chip y">gelb</span></td><td class="num">0 bar, wenn ungebremst</td></tr>
+      </tbody>
+    </table></div>
+  </div></section>
+
+  <section class="view" id="v-leitungen" hidden><div class="sheet">
+    <div class="text">
+      <span class="lbl">Grundlagen</span><h2>Zwei Leitungen zum Anhänger</h2>
+      <p>Zugfahrzeug und Anhänger sind über zwei Luftleitungen verbunden. Daher der Name Zweileitungs-Bremsanlage.</p>
+      <div class="merke"><span class="lbl">Abreißfunktion</span><p>Reißt die gelbe Leitung ab, kann beim Bremsen kein Steuerdruck aufgebaut werden. Das Anhängersteuerventil erkennt das und entlüftet die rote Leitung. Der Anhänger bremst dann automatisch.</p></div>
+      <div class="merke"><span class="lbl">Reihenfolge</span><p>Ankuppeln: <b>gelb vor rot</b>. Abkuppeln: <b>rot vor gelb</b>.</p></div>
+    </div>
+    <div class="aside"><div class="hoses">
+      <div class="hose r"><b>Rot · Vorrat</b>Füllt den Behälter des Anhängers dauerhaft. Fällt der Druck ab, bremst der Anhänger automatisch mit voller Kraft aus seinem eigenen Vorrat.</div>
+      <div class="hose y"><b>Gelb · Bremse</b>Überträgt den Steuerdruck. Je mehr Druck, desto stärker bremst der Anhänger. Ungebremst ist sie drucklos.</div>
+    </div></div>
+  </div></section>
+
+  <section class="view" id="v-federspeicher" hidden><div class="sheet">
+    <div class="text">
+      <span class="lbl">Grundlagen</span><h2>Federspeicherbremse</h2>
+      <p>Die Feststellbremse arbeitet umgekehrt zur Betriebsbremse: Eine starke Feder bremst, Druckluft hält die Feder zusammen und löst damit die Bremse.</p>
+      <ul>
+        <li>Druckverlust in Kreis 3: Federspeicher fallen ein, das Fahrzeug bremst.</li>
+        <li>Zu wenig Druck nach dem Start: Federspeicher lassen sich nicht lösen.</li>
+        <li>Notlösen mechanisch über die Löseschraube, nur bei gesichertem Fahrzeug.</li>
+      </ul>
+    </div>
+    <div class="aside">
+      <span class="lbl">Stellungen des Handbremsventils</span>
+      <table class="vals"><tbody>
+        <tr><td><b>Fahrt</b></td><td>Federspeicher belüftet, alles gelöst</td></tr>
+        <tr><td><b>Gezogen</b></td><td>Federspeicher entlüftet, Zugfahrzeug und Anhänger gebremst</td></tr>
+        <tr><td><b>Kontroll&shy;stellung</b></td><td>Anhänger gelöst, nur das Zugfahrzeug hält. Prüft, ob es den ganzen Zug allein halten kann.</td></tr>
+      </tbody></table>
+    </div>
+  </div></section>
+
+  <section class="view" id="v-abfahrt" hidden><div class="sheet">
+    <div class="text">
+      <span class="lbl">Grundlagen</span><h2>Abfahrtkontrolle Bremse</h2>
+      <p>Diese Prüfungen kannst du im Simulator (Kapitel 3) direkt nachspielen.</p>
+      <ul class="check">
+        <li>Motor laufen lassen, bis der Druckregler abschaltet. Die Warnleuchte muss erlöschen.</li>
+        <li>Motor aus: auf Zischen achten, Druck beobachten. Fällt er deutlich, nicht losfahren.</li>
+        <li>Betriebsbremse mehrmals betätigen. Der Druck darf nicht ungewöhnlich schnell sinken.</li>
+      </ul>
+    </div>
+    <div class="aside">
+      <ul class="check">
+        <li>Behälter entwässern, wenn kein Trockner verbaut ist oder Wasser vermutet wird.</li>
+        <li>Kupplungsköpfe: Dichtringe, sauberer Sitz, Leitungen ohne Scheuerstellen.</li>
+        <li>Feststellbremse in Kontrollstellung prüfen.</li>
+        <li>Bremsprobe beim Anfahren.</li>
+      </ul>
+    </div>
+  </div></section>
+
+  <section class="view" id="v-vorschriften" hidden><div class="sheet">
+    <div class="text">
+      <span class="lbl">Grundlagen</span><h2>Vorschriften und Prüfwerte</h2>
+      <p>Bremsanlagen von Lkw und Anhängern müssen <b>§ 41 StVZO</b> und für die Typgenehmigung der <b>UN-Regelung Nr. 13 (ECE R13)</b> entsprechen. Geprüft wird bei der Hauptuntersuchung (§ 29 StVZO) und bei schweren Nutzfahrzeugen zusätzlich bei der Sicherheitsprüfung.</p>
+      <ul>
+        <li><b>Energiereserve:</b> Nach 8 Vollbremsungen ohne Nachfüllen muss bei der 9. Betätigung noch die vorgeschriebene Hilfsbremswirkung erreichbar sein.</li>
+        <li><b>Fülldauer:</b> Der Kompressor muss die Behälter aus leerem Zustand in vorgegebener Zeit füllen. Ältere Fassungen nennen etwa 3 min, mit Anhängerbetrieb etwa 6 min (Anhang 7 der R13).</li>
+        <li><b>Warneinrichtung:</b> Optische oder akustische Warnung, wenn der Vorrat in einem Kreis unter den zulässigen Wert fällt.</li>
+        <li><b>Mehrkreisigkeit:</b> Fällt ein Kreis aus, müssen die übrigen weiter bremsen können.</li>
+        <li><b>Änderungen</b> an der Bremsanlage sind ein Eingriff in die Betriebserlaubnis und müssen abgenommen werden.</li>
+      </ul>
+    </div>
+    <div class="aside">
+      <span class="lbl">Prüfwerte Anhängersteuerung</span>
+      <table class="vals"><tbody>
+        <tr><td>Abriss der gelben Leitung (simuliert), beim Bremsen</td><td class="num">rot ≤ 1,5 bar<br>in ≤ 2 s</td></tr>
+        <tr><td>Selbsttätige Anhängerbremsung spricht an</td><td class="num">bevor rot<br>&lt; 2 bar</td></tr>
+        <tr><td>Kühl- und Beruhigungsleitung Kompressor → Trockner<sup>*</sup></td><td class="num">ca. 5,5–6 m<br>mit Gefälle</td></tr>
+      </tbody></table>
+      <div class="merke"><span class="lbl">Kühl- und Beruhigungsleitung</span><p>Metallleitung zwischen Kompressor und Trockner bzw. Druckregler, oft als Spirale. Sie hat zwei Aufgaben: <b>Kühlen</b>, denn die verdichtete Luft ist sehr heiß und Wasser soll schon hier kondensieren, und <b>Beruhigen</b>, denn der Kolbenkompressor fördert stoßweise und die lange Leitung glättet die Druckstöße für Regler und Trockner. Verlegung mit Gefälle zum Trockner.</p></div>
+      <p class="note"><sup>*</sup> Herstellervorgabe (Einbauhinweise der Bremsenhersteller), kein Gesetzestext. Die Prüfwerte stammen aus Prüfanleitungen. Maßgeblich ist die jeweils gültige Fassung der Vorschriften. Im Simulator kannst du die Abreißprüfung und die 8 Bremsungen nachspielen.</p>
+    </div>
+  </div></section>
+
+  <!-- 2 Bauteile -->
+  <section class="view" id="v-bauteile" hidden>
+    <div class="bench parts">
+      <div class="card"><span class="lbl">Bauteile nach Bereich</span><div class="plist" id="plist"></div></div>
+      <div class="card planbox"><div class="planhead"><span class="lbl">Lage im Plan</span><div class="seg viewtg" aria-label="Ansicht"><button data-v="2d">2D</button><button data-v="3d">3D</button></div></div><div class="svgbox"><svg class="plan" id="planParts" viewBox="0 0 1000 680" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Schaltplan, gewähltes Bauteil hervorgehoben"></svg></div></div>
+      <div class="card detail" id="detail"></div>
+    </div>
+  </section>
+
+  <!-- 3/4 Simulator + Fehlersuche (gemeinsame Werkbank) -->
+  <section class="view" id="v-bench" hidden>
+    <div class="bench">
+      <div class="card planbox">
+        <div class="planhead"><div class="legend legend2d">
+          <span><i style="background:var(--air)"></i>Druckluft (kräftiger = mehr Druck)</span>
+          <span><i style="background:repeating-linear-gradient(90deg,var(--air) 0 6px,transparent 6px 10px)"></i>Steuerleitung</span>
+          <span><i style="background:var(--red)"></i>Vorrat</span>
+          <span><i style="background:var(--yel)"></i>Bremse</span>
+          <span><i style="background:var(--brake)"></i>Bremse wirkt</span>
+        </div><p class="legend3d" hidden>Ziehen: drehen · Scrollen/Pinch: zoomen · Rechtsklick ziehen: verschieben · Klick: Bauteil. Leitungen werden mit Druck blauer, wirkende Zylinder leuchten orange, Federspeicher rot.</p>
+        <div class="seg viewtg" aria-label="Ansicht"><button data-v="2d">2D</button><button data-v="3d">3D</button></div></div>
+        <div class="svgbox"><svg class="plan" id="planSim" viewBox="0 0 1000 680" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Schaltplan der Druckluftbremsanlage mit Anhänger"></svg></div>
+      </div>
+
+      <div class="side">
+        <div class="dash" aria-label="Kombiinstrument">
+          <span class="lbl">Kombiinstrument</span>
+          <div class="gauge-row">
+            <svg class="gauge" id="gauge" viewBox="0 0 200 186" width="118" height="110" aria-label="Doppelmanometer Vorrat Kreis 1 und 2"></svg>
+            <div class="bars" id="bars"></div>
+          </div>
+          <div class="lamps" id="lamps"></div>
+        </div>
+        <div class="card controls" aria-label="Bedienung">
+          <div class="ctl"><span class="lbl">Motor</span><div class="seg" id="motor"><button data-v="0">Aus</button><button data-v="1">An</button></div></div>
+          <div class="ctl"><label class="lbl" for="pedal">Bremspedal <output id="pedalv">0 %</output></label><input type="range" id="pedal" min="0" max="100" value="0"></div>
+          <div class="ctl"><span class="lbl">Handbremsventil</span><div class="seg" id="park"><button data-v="fahrt">Fahrt</button><button data-v="gezogen">Gezogen</button><button data-v="kontroll">Kontrolle</button></div></div>
+          <div class="ctl"><label class="lbl" for="load">Beladung <output id="loadv">50 %</output></label><input type="range" id="load" min="0" max="100" value="50"></div>
+          <div class="ctl"><span class="lbl">Anhänger</span>
+            <div class="tgs">
+              <button class="tg" id="tgCoupled"><span class="dot"></span>Angekuppelt</button>
+              <button class="tg y" id="tgYellow"><span class="dot"></span>Gelb dran</button>
+              <button class="tg r" id="tgRed"><span class="dot"></span>Rot dran</button>
+              <button class="tg" id="tgLoese"><span class="dot"></span>Löseventil</button>
+              <button class="tg r" id="tgParkT"><span class="dot"></span>Parkventil</button>
+            </div>
+          </div>
+          <div class="btnrow"><button class="btn ghost" id="drain">Entwässern</button><button class="btn ghost" id="test8">8× Vollbremsung</button><button class="btn ghost" id="reset">Zurücksetzen</button></div>
+        </div>
+      </div>
+
+      <div class="card side">
+        <div class="grow" id="sideSim">
+          <div id="simInfo"></div>
+        </div>
+        <div class="grow" id="sideFault" hidden>
+          <span class="lbl">Fehlersuche</span>
+          <p id="faultIntro">Der Stand baut einen zufälligen Fehler ein. Du bekommst nur die Meldung des Fahrers. Bediene die Anlage, beobachte Instrumente und Plan und stelle dann deine Diagnose.</p>
+          <div class="report" id="report" hidden></div>
+          <div class="ctl" id="diagWrap" hidden><label class="lbl" for="diag">Deine Diagnose</label><select id="diag"></select></div>
+          <div class="btnrow">
+            <button class="btn" id="newFault">Fehler einbauen</button>
+            <button class="btn" id="checkDiag" hidden>Prüfen</button>
+            <button class="btn ghost" id="giveUp" hidden>Auflösen</button>
+          </div>
+          <div id="diagFb"></div>
+          <div class="stats"><span>Gelöst <b id="stSolved">0</b></span><span>Fehlversuche <b id="stFails">0</b></span></div>
+          <details><summary class="note" style="cursor:pointer">Fehler gezielt ansehen (ohne Rätsel)</summary>
+            <div class="ctl" style="margin-top:8px"><select id="manual" aria-label="Fehler aktivieren"></select></div></details>
+        </div>
+        <span class="lbl">Protokoll</span>
+        <div class="log" id="log" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 Kuppeln -->
+  <section class="view" id="v-kuppeln" hidden>
+    <div class="seqtop">
+      <div class="seg" id="seqMode" style="min-width:260px"><button data-v="an">Ankuppeln</button><button data-v="ab">Abkuppeln</button></div>
+      <button class="btn ghost" id="seqReset">Neu mischen</button>
+      <div class="stats"><span>Fehlversuche <b id="seqFails">0</b></span></div>
+      <span class="note">Tippe die Schritte in der richtigen Reihenfolge an.</span>
+    </div>
+    <div class="seqgrid">
+      <div class="card"><span class="lbl">Noch offen</span><div class="pool" id="pool"></div></div>
+      <div class="card"><span class="lbl">Deine Reihenfolge</span><div id="seqFb"></div><ol class="done" id="done"></ol></div>
+    </div>
+  </section>
+
+  <!-- 6 Quiz -->
+  <section class="view" id="v-quiz" hidden><div class="quizwrap"><div class="quiz" id="quiz"></div></div></section>
+
+  </main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=v=>v.toFixed(1).replace('.',',');
+/* ---------- Bauteile ---------- */
+const COMPS=[
+ {id:'komp',x:12,y:230,w:92,h:56,l:['Kompressor'],v:'ps',
+  name:'Kompressor (Luftpresser)',fn:'Wird vom Motor angetrieben, saugt Luft an und verdichtet sie. Fördert nur bei laufendem Motor.',merke:'Kein Motor, kein Druckaufbau. Abgestellt hält die Anlage nur, was in den Behältern ist.',fehler:'Fördert nicht: Druck steigt trotz laufendem Motor nicht.'},
+ {id:'kschl',x:118,y:230,w:82,h:56,l:['Kühl- und','Beruhigung'],
+  name:'Kühl- und Beruhigungsleitung',fn:'Lange Metallleitung, oft als Spirale, zwischen Kompressor und Druckregler/Lufttrockner. Sie kühlt die beim Verdichten stark erhitzte Luft ab, damit Feuchtigkeit schon hier kondensiert und der Trockner nicht überhitzt. Gleichzeitig beruhigt sie die stoßweise (pulsierende) Förderung des Kolbenkompressors, damit Druckregler und Trockner störungsfrei arbeiten.',merke:'Zwei Aufgaben: kühlen und beruhigen. Bremsenhersteller geben eine Mindestlänge vor (ca. 5,5–6 m) und eine Verlegung mit Gefälle zum Trockner.',fehler:'Zu kurz, durch Schlauch ersetzt oder mit Wassersack verlegt: zu heiße, feuchte Luft und Druckstöße am Trockner, Kartusche verschleißt schnell, Ventile frieren ein.'},
+ {id:'regl',x:214,y:230,w:86,h:56,l:['Druckregler'],
+  name:'Druckregler',fn:'Hält den Betriebsdruck im Bereich: Bei ca. 8,1 bar (Abschaltdruck) schaltet er den Kompressor auf Leerlauf, bei ca. 7,3 bar (Einschaltdruck) wieder auf Förderung.',merke:'Beim Abschalten hörst du ein kurzes Abblasen.',fehler:'Schaltet nicht ab: Druck steigt bis zum Sicherheitsventil, das dann abbläst.'},
+ {id:'tro',x:314,y:230,w:84,h:56,l:['Lufttrockner'],
+  name:'Lufttrockner',fn:'Entzieht der Druckluft über eine Granulatkartusche die Feuchtigkeit und regeneriert sich in den Leerlaufphasen.',merke:'Kartusche nach Herstellervorgabe wechseln. Trockene Luft verhindert Korrosion und eingefrorene Ventile.',fehler:'Verbraucht: Beim Entwässern tritt Wasser aus, im Winter können Ventile einfrieren.'},
+ {id:'vks',x:410,y:215,w:110,h:86,l:['Vierkreis-','schutzventil'],
+  name:'Vierkreisschutzventil',fn:'Verteilt die Luft auf vier Kreise und sichert sie gegeneinander ab. Fällt ein Kreis aus, werden die übrigen weiter befüllt und bleiben funktionsfähig.',merke:'Kreis 1 und 2 Betriebsbremse, Kreis 3 Feststellbremse und Anhänger, Kreis 4 Nebenverbraucher.',fehler:'Bei einem Leck hält es die intakten Kreise auf ausreichendem Druck, der Kompressor läuft dann aber dauernd.'},
+ {id:'b1',x:580,y:40,w:110,h:46,l:['Behälter K1'],v:'p1',tank:1,
+  name:'Luftbehälter Kreis 1',fn:'Speichert die Druckluft für die Betriebsbremse der Hinterachse.',merke:'Entwässerungsventil an der tiefsten Stelle.',fehler:'Leck: Druck in K1 fällt, Warnleuchte geht an, K2 bleibt erhalten.'},
+ {id:'b2',x:580,y:130,w:110,h:46,l:['Behälter K2'],v:'p2',tank:1,
+  name:'Luftbehälter Kreis 2',fn:'Speichert die Druckluft für die Betriebsbremse der Vorderachse.',merke:'Beide Kreise werden am Doppelmanometer angezeigt.',fehler:'Leck: K2 fällt, die Hinterachse bremst weiter.'},
+ {id:'b3',x:580,y:320,w:110,h:46,l:['Behälter K3'],v:'p3',tank:1,
+  name:'Luftbehälter Kreis 3',fn:'Versorgt die Federspeicher (Feststellbremse) und über das Anhängersteuerventil den Anhänger.',merke:'Sinkt der Druck in K3, fallen die Federspeicher ein.',fehler:'Leck: Federspeicher lassen sich nicht lösen oder fallen während der Fahrt ein.'},
+ {id:'b4',x:580,y:436,w:110,h:56,l:['K4 Neben-','verbraucher'],v:'p4',tank:1,
+  name:'Kreis 4 Nebenverbraucher',fn:'Luftfederung, Getriebe- und Kupplungsbetätigung, Türen, Sitz, Hupe.',merke:'Ein Leck hier beeinträchtigt die Bremse dank Vierkreisschutz nicht.',fehler:'Leck: Luftfederung sackt ab, Bremse bleibt funktionsfähig.'},
+ {id:'bbv',x:740,y:130,w:110,h:56,l:['Betriebs-','bremsventil'],v:'pedal',
+  name:'Betriebsbremsventil (Pedal)',fn:'Zweikreisiges Ventil: Der Pedalweg bestimmt den Bremsdruck in Kreis 1 und Kreis 2. Gleichzeitig steuert es das Anhängersteuerventil an.',merke:'Fällt ein Kreis aus, bremst der andere weiter, der Bremsweg wird länger.',fehler:'Mehrfaches Pumpen verbraucht Vorrat. Gefühlvoll dosieren.'},
+ {id:'alb',x:740,y:40,w:110,h:46,l:['ALB-Regler'],v:'load',
+  name:'ALB-Regler',fn:'Automatisch lastabhängige Bremskraftregelung: misst die Beladung und begrenzt den Bremsdruck an der Hinterachse bei leerem Fahrzeug, damit die Räder nicht blockieren.',merke:'Leer weniger, beladen voller Druck. Bei EBS elektronisch.',fehler:'Klemmt auf „leer“: Beladen bremst die Hinterachse zu schwach.'},
+ {id:'kzHA',x:880,y:40,w:110,h:62,l:['Kombizylinder','Hinterachse'],v:'hHA',brk:1,
+  name:'Kombizylinder (Tristop) Hinterachse',fn:'Zwei Zylinder in einem: Membranteil für die Betriebsbremse, Federspeicherteil für Feststell- und Hilfsbremse.',merke:'Federspeicher: Feder bremst, Druckluft löst. Notlösen über die Löseschraube.',fehler:'Undicht: K1 verliert beim Bremsen auffällig Druck, Hinterachse bremst schwächer.'},
+ {id:'mzVA',x:880,y:200,w:110,h:56,l:['Membranzylinder','Vorderachse'],v:'hVA',brk:1,
+  name:'Membranzylinder Vorderachse',fn:'Wandelt den Bremsdruck über eine Membran in Kraft am Bremshebel bzw. Bremssattel.',merke:'Vorderachse hat keinen Federspeicher.',fehler:'Undicht: Kreis 2 verliert beim Bremsen Druck.'},
+ {id:'hbv',x:740,y:250,w:110,h:56,l:['Handbrems-','ventil'],v:'park',
+  name:'Handbremsventil',fn:'Bedienhebel der Feststellbremse. Fahrt: Federspeicher belüftet, gelöst. Gezogen: entlüftet, Zugfahrzeug und Anhänger gebremst. Kontrollstellung: Anhänger gelöst, nur das Zugfahrzeug hält.',merke:'Stufenweise ziehen ergibt die Hilfsbremse bei Ausfall der Betriebsbremse.',fehler:'Nicht in „Fahrt“: Federspeicher bleiben angelegt.'},
+ {id:'rel',x:740,y:320,w:110,h:46,l:['Relaisventil'],v:'sp',
+  name:'Relaisventil',fn:'Be- und entlüftet die großen Federspeicher-Kammern schnell und mit kurzen Wegen. Gesteuert vom Handbremsventil.',merke:'Steuerdruck klein, Arbeitsluft direkt aus K3.',fehler:'Ohne K3-Druck kein Lösen.'},
+ {id:'asv',x:740,y:400,w:110,h:56,l:['Anhänger-','steuerventil'],
+  name:'Anhängersteuerventil',fn:'Hält die rote Leitung ständig unter Vorratsdruck und gibt in die gelbe Leitung Bremsdruck, gesteuert von Pedal und Handbremsventil.',merke:'Abreißfunktion: Kann die gelbe Leitung beim Bremsen keinen Druck halten, wird die rote Leitung entlüftet und der Anhänger bremst automatisch.',fehler:'Gelbe Leitung abgerissen: Anhänger bremst nur über die Abreißfunktion, verzögert.'},
+ {id:'kkR',x:860,y:440,w:62,h:28,l:['rot'],head:'r',
+  name:'Kupplungskopf rot (Vorrat)',fn:'Verbindet die Vorratsleitung zum Anhänger.',merke:'Abkuppeln: rot zuerst trennen, dann bremst der Anhänger sofort automatisch.',fehler:'Abgerissen oder getrennt: Anhänger macht eine Vollbremsung.'},
+ {id:'kkG',x:934,y:440,w:62,h:28,l:['gelb'],head:'y',
+  name:'Kupplungskopf gelb (Bremse)',fn:'Verbindet die Bremsleitung zum Anhänger.',merke:'Ankuppeln: gelb zuerst, dann rot.',fehler:'Vertauschte Köpfe: Anhänger bleibt gebremst und löst nicht.'},
+ {id:'tb',x:520,y:556,w:120,h:56,l:['Behälter','Anhänger'],v:'pt',tank:1,
+  name:'Luftbehälter Anhänger',fn:'Energievorrat der Anhängerbremse. Wird über die rote Leitung gefüllt. Ein Rückschlagventil hält den Druck, wenn die Leitung abreißt.',merke:'Darum kann der Anhänger sich bei Abriss selbst bremsen.',fehler:'Abgekuppelt sinkt der Druck mit der Zeit. Ein abgestellter Anhänger gehört zusätzlich mit Feststellbremse und Keilen gesichert.'},
+ {id:'abv',x:700,y:556,w:130,h:66,l:['Anhänger-','bremsventil'],v:'tb',
+  name:'Anhängerbremsventil',fn:'Bremst den Anhänger proportional zum Druck in der gelben Leitung. Fällt der Druck in der roten Leitung ab, steuert es eine Vollbremsung aus dem Anhänger-Behälter aus.',merke:'Mit Löseventil (schwarz) zum Rangieren des abgekuppelten Anhängers und Parkventil (rot) für die Feststellbremse.',fehler:'Löseventil gedrückt bei abgekuppeltem Anhänger: Anhänger ungebremst, Wegrollgefahr.'},
+ {id:'tzyl',x:880,y:600,w:110,h:56,l:['Bremszylinder','Anhänger'],v:'tbx',brk:1,
+  name:'Bremszylinder Anhänger',fn:'Wandelt den Druck aus dem Anhängerbremsventil in Bremskraft an den Anhängerrädern.',merke:'Viele Anhänger haben zusätzlich Federspeicher, die das Parkventil betätigt.',fehler:'Bremst ständig: Köpfe vertauscht, rote Leitung drucklos oder Parkventil gezogen.'},
+ {id:'tkR',x:860,y:515,w:62,h:26,l:['rot'],head:'r',
+  name:'Kupplungskopf rot am Anhänger',fn:'Eingang der Vorratsleitung am Anhänger.',merke:'Deckel schließen, wenn nicht gekuppelt, damit kein Schmutz eindringt.',fehler:'Dichtring beschädigt: hörbares Zischen am Kopf.'},
+ {id:'tkG',x:934,y:515,w:62,h:26,l:['gelb'],head:'y',
+  name:'Kupplungskopf gelb am Anhänger',fn:'Eingang der Bremsleitung am Anhänger.',merke:'Moderne Köpfe sind so geformt, dass Verwechseln schwer ist, aber nicht unmöglich.',fehler:'Dichtring beschädigt: Zischen beim Bremsen.'},
+];
+const PIPES=[
+ {s:'ps',p:[[104,258],[118,258]]},{s:'ps',p:[[200,258],[214,258]]},{s:'ps',p:[[300,258],[314,258]]},{s:'ps',p:[[398,258],[410,258]]},
+ {s:'p1',p:[[520,235],[550,235],[550,63],[580,63]]},
+ {s:'p2',p:[[520,250],[562,250],[562,153],[580,153]]},
+ {s:'p3',p:[[520,275],[562,275],[562,343],[580,343]]},
+ {s:'p4',p:[[520,290],[550,290],[550,463],[580,463]]},
+ {s:'p1',p:[[690,63],[715,63],[715,145],[740,145]]},
+ {s:'p2',p:[[690,153],[703,153],[703,170],[740,170]]},
+ {s:'hHAraw',p:[[795,130],[795,86]],c:1},
+ {s:'hHA',p:[[850,63],[880,63]]},
+ {s:'hVA',p:[[850,165],[866,165],[866,228],[880,228]]},
+ {s:'p3',p:[[690,343],[720,343],[720,273],[740,273]]},
+ {s:'p3',p:[[690,343],[740,343]]},
+ {s:'spc',p:[[795,306],[795,320]],c:1},
+ {s:'sp',p:[[850,343],[996,343],[996,90],[990,90]]},
+ {s:'p3',p:[[700,343],[700,428],[740,428]]},
+ {s:'yPedal',p:[[740,180],[730,180],[730,445],[740,445]],c:1},
+ {s:'spc',p:[[850,280],[860,280],[860,430],[850,430]],c:1},
+ {s:'rOut',p:[[850,412],[891,412],[891,440]],k:'r'},
+ {s:'yOut',p:[[820,456],[820,484],[965,484],[965,468]],k:'y'},
+ {s:'rHose',p:[[891,468],[891,515]],k:'r',hose:'r'},
+ {s:'yHose',p:[[965,490],[965,515]],k:'y',hose:'y'},
+ {s:'rIn',p:[[891,541],[891,548],[765,548],[765,556]],k:'r'},
+ {s:'yIn',p:[[965,541],[965,590],[830,590]],k:'y'},
+ {s:'pt',p:[[700,583],[640,583]]},
+ {s:'tb',p:[[830,615],[855,615],[855,628],[880,628]]},
+];
+
+/* ---------- Fehlerkatalog ---------- */
+const FAULTS=[
+ {id:'leckK1',name:'Leck in Kreis 1 (Hinterachse)',report:'„Die Warnleuchte geht immer wieder an und der Kompressor hört gar nicht mehr auf zu laufen. Eine Nadel am Manometer steht viel tiefer als die andere.“',
+  hint:'Vergleiche beide Nadeln des Doppelmanometers mit laufendem und abgestelltem Motor.',explain:'Kreis 1 verliert Luft. Das Vierkreisschutzventil hält die intakten Kreise auf rund 6,8 bar, deshalb funktioniert die Vorderachse weiter. Der Druckregler erreicht den Abschaltdruck nie, der Kompressor läuft dauernd.',fix:'Nicht weiterfahren. Leck suchen (Zischen, Seifenwasser), Werkstatt.'},
+ {id:'leckK3',name:'Leck in Kreis 3 (Feststellbremse/Anhänger)',report:'„Ich kriege die Feststellbremse nicht richtig gelöst, und nach dem Abstellen des Motors bremst plötzlich auch der Anhänger.“',
+  hint:'Motor aus, Handbremse auf Fahrt. Beobachte K3, Federspeicher und die rote Leitung.',explain:'Kreis 3 verliert Luft. Sinkt der Druck unter den Lösedruck, fallen die Federspeicher ein. Gleichzeitig sinkt der Druck in der roten Leitung, der Anhänger bremst automatisch.',fix:'Fahrzeug steht sicher, aber nicht fahrbereit. Leck in K3 instand setzen lassen.'},
+ {id:'regler',name:'Druckregler defekt (schaltet nicht ab)',report:'„Es bläst laut irgendwo vorne ab, das hört gar nicht auf.“',
+  hint:'Lass den Motor laufen und beobachte, ob der Druck bei ca. 8,1 bar stehen bleibt.',explain:'Der Druckregler schaltet den Kompressor nicht auf Leerlauf. Der Druck steigt bis zum Sicherheitsventil bei ca. 10 bar, das dann dauernd abbläst.',fix:'Werkstatt. Das Sicherheitsventil schützt die Anlage, ist aber keine Dauerlösung.'},
+ {id:'kompressor',name:'Kompressor fördert nicht',report:'„Morgens war der Druck weg. Ich lasse den Motor seit Minuten laufen, aber die Warnleuchte geht nicht aus.“',
+  hint:'Motor an und schauen, ob überhaupt ein Kreis Druck aufbaut.',explain:'Ohne Förderung steigt in keinem Kreis der Druck, obwohl der Motor läuft. Federspeicher bleiben eingefallen, Losfahren ist nicht möglich.',fix:'Antrieb, Ansaugseite und Kompressor prüfen lassen. Nicht mit Fremdluft „mal eben“ losfahren.'},
+ {id:'gelb',name:'Bremsleitung (gelb) abgerissen',report:'„Beim Bremsen schiebt der Anhänger erst, dann zieht er plötzlich mit voller Kraft.“',
+  hint:'Anhänger dran lassen, Bremspedal treten und die rote und gelbe Leitung am Anhänger vergleichen.',explain:'Am Anhänger kommt kein Steuerdruck an. Das Anhängersteuerventil merkt, dass sich in der gelben Leitung kein Druck aufbaut, und entlüftet nach kurzer Zeit die rote Leitung (Abreißfunktion). Dann bremst der Anhänger automatisch voll.',fix:'Sofort anhalten, Leitung prüfen und ersetzen. Mit dieser Störung nicht weiterfahren.'},
+ {id:'rot',name:'Vorratsleitung (rot) abgerissen',report:'„Kurz nach dem Losfahren war ein Knall, jetzt steht der Anhänger fest und lässt sich nicht mehr lösen.“',
+  hint:'Achte auf den Druck in der roten Leitung am Anhänger und die Lampe „Anhänger Notbremsung“.',explain:'Die rote Leitung ist drucklos. Das Anhängerbremsventil steuert eine Vollbremsung aus dem Anhänger-Behälter aus. Das Zugfahrzeug behält seine Bremse.',fix:'Leitung ersetzen. Bis dahin Anhänger nur mit Löseventil und gesichert rangieren.'},
+ {id:'tausch',name:'Kupplungsköpfe vertauscht',report:'„Frisch angekuppelt, alle Leitungen dran. Der Anhänger steht fest und löst sich einfach nicht, egal was ich mache.“',
+  hint:'Mit Feststellbremse auf Fahrt: Was passiert mit der Anhängerbremse, wenn du das Pedal trittst?',explain:'Gelb sitzt auf rot und umgekehrt. Ungebremst kommt am roten Anschluss des Anhängers kein Druck an, also macht er eine automatische Notbremsung. Gleichzeitig liegt Vorratsdruck auf seiner Bremsleitung. Der Anhänger bleibt in jedem Fall gebremst, sein Behälter wird kaum gefüllt.',fix:'Abkuppeln nach Vorschrift und richtig verbinden: gelb an gelb, rot an rot.'},
+ {id:'zylHA',name:'Bremszylinder Hinterachse undicht',report:'„Bei jeder Bremsung fällt eine Nadel am Manometer deutlich schneller als die andere, und der Lkw zieht hinten schwach.“',
+  hint:'Motor aus, mehrmals bremsen. Welcher Kreis verliert beim Bremsen mehr?',explain:'Der Membranteil des Kombizylinders ist undicht. Nur beim Bremsen entweicht Luft, darum fällt K1 bei jeder Betätigung stärker, und der Bremsdruck an der Hinterachse bleibt niedrig.',fix:'Zylinder tauschen lassen. Bremswirkung ist reduziert.'},
+ {id:'trockner',name:'Lufttrockner verbraucht (Wasser im System)',report:'„Bei Frost hat neulich ein Ventil gehangen. Sonst fällt mir nichts auf.“',
+  hint:'Die Instrumente sind unauffällig. Was kannst du an den Behältern prüfen?',explain:'Die Trocknerkartusche ist gesättigt. Feuchte Luft gelangt in die Anlage, Kondenswasser sammelt sich in den Behältern. Folgen: Korrosion und einfrierende Ventile.',fix:'Behälter entwässern, Trocknerkartusche wechseln lassen.'},
+ {id:'parkT',name:'Feststellbremse am Anhänger noch angezogen',report:'„Der Zug geht schwer los, es riecht nach heißer Bremse vom Anhänger.“',
+  hint:'Alle Leitungen in Ordnung? Dann schau, was am Anhängerbremsventil eingestellt ist.',explain:'Das rote Parkventil am Anhänger ist gezogen. Der Anhänger bleibt gebremst, obwohl rote und gelbe Leitung korrekt arbeiten.',fix:'Parkventil lösen. Gehört zur Abfahrtkontrolle nach dem Ankuppeln.'},
+ {id:'alb',name:'ALB-Regler klemmt in Stellung „leer“',report:'„Voll beladen kommt der Lkw beim Bremsen schlecht zum Stehen, leer ist alles normal.“',
+  hint:'Verändere die Beladung und vergleiche den Bremsdruck an der Hinterachse.',explain:'Der ALB-Regler gibt unabhängig von der Beladung nur den reduzierten Leer-Druck an die Hinterachse weiter. Beladen fehlt Bremskraft.',fix:'Gestänge bzw. Regler prüfen und einstellen lassen.'},
+];
+
+/* ---------- Zustand ---------- */
+let S;
+function freshState(o={}){
+  return Object.assign({motor:false,pedal:0,park:'gezogen',load:.5,coupled:true,red:true,yellow:true,loese:false,parkT:false,
+    ps:8,p1:8,p2:8,p3:8,p4:8,hVA:0,hHA:0,sp:0,rOut:8,yOut:8,rIn:8,yIn:8,pt:8,tb:8,compOn:false,safety:false,abr:0,water:0,fault:null,tbx:8,spring:1,hHAraw:0,spc:0,yPedal:0,rHose:8,yHose:8,emerg:false},o);
+}
+S=freshState();
+let prev={};
+
+function approach(cur,target,rate,dt){return cur+(target-cur)*Math.min(1,rate*dt)}
+
+function step(dt){
+  const F=S.fault;
+  // Kompressor + Druckregler
+  if(S.motor&&F!=='kompressor'){
+    if(F==='regler') S.compOn=true;
+    else { if(S.ps>=8.1) S.compOn=false; else if(S.ps<=7.3) S.compOn=true; }
+  } else S.compOn=false;
+  if(S.compOn){ S.ps+=1.3*dt; if(F==='trockner') S.water+=dt; }
+  S.safety=false;
+  if(S.ps>10){S.ps=10;S.safety=true;}
+  // Vierkreisschutz
+  const C=['p1','p2','p3','p4'];
+  const maxC=Math.max(S.p1,S.p2,S.p3,S.p4);
+  for(const k of C){
+    if(S.ps>S[k]+0.01){
+      const open = S[k]>maxC-1.5 || S.ps>6.8;
+      if(open){const f=(S.ps-S[k])*2*dt;S[k]+=f;S.ps-=f*0.9;}
+    }
+  }
+  // Lecks
+  if(F==='leckK1') S.p1-=S.p1*0.6*dt;
+  if(F==='leckK3') S.p3-=S.p3*0.25*dt;
+  // Betriebsbremse
+  const alb = F==='alb'?0.4:0.4+0.6*S.load;
+  const tVA=S.pedal*Math.min(S.p2,8);
+  let tHA=S.pedal*Math.min(S.p1,8)*alb;
+  if(F==='zylHA') tHA*=0.55;
+  const oVA=S.hVA,oHA=S.hHA;
+  S.hVA=approach(S.hVA,tVA,8,dt); S.hHA=approach(S.hHA,tHA,8,dt);
+  if(S.hVA>oVA) S.p2-=(S.hVA-oVA)*0.05;
+  if(S.hHA>oHA) S.p1-=(S.hHA-oHA)*0.05;
+  if(F==='zylHA'&&S.hHA>0.2) S.p1-=0.12*S.hHA*dt;
+  S.hHAraw=S.pedal*Math.min(S.p1,8);
+  // Feststellbremse
+  const spT = S.park==='fahrt'?Math.min(S.p3,8):0;
+  const oSp=S.sp; S.sp=approach(S.sp,spT,4,dt);
+  if(S.sp>oSp) S.p3-=(S.sp-oSp)*0.1;
+  S.spc = S.park==='fahrt'?Math.min(S.p3,8):0;
+  S.spring = clamp((5.5-S.sp)/3.5,0,1);
+  // Anhängersteuerventil
+  const yPedal=S.pedal*Math.min(Math.max(S.p1,S.p2),8);
+  S.yPedal=yPedal;
+  const yPark = S.park==='gezogen'?Math.min(S.p3,8):0;
+  const oY=S.yOut;
+  S.yOut=approach(S.yOut,Math.min(Math.max(yPedal,yPark),S.p3),8,dt);
+  if(S.yOut>oY) S.p3-=(S.yOut-oY)*0.03;
+  const yellowLeaks = S.pedal>0.15 && S.coupled && S.red && (F==='gelb' || !S.yellow);
+  if(yellowLeaks) S.abr+=dt; else S.abr=Math.max(0,S.abr-dt*3);
+  const rT = S.abr>1.2?0:Math.min(S.p3,8);
+  S.rOut=approach(S.rOut,rT,S.abr>1.2?3:6,dt);
+  S.time=(S.time||0)+dt;
+  if(yellowLeaks&&S.abrStart==null&&S.rOut>6){S.abrStart=S.time;S.abrDone=false;}
+  if(S.abrStart!=null&&!S.abrDone&&S.rOut<=1.5){S.abrDone=true;const d=S.time-S.abrStart;logMsg('Abreißprüfung: rote Leitung nach '+d.toFixed(1).replace('.',',')+' s auf 1,5 bar (Vorgabe ≤ 2 s) '+(d<=2?'✓ bestanden':'✗ nicht bestanden'));}
+  if(!yellowLeaks&&S.rOut>6) S.abrStart=null;
+  // Leitungen zum Anhänger
+  const sw=F==='tausch';
+  let rIn=0,yIn=0;
+  if(S.coupled){
+    if(sw){ if(S.red&&S.yellow){rIn=S.yOut;yIn=S.rOut;} }
+    else { if(S.red&&F!=='rot') rIn=S.rOut; if(S.yellow&&F!=='gelb') yIn=S.yOut; }
+  }
+  S.rHose = S.coupled&&S.red ? (sw?S.yOut:(F==='rot'?0:S.rOut)) : 0;
+  S.yHose = S.coupled&&S.yellow ? (sw?S.rOut:(F==='gelb'?0:S.yOut)) : 0;
+  S.rIn=approach(S.rIn,rIn,6,dt); S.yIn=approach(S.yIn,yIn,8,dt);
+  if(S.rIn>S.pt+0.01){const f=(S.rIn-S.pt)*1.2*dt;S.pt+=f;S.p3-=f*0.12;}
+  if(!S.coupled) S.pt-=0.004*dt;
+  // Anhängerbremsventil
+  S.emerg = S.rIn<3;
+  if(!S.emerg && S.loese){S.loese=false;logMsg('Löseventil ist durch den Druck der roten Leitung selbsttätig herausgesprungen.');}
+  let tbT;
+  if(S.emerg) tbT = S.loese?0:Math.min(S.pt,8);
+  else tbT = Math.min(S.yIn,S.pt);
+  const oTb=S.tb; S.tb=approach(S.tb,tbT,8,dt);
+  if(S.tb>oTb) S.pt-=(S.tb-oTb)*0.08;
+  S.tbx = Math.max(S.tb, S.parkT?8:0);
+  for(const k of ['ps','p1','p2','p3','p4','pt']) S[k]=Math.max(0,S[k]);
+}
+
+const KN=[{id:'loese',x:722,y:645,col:'var(--ink)',t:'Löseventil',info:{name:'Löseventil (schwarzer Knopf)',fn:'Löst die automatische Bremsung eines abgekuppelten Anhängers, damit er rangiert werden kann. Springt selbsttätig heraus, sobald die rote Leitung wieder Druck hat.',merke:'Nach dem Rangieren sofort wieder sichern: Parkventil ziehen, Keile anlegen.',fehler:'Abgekuppelt gedrückt gelassen: Anhänger rollt weg.'}},
+ {id:'parkT',x:808,y:645,col:'var(--red)',t:'Parkventil',info:{name:'Parkventil (roter Knopf)',fn:'Betätigt die Feststellbremse des Anhängers (Federspeicher oder Behälterluft), unabhängig von den Leitungen.',merke:'Vor dem Abkuppeln ziehen, nach dem Ankuppeln lösen.',fehler:'Vergessen zu lösen: Anhänger bremst während der Fahrt.'}}];
+
+/* ---------- 3D-Ansicht ---------- */
+const D3={ok:false,on:false,host:null,mode:'bench'};
+try{D3.on=localStorage.getItem('dlb-view')==='3d';}catch(e){}
+function init3D(){
+  if(D3.ok) return true;
+  if(!window.THREE||!THREE.OrbitControls) return false;
+  const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+  const r=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  r.setPixelRatio(Math.min(2,window.devicePixelRatio||1)); r.setClearColor(0,0);
+  r.domElement.className='c3d';
+  const scene=new THREE.Scene();
+  const cam=new THREE.PerspectiveCamera(36,1,0.05,120);
+  const ctl=new THREE.OrbitControls(cam,r.domElement);
+  ctl.enableDamping=true; ctl.minDistance=1.2; ctl.maxDistance=36;
+  scene.add(new THREE.HemisphereLight(0xdfe8f5,0x30363e,0.8));
+  const sun=new THREE.DirectionalLight(0xfff6e8,0.7); sun.position.set(4,9,7); scene.add(sun);
+  const fill=new THREE.DirectionalLight(0xffffff,0.3); fill.position.set(-6,-3,-5); scene.add(fill);
+  scene.background=new THREE.Color(0x2a2f35);
+  // ---- Werkstatt mit Montagegrube ----
+  (function workshop(){
+    const env=new THREE.Group();scene.add(env);
+    const tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t;};
+    let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+    const concrete=tex(512,512,(g,w,h)=>{g.fillStyle='#8e9196';g.fillRect(0,0,w,h);
+      for(let i=0;i<9000;i++){const v=110+rnd()*70|0;g.fillStyle=`rgba(${v},${v},${v+4},${0.18+rnd()*0.2})`;g.fillRect(rnd()*w,rnd()*h,1+rnd()*2,1+rnd()*2);}
+      for(let i=0;i<6;i++){g.fillStyle=`rgba(70,72,76,${0.015+rnd()*0.025})`;g.beginPath();g.arc(rnd()*w,rnd()*h,20+rnd()*70,0,7);g.fill();}
+      g.strokeStyle='rgba(60,62,66,.55)';g.lineWidth=3;g.strokeRect(0,0,w,h);});
+    const tiles=tex(256,256,(g,w,h)=>{g.fillStyle='#e7e9ea';g.fillRect(0,0,w,h);g.strokeStyle='#b9bec3';g.lineWidth=3;for(let i=0;i<=4;i++){g.beginPath();g.moveTo(i*64,0);g.lineTo(i*64,h);g.stroke();g.beginPath();g.moveTo(0,i*64);g.lineTo(w,i*64);g.stroke();}});
+    const hazard=tex(256,32,(g,w,h)=>{g.fillStyle='#e6b800';g.fillRect(0,0,w,h);g.fillStyle='#1b1b1b';for(let x=-32;x<w+32;x+=48){g.beginPath();g.moveTo(x,h);g.lineTo(x+24,h);g.lineTo(x+48,0);g.lineTo(x+24,0);g.fill();}});
+    const wallT=tex(512,512,(g,w,h)=>{g.fillStyle='#d9dcdf';g.fillRect(0,0,w,h);g.fillStyle='#4f6378';g.fillRect(0,h*0.72,w,h*0.28);g.fillStyle='#e6b800';g.fillRect(0,h*0.70,w,h*0.02);
+      for(let i=0;i<3000;i++){g.fillStyle=`rgba(0,0,0,${rnd()*0.04})`;g.fillRect(rnd()*w,rnd()*h,2,2);}});
+    const mat=(t,rx,ry,o={})=>{const tt=t.clone();tt.needsUpdate=true;tt.repeat.set(rx,ry);return new THREE.MeshStandardMaterial(Object.assign({map:tt,roughness:.9,metalness:0},o));};
+    const slab=(x0,x1,z0,z1,y0,y1,m)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),m);b.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);env.add(b);return b;};
+    const X0=-18,X1=10,Z0=-7,Z1=9, PX0=-11.2,PX1=4.8,PW=0.6,PD=1.6;
+    // Boden mit Aussparung für die Grube
+    slab(X0,X1,Z0,-PW,-0.2,0,mat(concrete,(X1-X0)/4,(-PW-Z0)/4));
+    slab(X0,X1,PW,Z1,-0.2,0,mat(concrete,(X1-X0)/4,(Z1-PW)/4));
+    slab(X0,PX0,-PW,PW,-0.2,0,mat(concrete,(PX0-X0)/4,0.3));
+    slab(PX1,X1,-PW,PW,-0.2,0,mat(concrete,(X1-PX1)/4,0.3));
+    // Grube
+    const pitWall=mat(tiles,(PX1-PX0)/1,PD/1);
+    slab(PX0,PX1,-PW-0.1,-PW,-PD,0,pitWall);slab(PX0,PX1,PW,PW+0.1,-PD,0,pitWall);
+    slab(PX0-0.1,PX0,-PW,PW,-PD,0,mat(tiles,1.2,PD));slab(PX1,PX1+0.1,-PW,PW,-PD,0,mat(tiles,1.2,PD));
+    slab(PX0,PX1,-PW,PW,-PD-0.1,-PD,mat(concrete,(PX1-PX0)/4,0.3,{color:0x9a9da2}));
+    for(let i=0;i<5;i++) slab(PX0,PX0+0.3*(i+1),-0.45,0.45,-PD+i*0.3,-PD+i*0.3+0.06,new THREE.MeshStandardMaterial({color:0x707780,roughness:.6,metalness:.5}));
+    [-1,1].forEach(s=>{slab(PX0,PX1,s*(PW+0.06)-0.06,s*(PW+0.06)+0.06,0,0.012,mat(hazard,(PX1-PX0)/1.2,1));
+      const strip=new THREE.Mesh(new THREE.BoxGeometry(PX1-PX0-0.6,0.05,0.02),new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xf4f7ff,emissiveIntensity:0.9}));
+      strip.position.set((PX0+PX1)/2,-0.45,s*(PW-0.011));env.add(strip);});
+    [-7,-2,3].forEach(x=>{const pl=new THREE.PointLight(0xf4f7ff,0.45,5,2);pl.position.set(x,-0.6,0);env.add(pl);});
+    // Wände
+    const wallM=mat(wallT,(X1-X0)/6,1);
+    slab(X0,X1,Z0-0.2,Z0,0,5,wallM);
+    slab(X1,X1+0.2,Z0,Z1,0,5,mat(wallT,(Z1-Z0)/6,1));
+    // Sektionaltor in der Stirnwand
+    const doorM=new THREE.MeshStandardMaterial({color:0xb7c0c9,roughness:.5,metalness:.4});
+    for(let i=0;i<7;i++){const p=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.56,4.4),doorM);p.position.set(X1-0.03,0.3+i*0.6,0.2);env.add(p);}
+    slab(X1-0.08,X1,-2.15,-2.0,0,4.4,new THREE.MeshStandardMaterial({color:0xe6b800}));slab(X1-0.08,X1,2.4,2.55,0,4.4,new THREE.MeshStandardMaterial({color:0xe6b800}));
+    // Werkbank, Werkzeugwagen, Regal mit Reifen, Druckluftkessel
+    const steelB=new THREE.MeshStandardMaterial({color:0x5c6670,roughness:.5,metalness:.6});
+    const red=new THREE.MeshStandardMaterial({color:0xb3261e,roughness:.45,metalness:.3});
+    slab(1,5,Z0,Z0+0.75,0.85,0.92,new THREE.MeshStandardMaterial({color:0x9b7650,roughness:.8}));
+    [1.1,4.9].forEach(x=>slab(x-0.05,x+0.05,Z0+0.05,Z0+0.7,0,0.85,steelB));
+    slab(1,5,Z0,Z0+0.04,0.95,2.2,new THREE.MeshStandardMaterial({color:0x8a939c,roughness:.7}));
+    for(let i=0;i<10;i++){const t=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.22+rnd()*0.15,0.02),steelB);t.position.set(1.3+i*0.35,1.6,Z0+0.05);env.add(t);}
+    slab(5.5,6.4,Z0,Z0+0.6,0.1,1.1,red);for(let i=0;i<5;i++)slab(5.52,6.38,Z0+0.6,Z0+0.62,0.15+i*0.19,0.3+i*0.19,steelB);
+    [-6.5,-3.5].forEach(x=>slab(x-0.04,x+0.04,Z0,Z0+0.6,0,2.6,steelB));
+    [0.4,1.4,2.4].forEach(y=>slab(-6.5,-3.5,Z0,Z0+0.6,y,y+0.04,steelB));
+    const tyre=new THREE.MeshStandardMaterial({color:0x1a1b1d,roughness:.95});
+    for(let i=0;i<4;i++){const t=new THREE.Mesh(new THREE.TorusGeometry(0.36,0.14,12,28),tyre);t.position.set(-6.1+i*0.72,0.95,Z0+0.3);env.add(t);}
+    const kessel=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.4,1.8,28),new THREE.MeshStandardMaterial({color:0x2f5d8a,roughness:.5,metalness:.3}));kessel.position.set(-13,0.9,Z0+0.6);env.add(kessel);
+    const hose=new THREE.Mesh(new THREE.TorusGeometry(0.28,0.05,10,30),new THREE.MeshStandardMaterial({color:0xe6b800,roughness:.6}));hose.position.set(-11,1.6,Z0+0.08);env.add(hose);
+    // Hinweisschild
+    const sign=tex(512,128,(g,w,h)=>{g.fillStyle='#1d6bd6';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='bold 54px sans-serif';g.textAlign='center';g.fillText('BREMSEN-WERKSTATT',w/2,84);});
+    const sg=new THREE.Mesh(new THREE.PlaneGeometry(3.2,0.8),new THREE.MeshBasicMaterial({map:sign}));sg.position.set(-1,3.6,Z0+0.01);env.add(sg);
+    // Hallenleuchten
+    const lampM=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:1});
+    [-12,-6,0,6].forEach(x=>[-2.5,2.5].forEach(z=>{const l=new THREE.Mesh(new THREE.BoxGeometry(1.6,0.05,0.18),lampM);l.position.set(x,5.2,z);env.add(l);}));
+    // Radstopper vor dem Anhänger, Unterlegkeil
+    const keil=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,0.22,3),new THREE.MeshStandardMaterial({color:0xe6b800,roughness:.6}));keil.rotation.set(Math.PI/2,0,0);keil.position.set(-10.0,0.08,1.0);env.add(keil);
+    scene.fog=new THREE.Fog(0x2a2f35,26,60);
+    D3.envGroup=env;
+  })();
+
+
+  const M=(c,rough=.5,met=.4)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:met});
+  const MAT={frame:M(0x3c4652,.6,.45),steel:M(0x7b8693,.4,.6),dark:M(0x2a3038,.75,.3),rubber:M(0x16181b,.95,0),rim:M(0xa9b2bc,.35,.7),
+    valve:M(0x95a0ac,.35,.65),alu:M(0xc3cad2,.3,.75),tank:M(0x3a5675,.45,.45),cyl:M(0x56616e,.5,.5),black:M(0x111316,.6,.2),
+    red:M(0xd8332b,.45,.2),yel:M(0xe0b11c,.45,.2),brass:M(0xb08a3e,.35,.8),orange:M(0xd06a20,.5,.3)};
+  const obstacles=[]; // [{box,id}]
+  const parts={}; // id -> [meshes]
+  const chassis=new THREE.Group(); scene.add(chassis);
+  const trailer=new THREE.Group(); scene.add(trailer);
+  function addTo(parent,geo,mat,pos,rot,id,solid=true){
+    const m=new THREE.Mesh(geo,id?mat.clone():mat); m.position.set(pos[0],pos[1],pos[2]); if(rot) m.rotation.set(rot[0],rot[1],rot[2]);
+    parent.add(m); if(id){m.userData.id=id;(parts[id]=parts[id]||[]).push(m);} if(solid) obstacles.push({m,id:id||null}); return m;}
+  const box=(p,w,h,d,mat,pos,id,solid)=>addTo(p,new THREE.BoxGeometry(w,h,d),mat,pos,null,id,solid);
+  const cylX=(p,r1,len,mat,pos,id,solid,seg=24)=>addTo(p,new THREE.CylinderGeometry(r1,r1,len,seg),mat,pos,[0,0,Math.PI/2],id,solid);
+  const cylY=(p,r1,len,mat,pos,id,solid,seg=24)=>addTo(p,new THREE.CylinderGeometry(r1,r1,len,seg),mat,pos,null,id,solid);
+  const cylZ=(p,r1,len,mat,pos,id,solid,seg=24)=>addTo(p,new THREE.CylinderGeometry(r1,r1,len,seg),mat,pos,[Math.PI/2,0,0],id,solid);
+  const ring=(p,r1,t,mat,pos,rot,id)=>addTo(p,new THREE.TorusGeometry(r1,t,8,32),mat,pos,rot,id,false);
+
+  // ---- Rahmen (C-Profil) ----
+  function frame(p,x0,x1,cross){
+    const L=x1-x0,cx=(x0+x1)/2;
+    [-1,1].forEach(s=>{box(p,L,0.24,0.012,MAT.frame,[cx,0.95,s*0.479]);box(p,L,0.012,0.07,MAT.frame,[cx,1.064,s*0.45]);box(p,L,0.012,0.07,MAT.frame,[cx,0.836,s*0.45]);});
+    cross.forEach(x=>box(p,0.08,0.16,0.83,MAT.frame,[x,0.95,0]));
+  }
+  function wheel(p,x,z){
+    cylZ(p,0.5,0.3,MAT.rubber,[x,0.5,z],null,true,36);
+    cylZ(p,0.3,0.31,MAT.rim,[x,0.5,z],null,false,28);
+    cylZ(p,0.11,0.33,MAT.steel,[x,0.5,z],null,false,16);
+  }
+  function axle(p,x,diff){
+    cylZ(p,0.065,1.75,MAT.dark,[x,0.5,0],null,true,14);
+    if(diff) addTo(p,new THREE.SphereGeometry(0.15,20,14),MAT.dark,[x,0.5,0]);
+    [-1,1].forEach(s=>{wheel(p,x,s*1.0);cylZ(p,0.17,0.06,MAT.steel,[x,0.5,s*0.8],null,false);});
+  }
+  frame(chassis,-4.2,4.2,[4.1,2.0,0.6,-0.9,-2.4,-3.9]);
+  axle(chassis,2.6,false); axle(chassis,-1.6,true);
+  box(chassis,0.9,0.5,0.6,MAT.dark,[3.05,1.25,0]); // Motor
+  box(chassis,0.5,0.3,0.35,MAT.dark,[2.3,1.15,0]); // Getriebe
+  box(chassis,0.03,0.12,0.6,MAT.frame,[-4.24,0.95,0]); // Halter Kupplungsköpfe
+  box(chassis,0.22,0.2,0.25,MAT.dark,[-4.32,0.72,0]); // Anhängekupplung
+  const cabG=new THREE.BoxGeometry(1.9,2.1,2.3);
+  const cab=new THREE.LineSegments(new THREE.EdgesGeometry(cabG),new THREE.LineBasicMaterial({color:0x7d8794,transparent:true,opacity:.6}));
+  cab.position.set(3.15,2.15,0); chassis.add(cab);
+  // Anhänger
+  frame(trailer,-10.6,-5.6,[-5.65,-6.4,-8.0,-10.55]);
+  axle(trailer,-7.0,false); axle(trailer,-9.4,false);
+  box(trailer,1.2,0.09,0.09,MAT.frame,[-5.0,0.75,0]); // Deichsel
+  box(trailer,0.03,0.12,0.6,MAT.frame,[-5.58,1.12,0]); // Kopfhalter
+
+  // ---- Bauteile ----
+  function tank(p,id,x,z,len,label){
+    const r1=0.18;
+    cylX(p,r1,len,MAT.tank,[x,0.7,z],id);
+    [-1,1].forEach(s=>{const cap=addTo(p,new THREE.SphereGeometry(r1,24,12,0,Math.PI*2,0,Math.PI/2),MAT.tank,[x+s*len/2,0.7,z],[0,0,-s*Math.PI/2],id,false);cap.scale.set(1,0.45,1);
+      ring(p,r1+0.008,0.012,MAT.dark,[x+s*(len/2-0.1),0.7,z],[0,Math.PI/2,0],id);
+      box(p,0.03,0.05,Math.abs(z)-0.485-0.12,MAT.frame,[x+s*(len/2-0.1),0.86,Math.sign(z)*((Math.abs(z)-0.12+0.485)/2)],id,false);});
+    cylY(p,0.025,0.06,MAT.brass,[x,0.5,z],id,false,10); // Entwässerungsventil
+    const cv=document.createElement('canvas');cv.width=128;cv.height=64;const g=cv.getContext('2d');g.fillStyle='#fff';g.font='bold 44px sans-serif';g.textAlign='center';g.fillText(label,64,48);
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true}));sp.scale.set(0.3,0.15,1);sp.position.set(x,0.7,z+Math.sign(z)*0.25);sp.userData.label=id;p.add(sp);
+  }
+  tank(chassis,'b1',0.35,-0.78,0.6,'K1'); tank(chassis,'b2',-0.45,-0.78,0.6,'K2');
+  tank(chassis,'b3',0.35,0.78,0.6,'K3'); tank(chassis,'b4',-0.45,0.78,0.6,'K4');
+  tank(trailer,'tb',-8.3,-0.78,0.6,'A');
+  // Kompressor
+  box(chassis,0.22,0.12,0.2,MAT.steel,[2.9,1.17,-0.42],'komp');
+  cylY(chassis,0.065,0.14,MAT.alu,[2.9,1.3,-0.42],'komp');
+  for(let i=0;i<4;i++) cylY(chassis,0.085,0.008,MAT.alu,[2.9,1.25+i*0.025,-0.42],'komp',false);
+  box(chassis,0.16,0.04,0.14,MAT.steel,[2.9,1.39,-0.42],'komp',false);
+  cylX(chassis,0.07,0.03,MAT.dark,[3.02,1.17,-0.42],'komp',false);
+  // Luftaufbereitung: Vierkreisschutz (Körper), Druckregler, Trockner
+  box(chassis,0.3,0.26,0.25,MAT.valve,[1.0,0.93,-0.7],'vks');
+  [-0.08,0,0.08].forEach(dx=>cylY(chassis,0.018,0.05,MAT.brass,[1.0+dx,0.78,-0.7],'vks',false,10));
+  box(chassis,0.1,0.12,0.12,MAT.alu,[1.2,1.0,-0.7],'regl');
+  cylY(chassis,0.012,0.06,MAT.brass,[1.2,1.08,-0.7],'regl',false,8);
+  cylY(chassis,0.08,0.22,MAT.alu,[1.0,1.17,-0.7],'tro');
+  cylY(chassis,0.084,0.02,MAT.dark,[1.0,1.29,-0.7],'tro',false);
+  cylY(chassis,0.035,0.06,MAT.black,[0.92,0.77,-0.76],'tro',false,12); // Entlüftung/Schalldämpfer
+  // Betriebsbremsventil
+  box(chassis,0.2,0.2,0.2,MAT.valve,[3.85,1.2,0.25],'bbv');
+  addTo(chassis,new THREE.BoxGeometry(0.03,0.32,0.12),MAT.dark,[4.0,1.42,0.25],[0,0,-0.45],'bbv',false);
+  box(chassis,0.12,0.02,0.14,MAT.black,[4.08,1.58,0.25],'bbv',false);
+  // Handbremsventil
+  box(chassis,0.12,0.12,0.12,MAT.valve,[3.2,1.95,0.55],'hbv');
+  cylY(chassis,0.012,0.18,MAT.dark,[3.2,2.1,0.55],'hbv',false,8);
+  addTo(chassis,new THREE.SphereGeometry(0.03,12,10),MAT.red,[3.2,2.2,0.55],null,'hbv',false);
+  // Membranzylinder VA
+  [-1,1].forEach(s=>{const z=s*0.68;
+    cylZ(chassis,0.12,0.06,MAT.cyl,[2.35,0.62,z-s*0.03],'mzVA');cylZ(chassis,0.12,0.06,MAT.cyl,[2.35,0.62,z+s*0.04],'mzVA');
+    ring(chassis,0.122,0.012,MAT.dark,[2.35,0.62,z+s*0.005],null,'mzVA');
+    const rod=cylZ(chassis,0.012,0.14,MAT.alu,[2.35,0.62,z+s*0.14],'mzVA',false,8);rod.userData.rod=s;});
+  // Kombizylinder HA
+  [-1,1].forEach(s=>{const z=s*0.66;
+    cylZ(chassis,0.12,0.2,MAT.cyl,[-1.85,0.62,z],'kzHA');ring(chassis,0.122,0.012,MAT.dark,[-1.85,0.62,z],null,'kzHA');
+    const sp=cylZ(chassis,0.13,0.3,MAT.steel,[-1.85,0.62,s*0.41],'kzHA');sp.userData.spring=1;
+    cylZ(chassis,0.015,0.06,MAT.brass,[-1.85,0.62,s*0.235],'kzHA',false,8);
+    const rod=cylZ(chassis,0.012,0.12,MAT.alu,[-1.85,0.62,z+s*0.16],'kzHA',false,8);rod.userData.rod=s;});
+  // ALB, Relaisventil
+  box(chassis,0.15,0.16,0.12,MAT.valve,[-1.2,0.70,0.30],'alb');
+  addTo(chassis,new THREE.BoxGeometry(0.18,0.015,0.02),MAT.dark,[-1.32,0.66,0.38],[0,0,0.5],'alb',false);
+  cylY(chassis,0.008,0.14,MAT.alu,[-1.42,0.58,0.38],'alb',false,6);
+  box(chassis,0.18,0.14,0.14,MAT.valve,[-1.3,0.75,-0.2],'rel');
+  cylY(chassis,0.04,0.03,MAT.black,[-1.3,0.665,-0.25],'rel',false,12);
+  // Anhängersteuerventil
+  box(chassis,0.25,0.2,0.2,MAT.valve,[-3.3,0.75,0],'asv');
+  cylX(chassis,0.03,0.04,MAT.brass,[-3.44,0.70,-0.05],'asv',false,10);cylX(chassis,0.03,0.04,MAT.brass,[-3.44,0.70,0.05],'asv',false,10);
+  // Kupplungsköpfe
+  function head(p,id,x,y,z,mat,dir){
+    cylX(p,0.045,0.1,mat,[x,y,z],id);
+    box(p,0.02,0.11,0.09,mat,[x+dir*0.06,y,z],id,false);
+    addTo(p,new THREE.BoxGeometry(0.08,0.015,0.03),MAT.dark,[x,y+0.055,z],null,id,false);
+  }
+  head(chassis,'kkR',-4.3,0.95,-0.2,MAT.red,-1); head(chassis,'kkG',-4.3,0.95,0.2,MAT.yel,-1);
+  head(trailer,'tkR',-5.5,1.12,-0.2,MAT.red,1); head(trailer,'tkG',-5.5,1.12,0.2,MAT.yel,1);
+  // Anhängerbremsventil + Knöpfe
+  box(trailer,0.26,0.22,0.2,MAT.valve,[-8.2,0.78,0.66],'abv');
+  cylZ(trailer,0.03,0.06,MAT.black,[-8.27,0.80,0.79],'loese',false,16);
+  cylZ(trailer,0.03,0.06,MAT.red,[-8.13,0.80,0.79],'parkT',false,16);
+  // Bremszylinder Anhänger
+  [-7.25,-9.65].forEach(x=>[-1,1].forEach(s=>{const z=s*0.66;
+    cylZ(trailer,0.11,0.06,MAT.cyl,[x,0.62,z-s*0.03],'tzyl');cylZ(trailer,0.11,0.06,MAT.cyl,[x,0.62,z+s*0.04],'tzyl');
+    ring(trailer,0.112,0.011,MAT.dark,[x,0.62,z+s*0.005],null,'tzyl');
+    const rod=cylZ(trailer,0.011,0.12,MAT.alu,[x,0.62,z+s*0.13],'tzyl',false,8);rod.userData.rod=s;}));
+
+  // ---- Leitungen ----
+  const pipes=[];
+  function rounded(pts,rad=0.05){const P=pts.map(a=>V(a[0],a[1],a[2]));const path=new THREE.CurvePath();let cur=P[0].clone();
+    for(let i=1;i<P.length;i++){const p=P[i];
+      if(i<P.length-1){const n=P[i+1];const d1=p.clone().sub(P[i-1]),d2=n.clone().sub(p);const rr=Math.min(rad,d1.length()/2.2,d2.length()/2.2);
+        const a=p.clone().sub(d1.normalize().multiplyScalar(rr)),b=p.clone().add(d2.normalize().multiplyScalar(rr));
+        if(a.distanceTo(cur)>1e-4)path.add(new THREE.LineCurve3(cur.clone(),a));path.add(new THREE.QuadraticBezierCurve3(a,p.clone(),b));cur=b;}
+      else path.add(new THREE.LineCurve3(cur.clone(),p.clone()));}
+    return path;}
+  class Helix extends THREE.Curve{constructor(a,b,rad,turns){super();this.a=V(...a);this.b=V(...b);this.rad=rad;this.t=turns;}
+    getPoint(t,o=new THREE.Vector3()){const ax=this.b.clone().sub(this.a);const base=this.a.clone().add(ax.clone().multiplyScalar(t));
+      const n1=new THREE.Vector3(0,1,0).cross(ax).normalize();if(n1.lengthSq()<1e-6)n1.set(1,0,0);const n2=ax.clone().cross(n1).normalize();
+      const k=Math.min(1,t*12,(1-t)*12);const ang=t*this.t*Math.PI*2;
+      return o.copy(base).add(n1.multiplyScalar(Math.cos(ang)*this.rad*k)).add(n2.multiplyScalar(Math.sin(ang)*this.rad*k));}}
+  function pipe(parent,src,curve,ends,kind,rad=0.018){
+    const len=curve.getLength();const col=kind==='r'?0xd8332b:kind==='y'?0xe0b11c:0x5a6672;
+    const mat=new THREE.MeshStandardMaterial({color:col,roughness:.4,metalness:.25});
+    const m=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(24,Math.round(len*70)),rad,8,false),mat);parent.add(m);
+    const dots=[];for(let i=0;i<Math.max(2,Math.round(len*1.6));i++){const d=new THREE.Mesh(new THREE.SphereGeometry(rad*1.9,8,6),new THREE.MeshBasicMaterial({color:0xcfe6ff}));d.visible=false;parent.add(d);dots.push(d);}
+    const P={src,curve,mat,m,dots,ends,kind,rad,len,parent};pipes.push(P);return P;}
+  const R=(src,pts,ends,kind,par)=>pipe(par||chassis,src,rounded(pts),ends,kind);
+  // Energieversorgung
+  R('ps',[[2.79,1.2,-0.47],[2.55,1.2,-0.66],[2.24,1.2,-0.66]],['komp','kschl']);
+  pipe(chassis,'ps',new Helix([2.24,1.2,-0.66],[1.38,1.03,-0.66],0.06,12),['kschl'],null,0.016).coil=true;
+  R('ps',[[1.38,1.03,-0.66],[1.3,1.02,-0.7],[1.25,1.0,-0.7]],['kschl','regl']);
+  R('p1',[[0.85,0.84,-0.76],[0.74,0.76,-0.78]],['vks','b1']);
+  R('p2',[[1.0,0.8,-0.7],[1.0,0.45,-0.7],[-0.45,0.45,-0.7],[-0.45,0.54,-0.74]],['vks','b2']);
+  R('p3',[[0.95,0.85,-0.575],[0.95,0.70,-0.56],[0.95,0.70,0.62],[0.95,0.70,0.78],[0.76,0.70,0.78]],['vks','b3']);
+  R('p4',[[1.05,0.85,-0.575],[1.05,0.70,-0.56],[1.05,0.70,0.66],[1.05,0.45,0.70],[-0.45,0.45,0.70],[-0.45,0.54,0.74]],['vks','b4']);
+  // Betriebsbremse
+  R('p1',[[0.35,0.78,-0.62],[0.35,0.78,-0.16],[3.62,0.78,-0.16],[3.62,1.15,-0.16],[3.62,1.15,0.2],[3.75,1.15,0.2]],['b1','bbv']);
+  R('p2',[[-0.45,0.78,-0.62],[-0.45,0.78,-0.08],[3.55,0.78,-0.08],[3.55,1.24,-0.08],[3.55,1.24,0.29],[3.75,1.24,0.29]],['b2','bbv']);
+  R('hVA',[[3.9,1.1,0.32],[3.9,0.72,0.32],[2.35,0.72,0.32],[2.35,0.72,0.575]],['bbv','mzVA']);
+  R('hVA',[[3.9,1.1,0.18],[3.9,0.66,0.18],[2.35,0.66,0.18],[2.35,0.66,-0.575]],['bbv','mzVA']);
+  R('hHAraw',[[3.8,1.1,0.25],[3.8,0.61,0.25],[-1.2,0.61,0.25],[-1.2,0.625,0.27]],['bbv','alb'],'ctrl');
+  R('hHA',[[-1.275,0.76,0.33],[-1.4,0.76,0.33],[-1.4,0.80,0.33],[-1.80,0.80,0.33],[-1.80,0.80,0.66],[-1.80,0.735,0.66]],['alb','kzHA']);
+  R('hHA',[[-1.2,0.775,0.26],[-1.2,0.80,0.24],[-1.92,0.80,0.24],[-1.92,0.80,-0.66],[-1.92,0.735,-0.66]],['alb','kzHA']);
+  // Feststellbremse
+  R('p3',[[0.35,0.70,0.61],[0.35,0.70,0.0],[-1.3,0.70,0.0],[-1.3,0.70,-0.125]],['b3','rel']);
+  R('spc',[[3.15,1.89,0.55],[3.15,0.95,0.55],[-1.0,0.95,0.55],[-1.0,0.76,0.55],[-1.0,0.76,-0.2],[-1.21,0.76,-0.2]],['hbv','rel'],'ctrl');
+  R('sp',[[-1.39,0.72,-0.22],[-1.6,0.72,-0.22],[-1.6,0.72,-0.41],[-1.715,0.68,-0.41]],['rel','kzHA']);
+  R('sp',[[-1.39,0.70,-0.15],[-2.05,0.70,-0.15],[-2.05,0.62,-0.15],[-2.05,0.62,0.41],[-1.985,0.62,0.41]],['rel','kzHA']);
+  // Anhängersteuerung
+  R('p3',[[0.5,0.70,0.60],[0.5,0.70,0.12],[-3.0,0.70,0.12],[-3.0,0.70,0.05],[-3.175,0.70,0.05]],['b3','asv']);
+  R('spc',[[3.27,1.89,0.55],[3.27,1.02,0.55],[-3.25,1.02,0.55],[-3.25,1.14,0.55],[-3.25,1.14,0.05],[-3.25,0.85,0.05]],['hbv','asv'],'ctrl');
+  R('yPedal',[[3.85,1.3,0.32],[3.85,1.38,0.32],[3.85,1.38,0.64],[3.85,1.09,0.64],[-3.35,1.09,0.64],[-3.35,1.14,0.64],[-3.35,1.14,-0.05],[-3.35,0.85,-0.05]],['bbv','asv'],'ctrl');
+  R('rOut',[[-3.46,0.70,-0.05],[-4.1,0.70,-0.05],[-4.1,0.95,-0.2],[-4.205,0.95,-0.2]],['asv','kkR'],'r');
+  R('yOut',[[-3.46,0.70,0.05],[-4.05,0.70,0.05],[-4.05,0.95,0.2],[-4.205,0.95,0.2]],['asv','kkG'],'y');
+  const hoseR=pipe(scene,'rHose',new Helix([-4.37,0.95,-0.2],[-5.43,1.12,-0.2],0.045,7),['kkR','tkR'],'r',0.014);hoseR.hose='r';
+  const hoseG=pipe(scene,'yHose',new Helix([-4.37,0.95,0.2],[-5.43,1.12,0.2],0.045,7),['kkG','tkG'],'y',0.014);hoseG.hose='y';
+  // Anhänger
+  R('rIn',[[-5.62,1.12,-0.2],[-5.75,1.12,-0.2],[-5.75,0.72,-0.2],[-7.95,0.72,-0.2],[-7.95,0.72,0.66],[-8.065,0.72,0.66]],['tkR','abv'],'r',trailer);
+  R('yIn',[[-5.62,1.12,0.2],[-5.8,1.12,0.2],[-5.8,0.66,0.2],[-8.2,0.66,0.2],[-8.2,0.62,0.2],[-8.2,0.62,0.66],[-8.2,0.665,0.66]],['tkG','abv'],'y',trailer);
+  R('pt',[[-8.335,0.84,0.66],[-8.45,0.84,0.66],[-8.45,0.58,0.66],[-8.45,0.58,-0.62],[-8.45,0.61,-0.64]],['abv','tb'],null,trailer);
+  [[-7.25,1],[-7.25,-1],[-9.65,1],[-9.65,-1]].forEach(([x,s])=>R('tb',[[-8.335,0.70,0.60],[-8.55,0.70,0.60],[-8.55,0.64,0.60],[-8.55,0.64,0.0],[x,0.64,0.0],[x,0.80,0.0],[x,0.80,s*0.66],[x,0.735,s*0.66]],['abv','tzyl'],null,trailer));
+  // Kühlschlange als klickbares Bauteil (unsichtbare Hülle)
+  const coilHit=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.9,10),new THREE.MeshBasicMaterial({visible:false}));
+  coilHit.rotation.z=Math.PI/2;coilHit.position.set(1.81,1.115,-0.66);coilHit.userData.id='kschl';chassis.add(coilHit);(parts.kschl=parts.kschl||[]).push(coilHit);
+
+  // ---- Prüfung: Leitungen gegen Hindernisse und gegeneinander ----
+  window.__pipeCheck=function(){
+    scene.updateMatrixWorld(true);
+    const boxes=obstacles.map(o=>({b:new THREE.Box3().setFromObject(o.m),id:o.id}));
+    const out=[];
+    const samples=pipes.map(p=>{const n=Math.max(40,Math.round(p.len*120));const a=[];for(let i=0;i<=n;i++){const q=p.curve.getPoint(i/n).clone();p.parent.localToWorld(q);a.push(q);}return a;});
+    pipes.forEach((p,i)=>{
+      const pts=samples[i];
+      boxes.forEach(B=>{if(B.id&&p.ends.includes(B.id))return;
+        const bb=B.b.clone().expandByScalar(p.rad*0.9);
+        const hit=pts.find(q=>bb.containsPoint(q));
+        if(hit) out.push(`${p.src}[${p.ends}] schneidet ${B.id||'Rahmen/Achse'} bei ${hit.x.toFixed(2)},${hit.y.toFixed(2)},${hit.z.toFixed(2)}`);});
+      for(let j=i+1;j<pipes.length;j++){const o=pipes[j];if(o.src===p.src)continue;
+        const lim=p.rad+o.rad+0.006;let hit=null;
+        for(const a of pts){for(const b of samples[j]){if(a.distanceTo(b)<lim){hit=a;break;}}if(hit)break;}
+        if(hit)out.push(`${p.src} berührt ${o.src} bei ${hit.x.toFixed(2)},${hit.y.toFixed(2)},${hit.z.toFixed(2)}`);}
+    });
+    return out;};
+
+  // ---- Interaktion ----
+  const ray=new THREE.Raycaster(),ms=new THREE.Vector2();
+  const pickables=()=>Object.values(parts).flat();
+  let down=null,hover=null;
+  function hit(e){const rc=r.domElement.getBoundingClientRect();ms.set(((e.clientX-rc.left)/rc.width)*2-1,-((e.clientY-rc.top)/rc.height)*2+1);ray.setFromCamera(ms,cam);
+    const h=ray.intersectObjects(pickables(),false).find(x=>x.object.visible!==false||x.object.userData.id==='kschl');return h?h.object.userData.id:null;}
+  r.domElement.addEventListener('pointermove',e=>{hover=hit(e);r.domElement.style.cursor=hover?'pointer':'grab';
+    const tag=D3.tag;if(!tag)return;if(hover){const c=byId(hover);const rc=D3.host.getBoundingClientRect();tag.hidden=false;tag.textContent=c?c.name:hover;tag.style.left=(e.clientX-rc.left)+'px';tag.style.top=(e.clientY-rc.top)+'px';}else tag.hidden=true;});
+  r.domElement.addEventListener('pointerleave',()=>{hover=null;if(D3.tag)D3.tag.hidden=true;});
+  r.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
+  r.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const id=hit(e);if(id&&D3.onPick)D3.onPick(id);});
+
+  const VIEWS={gesamt:[[-16,10.5,17.5],[-3.2,0.6,0]],zug:[[-3.5,4.2,5.2],[0.6,0.85,0]],anh:[[-12.5,4,5],[-8,0.8,0]],seite:[[-3,1.6,10.5],[-3,0.8,0]],unten:[[-2.6,-1.3,0.05],[-0.4,0.85,0]]};
+  let fly=null;
+  function setView(k){const [c,t]=VIEWS[k];fly={p0:cam.position.clone(),p1:V(...c),t0:ctl.target.clone(),t1:V(...t),k:0};}
+  function focus(id){const ms_=parts[id];if(!ms_||!ms_.length)return;const b=new THREE.Box3();ms_.forEach(m=>b.expandByObject(m));const c=b.getCenter(new THREE.Vector3());
+    const sz=Math.abs(c.z)<0.3?1:Math.sign(c.z);const dir=new THREE.Vector3(-0.45,c.y<0.8?0.35:0.6,0.8*sz).normalize();const dist=Math.max(2.2,Math.min(6,b.getSize(new THREE.Vector3()).length()*3));
+    fly={p0:cam.position.clone(),p1:c.clone().add(dir.multiplyScalar(dist)),t0:ctl.target.clone(),t1:c,k:0};}
+  cam.position.set(...VIEWS.gesamt[0]);ctl.target.set(...VIEWS.gesamt[1]);
+
+  // ---- Darstellung aus dem Simulatorzustand ----
+  const cAir=new THREE.Color(0x3d8bff),cGrey=new THREE.Color(0x5a6672),cOr=new THREE.Color(0xff7a2a),cRed=new THREE.Color(0xff3a30),cHi=new THREE.Color(0x2a5aa8),cBlack=new THREE.Color(0);
+  let focusIds=null,selId=null;
+  function setFocus(ids,sel){focusIds=ids;selId=sel;}
+  function setSel(id){selId=id;}
+  function update(t){
+    const coupled=S.coupled;
+    trailer.position.x=coupled?0:-0.9;
+    pipes.forEach(p=>{
+      let v=clamp((S[p.src]||0)/8.5,0,1);
+      let hidden=(p.hose==='r'&&!(coupled&&S.red))||(p.hose==='y'&&!(coupled&&S.yellow));
+      p.m.visible=!hidden;
+      if(!p.kind||p.kind==='ctrl'){p.mat.color.copy(cGrey).lerp(cAir,v);}
+      p.mat.emissive.copy(p.kind==='r'?cRed:p.kind==='y'?new THREE.Color(0xe0b11c):cAir).multiplyScalar(v*0.28);
+      const dim=focusIds&&!p.ends.some(e=>focusIds.includes(e));
+      p.mat.transparent=!!dim;p.mat.opacity=dim?0.12:1;
+      const prevV=p._v===undefined?v:p._v;const flowing=!hidden&&!dim&&(Math.abs(v-prevV)>0.0004||(p.src==='ps'&&S.compOn));p._v=v;
+      p._flow=flowing?Math.min(1,(p._flow||0)+0.2):Math.max(0,(p._flow||0)-0.05);
+      p.dots.forEach((d,i)=>{d.visible=p._flow>0.05;if(d.visible){const q=p.curve.getPoint(((t*0.35/p.len)+i/p.dots.length)%1);d.position.copy(q);}});
+    });
+    const bVA=clamp(S.hVA/8,0,1),bHA=clamp(S.hHA/8,0,1),spring=clamp(S.spring,0,1),bT=clamp(S.tbx/8,0,1);
+    for(const id in parts){parts[id].forEach(m=>{
+      if(!m.material||!m.material.emissive)return;
+      let e=cBlack.clone();
+      if(id==='mzVA') e=cOr.clone().multiplyScalar(bVA*0.7);
+      if(id==='kzHA') e=m.userData.spring?cRed.clone().multiplyScalar(spring*0.55):cOr.clone().multiplyScalar(bHA*0.7);
+      if(id==='tzyl') e=cOr.clone().multiplyScalar(bT*0.7);
+      if(['b1','b2','b3','b4','tb'].includes(id)){const key={b1:'p1',b2:'p2',b3:'p3',b4:'p4',tb:'pt'}[id];e=cAir.clone().multiplyScalar(clamp(S[key]/8.2,0,1)*0.3);}
+      if(id==='loese'&&S.loese) e=new THREE.Color(0x888888);
+      if(id==='parkT'&&S.parkT) e=cRed.clone().multiplyScalar(0.6);
+      if(id===selId||id===hover) e.add(cHi);
+      m.material.emissive.copy(e);
+      const dim=focusIds&&!focusIds.includes(id);m.material.transparent=!!dim;m.material.opacity=dim?0.15:1;
+      if(m.userData.rod){const f=id==='mzVA'?bVA:id==='kzHA'?Math.max(bHA,spring):bT;m.scale.y=1+f*0.6;}
+    });}
+    obstacles.forEach(o=>{if(o.id)return;});
+  }
+  function size(){if(!D3.host)return;const w=D3.host.clientWidth,h=D3.host.clientHeight;if(!w||!h)return;r.setSize(w,h,false);r.domElement.style.width=w+'px';r.domElement.style.height=h+'px';cam.aspect=w/h;cam.updateProjectionMatrix();}
+  function frameLoop(t){
+    const fdt=Math.min(0.1,Math.max(0,t-(D3._lt||t)));D3._lt=t;
+    if(fly){fly.k=Math.min(1,fly.k+fdt*1.6);const e=1-Math.pow(1-fly.k,3);cam.position.lerpVectors(fly.p0,fly.p1,e);ctl.target.lerpVectors(fly.t0,fly.t1,e);if(fly.k>=1)fly=null;}
+    ctl.update();update(t);r.render(scene,cam);
+  }
+  Object.assign(D3,{ok:true,r,cam,ctl,setView,focus,setFocus,setSel,size,frameLoop,pipes,parts});
+  if(window.ResizeObserver){new ResizeObserver(()=>size()).observe(document.body);}
+  return true;
+}
+function mount3D(box,mode){
+  D3.mode=mode;
+  if(!init3D()){box.querySelector('.fail3d')||box.insertAdjacentHTML('beforeend','<p class="fail3d note">Die 3D-Ansicht konnte nicht geladen werden. Prüfe die Internetverbindung oder nutze die 2D-Ansicht.</p>');return false;}
+  D3.host=box; if(D3.r.domElement.parentNode!==box) box.appendChild(D3.r.domElement);
+  let tag=box.querySelector('.tag3d'); if(!tag){tag=document.createElement('div');tag.className='tag3d';tag.hidden=true;box.appendChild(tag);} D3.tag=tag;
+  let cams=box.querySelector('.cams'); if(!cams){cams=document.createElement('div');cams.className='cams';
+    cams.innerHTML='<button data-v="gesamt">Gesamt</button><button data-v="zug">Zugfahrzeug</button><button data-v="anh">Anhänger</button><button data-v="seite">Seite</button><button data-v="unten">Aus der Grube</button>';
+    cams.querySelectorAll('button').forEach(b=>b.onclick=()=>D3.setView(b.dataset.v));box.appendChild(cams);}
+  D3.size(); return true;
+}
+function applyView(){
+  const pg=currentPage(); if(!pg) return;
+  const v=pg.v; const is3=D3.on&&(v==='bench'||v==='bauteile');
+  document.querySelectorAll('.viewtg').forEach(el=>segSet(el,D3.on?'3d':'2d'));
+  document.querySelectorAll('.svgbox').forEach(b=>{const svg=b.querySelector('svg.plan');const act=is3&&b.closest('section.view')&&!b.closest('section.view').hidden;
+    svg.style.visibility=act?'hidden':'';b.classList.toggle('is3d',!!act);});
+  document.querySelectorAll('.legend2d').forEach(l=>l.hidden=is3);
+  document.querySelectorAll('.legend3d').forEach(l=>l.hidden=!is3);
+  if(is3){const box=document.querySelector(v==='bench'?'#v-bench .svgbox':'#v-bauteile .svgbox');
+    if(mount3D(box,v)){
+      if(v==='bauteile'){D3.onPick=id=>selectPart(id);const g=GRP_OF[partSel];D3.setFocus(g.ids.concat(g.id==='e'?['kschl']:[]),partSel);D3.focus(partSel);}
+      else{D3.setFocus(null,simSel);D3.onPick=id=>{const k=KN.find(x=>x.id===id);if(k){S[k.id]=!S[k.id];syncCtl();simPick(k);logMsg(k.t+(S[k.id]?' betätigt.':' zurückgestellt.'));}else simPick(byId(id));};}
+    }
+  } else if(D3.ok&&D3.r.domElement.parentNode){D3.r.domElement.remove();D3.host=null;}
+}
+document.querySelectorAll('.viewtg').forEach(el=>segInit(el,v=>{D3.on=v==='3d';try{localStorage.setItem('dlb-view',v);}catch(e){}applyView();}));
+
+/* ---------- Bereiche ---------- */
+const GROUPS=[
+ {id:'e',name:'Energieversorgung',c:'var(--air)',text:'Erzeugt, reinigt, speichert und verteilt die Druckluft.',ids:['komp','kschl','regl','tro','vks','b1','b2','b3','b4']},
+ {id:'b',name:'Betriebsbremse',c:'var(--brake)',text:'Pedal, lastabhängige Regelung und die Zylinder an Vorder- und Hinterachse.',ids:['bbv','alb','mzVA','kzHA']},
+ {id:'f',name:'Feststellbremse',c:'var(--ok)',text:'Handbremsventil, Relaisventil und die Federspeicher.',ids:['hbv','rel']},
+ {id:'a',name:'Anhängersteuerung',c:'var(--yel)',text:'Vom Steuerventil über die Kupplungsköpfe bis zur Bremse des Anhängers.',ids:['asv','kkG','kkR','tkG','tkR','tb','abv','loese','parkT','tzyl']},
+];
+const GRP_OF={};GROUPS.forEach(g=>g.ids.forEach(i=>GRP_OF[i]=g));
+KN.forEach(k=>{Object.assign(k,k.info);});
+const ALL=[...COMPS,...KN];
+const byId=id=>ALL.find(c=>c.id===id);
+
+/* ---------- Plan-Zeichnung ---------- */
+const NS='http://www.w3.org/2000/svg';
+const mk=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
+function buildPlan(svg,live,onPick,onKnob){
+  const R={comps:{},pipes:[],knobs:{}};
+  const z1=mk('text',{class:'zone',x:16,y:24},svg);z1.textContent='ZUGFAHRZEUG';
+  mk('line',{class:'divider',x1:10,y1:500,x2:990,y2:500},svg);
+  const z2=mk('text',{class:'zone',x:16,y:524},svg);z2.textContent='ANHÄNGER';
+  const gP=mk('g',{},svg),gC=mk('g',{},svg),gK=mk('g',{},svg);
+  PIPES.forEach(pp=>{const d='M'+pp.p.map(q=>q.join(',')).join(' L');
+    const bg=mk('path',{d,class:'pipe bgp'+(pp.c?' ctrl':'')},gP);
+    R.pipes.push({def:pp,bg});});
+  PIPES.forEach((pp,i)=>{const d='M'+pp.p.map(q=>q.join(',')).join(' L');
+    const col=pp.k==='r'?'var(--red)':pp.k==='y'?'var(--yel)':'var(--air)';
+    R.pipes[i].el=mk('path',{d,class:'pipe'+(pp.c?' ctrl':''),stroke:col,'stroke-opacity':live?0.2:0.55},gP);});
+  COMPS.forEach(c=>{
+    const g=mk('g',{class:'comp',tabindex:'0',role:'button','aria-label':c.name},gC);
+    const box=mk('rect',{class:'box',x:c.x,y:c.y,width:c.w,height:c.h,rx:5},g);
+    const r={g,box};
+    if(c.head){box.setAttribute('stroke',c.head==='r'?'var(--red)':'var(--yel)');box.setAttribute('stroke-width','2.5');}
+    if(live&&c.tank) r.lvl=mk('rect',{class:'lvl',x:c.x+3,y:c.y+c.h-6,width:0,height:3,rx:1.5},g);
+    if(live&&c.brk) r.brk=mk('rect',{class:'brk',x:c.x,y:c.y,width:c.w,height:c.h,rx:5,'fill-opacity':0},g);
+    const showV=live&&c.v&&!c.head;
+    const n=c.l.length, cy=c.y+c.h/2-(n-1)*7+(showV?-5:0);
+    c.l.forEach((t,i)=>{const tx=mk('text',{x:c.x+c.w/2,y:cy+i*14+4,'text-anchor':'middle'},g);tx.textContent=t;});
+    if(showV) r.vt=mk('text',{class:'v',x:c.x+c.w/2,y:c.y+c.h-9,'text-anchor':'middle'},g);
+    const pick=()=>onPick(c);
+    g.addEventListener('click',pick);
+    g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick();}});
+    R.comps[c.id]=r;
+  });
+  KN.forEach(k=>{
+    const g=mk('g',{class:'knob',tabindex:'0',role:'button','aria-label':k.name},gK);
+    const ring=mk('circle',{cx:k.x,cy:k.y,r:11,fill:'var(--surface)',stroke:k.col,'stroke-width':3},g);
+    const dot=mk('circle',{cx:k.x,cy:k.y,r:5,fill:k.col},g);
+    const t=mk('text',{x:k.x+16,y:k.y+4},g);t.textContent=k.t;
+    const act=()=>onKnob(k);
+    g.addEventListener('click',act);
+    g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act();}});
+    R.knobs[k.id]={g,ring,dot};
+  });
+  return R;
+}
+function infoHTML(c){
+  const g=GRP_OF[c.id];
+  return `<span class="grp" style="--c:${g.c}"><i></i>${g.name}</span><h3></h3><dl><dt class="lbl">Aufgabe</dt><dd data-k="fn"></dd><dt class="lbl">Merke</dt><dd data-k="merke"></dd><dt class="lbl">Typischer Fehler</dt><dd data-k="fehler"></dd></dl>`;
+}
+function fillInfo(el,c){el.innerHTML=infoHTML(c);el.querySelector('h3').textContent=c.name;el.querySelectorAll('dd').forEach(d=>d.textContent=c[d.dataset.k]);}
+
+/* ---------- Kapitel 2: Bauteile ---------- */
+const ORDER=GROUPS.flatMap(g=>g.ids);
+let partSel='komp';
+const planParts=buildPlan($('#planParts'),false,c=>selectPart(c.id),k=>selectPart(k.id));
+(function(){
+  const pl=$('#plist');
+  GROUPS.forEach(g=>{
+    const h=document.createElement('h4');h.style.setProperty('--c',g.c);h.innerHTML='<i></i>'+g.name;pl.appendChild(h);
+    g.ids.forEach(id=>{const c=byId(id);const b=document.createElement('button');b.textContent=c.name.replace(/ \(.*\)$/,'');b.dataset.id=id;b.onclick=()=>selectPart(id);pl.appendChild(b);});
+  });
+})();
+function selectPart(id){
+  partSel=id; const c=byId(id), g=GRP_OF[id];
+  document.querySelectorAll('#plist button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.id===id)));
+  for(const k in planParts.comps){const r=planParts.comps[k];r.g.classList.toggle('dim',!g.ids.includes(k));r.g.classList.toggle('sel',k===id);}
+  for(const k in planParts.knobs){const r=planParts.knobs[k];r.g.classList.toggle('dim',!g.ids.includes(k));r.ring.setAttribute('stroke-width',k===id?5:3);}
+  planParts.pipes.forEach(p=>{p.el.classList.add('dim');p.bg.classList.add('dim');});
+  const d=$('#detail'); const i=ORDER.indexOf(id);
+  d.innerHTML='<div class="detail-body"></div><div class="stepper"><button class="btn ghost" id="pPrev">‹</button><span class="note">Bauteil '+(i+1)+' von '+ORDER.length+'</span><button class="btn ghost" id="pNext">›</button></div>';
+  fillInfo(d.querySelector('.detail-body'),c);
+  $('#pPrev').onclick=()=>selectPart(ORDER[(i-1+ORDER.length)%ORDER.length]);
+  $('#pNext').onclick=()=>selectPart(ORDER[(i+1)%ORDER.length]);
+  if(D3.ok&&D3.host&&D3.mode==='bauteile'){D3.setFocus(g.ids,id);D3.focus(id);}
+}
+selectPart('komp');
+// Bereiche-Seite
+$('#areas').innerHTML=GROUPS.map(g=>`<div class="area" style="--c:${g.c}"><h3>${g.name}</h3><p>${g.text}</p><a href="#bauteile" data-first="${g.ids[0]}">Im Plan zeigen ›</a></div>`).join('');
+document.querySelectorAll('#areas a').forEach(a=>a.addEventListener('click',()=>selectPart(a.dataset.first)));
+
+/* ---------- Kapitel 3/4: Werkbank ---------- */
+let simSel=null;
+const planSim=buildPlan($('#planSim'),true,c=>{simPick(c)},k=>{S[k.id]=!S[k.id];syncCtl();simPick(k);logMsg(k.t+(S[k.id]?' betätigt.':' zurückgestellt.'));});
+function simPick(c){
+  if(simSel&&planSim.comps[simSel]) planSim.comps[simSel].g.classList.remove('sel');
+  simSel=c.id; if(planSim.comps[c.id]) planSim.comps[c.id].g.classList.add('sel');
+  if(D3.ok) D3.setSel(c.id);
+  const el=$('#simInfo'); fillInfo(el,c);
+  const back=document.createElement('button');back.className='btn ghost';back.textContent='‹ Zur Aufgabenliste';back.style.alignSelf='flex-start';back.onclick=simTasks;el.appendChild(back);
+}
+function simTasks(){
+  if(simSel&&planSim.comps[simSel]) planSim.comps[simSel].g.classList.remove('sel'); simSel=null;
+  $('#simInfo').innerHTML=`<span class="lbl">Aufgaben zum Ausprobieren</span>
+  <ol class="tasks">
+    <li><b>Druck aufbauen:</b> Motor an. Beobachte, wann der Druckregler bei ca. 8,1 bar abschaltet.</li>
+    <li><b>Lösen:</b> Handbremsventil auf Fahrt. Die Federspeicher-Lampe geht aus.</li>
+    <li><b>Bremsen:</b> Pedal ziehen und Bremsdruck an VA, HA und Anhänger vergleichen.</li>
+    <li><b>ALB:</b> Beladung ändern und auf den Druck an der Hinterachse achten.</li>
+    <li><b>Kontrollstellung:</b> Was passiert mit der Anhängerbremse?</li>
+    <li><b>Abriss:</b> Motor aus, rote Leitung trennen. Was macht der Anhänger?</li>
+  </ol>
+  <p class="note">Klicke im Plan ein Bauteil an, um seine Erklärung hier zu sehen.</p>`;
+}
+simTasks();
+
+const logEl=$('#log');
+function logMsg(t){const d=document.createElement('div');d.textContent=new Date().toTimeString().slice(0,8)+'  '+t;logEl.prepend(d);while(logEl.children.length>40)logEl.lastChild.remove();}
+function events(){
+  const warn=S.p1<5.5||S.p2<5.5;
+  const ev={comp:[S.compOn,'Kompressor fördert.','Druckregler hat abgeschaltet, Kompressor im Leerlauf.'],
+    warn:[warn,'Druckwarnung: Vorrat K1 oder K2 unter 5,5 bar.','Druckwarnung erloschen.'],
+    spring:[S.spring>0.5,'Federspeicher eingefallen.','Federspeicher gelöst.'],
+    safety:[S.safety,'Sicherheitsventil bläst ab (ca. 10 bar).','Sicherheitsventil geschlossen.'],
+    emerg:[S.coupled&&S.emerg&&!S.loese&&S.pt>1,'Anhänger: rote Leitung drucklos, automatische Vollbremsung.','Anhänger: Vorratsleitung wieder unter Druck.'],
+    abr:[S.abr>1.2,'Abreißfunktion: rote Leitung wird entlüftet.','Abreißfunktion beendet.']};
+  for(const k in ev){const [v,on,off]=ev[k];if(prev[k]!==undefined&&prev[k]!==v)logMsg(v?on:off);prev[k]=v;}
+}
+
+// Instrumente
+const gauge=$('#gauge');
+(function(){
+  const cx=100,cy=96,r=80,a0=-210,a1=30;
+  const pol=(a,rr)=>[cx+rr*Math.cos(a*Math.PI/180),cy+rr*Math.sin(a*Math.PI/180)];
+  mk('circle',{cx,cy,r:94,fill:'var(--dash2)'},gauge);
+  const arc=(v0,v1,col,w)=>{const A=a0+(a1-a0)*v0/10,B=a0+(a1-a0)*v1/10;const [x0,y0]=pol(A,r),[x1,y1]=pol(B,r);
+    mk('path',{d:`M${x0},${y0} A${r},${r} 0 ${B-A>180?1:0} 1 ${x1},${y1}`,fill:'none',stroke:col,'stroke-width':w},gauge);};
+  arc(0,10,'var(--dashmuted)',2);arc(0,5.5,'var(--red)',7);
+  for(let v=0;v<=10;v++){const A=a0+(a1-a0)*v/10;const [x0,y0]=pol(A,r-2),[x1,y1]=pol(A,r-(v%2?9:14));
+    mk('line',{x1:x0,y1:y0,x2:x1,y2:y1,stroke:'var(--dashink)','stroke-width':v%2?1.5:2.5},gauge);
+    if(v%2===0){const [tx,ty]=pol(A,r-28);const t=mk('text',{x:tx,y:ty+5,'text-anchor':'middle','font-size':15},gauge);t.textContent=v;}}
+  const l1=mk('text',{x:cx-30,y:cy+56,'text-anchor':'middle','font-size':15,fill:'var(--dashink)'},gauge);l1.textContent='K1';
+  const l2=mk('text',{x:cx+30,y:cy+56,'text-anchor':'middle','font-size':15,fill:'var(--brake)'},gauge);l2.textContent='K2';
+  const lb=mk('text',{x:cx,y:cy+84,'text-anchor':'middle','font-size':14},gauge);lb.textContent='bar';
+  gauge.nA=mk('line',{x1:cx,y1:cy,x2:cx,y2:cy-72,stroke:'var(--dashink)','stroke-width':4,'stroke-linecap':'round'},gauge);
+  gauge.nB=mk('line',{x1:cx,y1:cy,x2:cx,y2:cy-62,stroke:'var(--brake)','stroke-width':4,'stroke-linecap':'round'},gauge);
+  mk('circle',{cx,cy,r:7,fill:'var(--dashink)'},gauge);
+  gauge.ang=v=>a0+(a1-a0)*clamp(v,0,10)/10+90; gauge.c=[cx,cy];
+})();
+const BARS=[['K3','p3',''],['K4','p4',''],['Bremse VA','hVA','b'],['Bremse HA','hHA','b'],['Anh. rot','rIn','r'],['Anh. gelb','yIn','y'],['Anh. Beh.','pt','']];
+BARS.forEach(b=>{const d=document.createElement('div');d.className='bar';d.innerHTML=`<span>${b[0]}</span><div class="track"><div class="fill ${b[2]}"></div></div><output>0,0</output>`;$('#bars').appendChild(d);b.f=d.querySelector('.fill');b.o=d.querySelector('output');});
+const LAMPS=[['warn','Druck&shy;warnung','red'],['park','Feststell&shy;bremse','red'],['comp','Kompressor fördert','grn'],['safety','Sicherheits&shy;ventil','amb'],['trl','Anhänger bremst','amb'],['emerg','Anhänger Not&shy;bremsung','red']];
+LAMPS.forEach(l=>{const d=document.createElement('div');d.className='lamp '+l[2];d.innerHTML=l[1];$('#lamps').appendChild(d);l.el=d;});
+
+function render(){
+  const [cx,cy]=gauge.c;
+  gauge.nA.setAttribute('transform',`rotate(${gauge.ang(S.p1)} ${cx} ${cy})`);
+  gauge.nB.setAttribute('transform',`rotate(${gauge.ang(S.p2)} ${cx} ${cy})`);
+  BARS.forEach(b=>{const v=S[b[1]];b.f.style.width=clamp(v/10*100,0,100)+'%';b.o.textContent=fmt(v);});
+  const L={warn:S.p1<5.5||S.p2<5.5,park:S.spring>0.1,comp:S.compOn,safety:S.safety,trl:S.coupled&&S.tbx>0.8,emerg:S.coupled&&S.emerg&&!S.loese&&S.pt>1};
+  LAMPS.forEach(l=>l.el.classList.toggle('on',!!L[l[0]]));
+  planSim.pipes.forEach(p=>{const pp=p.def;const v=S[pp.s]||0;
+    let hidden=(pp.hose==='r'&&!(S.coupled&&S.red))||(pp.hose==='y'&&!(S.coupled&&S.yellow));
+    p.el.setAttribute('stroke-opacity',hidden?0:(0.12+0.88*clamp(v/8.5,0,1)).toFixed(2));
+    p.bg.setAttribute('stroke-opacity',hidden?0.25:1);
+    p.el.classList.toggle('flow',pp.s==='ps'&&S.compOn);});
+  COMPS.forEach(c=>{const r=planSim.comps[c.id];
+    if(r.lvl) r.lvl.setAttribute('width',Math.max(0,(c.w-6)*clamp(S[c.v]/10,0,1)));
+    if(r.brk){let f;
+      if(c.id==='kzHA') f=Math.max(S.hHA/8,S.spring); else if(c.id==='mzVA') f=S.hVA/8; else f=S.tbx/8;
+      r.brk.setAttribute('fill-opacity',(clamp(f,0,1)*0.55).toFixed(2));}
+    if(r.vt){let t;
+      if(c.v==='pedal') t=Math.round(S.pedal*100)+' %';
+      else if(c.v==='load') t='Last '+Math.round(S.load*100)+' %';
+      else if(c.v==='park') t={fahrt:'Fahrt',gezogen:'gezogen',kontroll:'Kontrolle'}[S.park];
+      else if(c.id==='kzHA') t=fmt(S.hHA)+' bar'+(S.spring>0.5?' · FS':'');
+      else t=fmt(S[c.v]||0)+' bar';
+      r.vt.textContent=t;}
+  });
+  KN.forEach(k=>{const r=planSim.knobs[k.id];r.dot.setAttribute('r',S[k.id]?8:5);r.ring.setAttribute('fill',S[k.id]?'var(--brake)':'var(--surface)');});
+}
+
+// Bedienung
+function segInit(el,cb){el.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>cb(b.dataset.v)));}
+function segSet(el,v){el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(v))));}
+segInit($('#motor'),v=>{S.motor=v==='1';logMsg(S.motor?'Motor gestartet.':'Motor abgestellt.');syncCtl();});
+segInit($('#park'),v=>{S.park=v;logMsg('Handbremsventil: '+{fahrt:'Fahrt',gezogen:'gezogen',kontroll:'Kontrollstellung'}[v]+'.');syncCtl();});
+$('#pedal').addEventListener('input',e=>{S.pedal=e.target.value/100;$('#pedalv').textContent=e.target.value+' %';});
+$('#load').addEventListener('input',e=>{S.load=e.target.value/100;$('#loadv').textContent=e.target.value+' %';});
+const tg=(id,key,label)=>$(id).addEventListener('click',()=>{
+  if((key==='red'||key==='yellow')&&!S.coupled){logMsg('Hinweis: Erst ankuppeln, dann Leitungen verbinden.');return;}
+  if(key==='coupled'&&S.coupled&&(S.red||S.yellow)){logMsg('Hinweis: Erst beide Kupplungsköpfe trennen, dann abkuppeln.');return;}
+  S[key]=!S[key];logMsg(label+(S[key]?': ja':': nein'));syncCtl();});
+tg('#tgCoupled','coupled','Anhänger angekuppelt');tg('#tgYellow','yellow','Gelb verbunden');tg('#tgRed','red','Rot verbunden');
+tg('#tgLoese','loese','Löseventil gedrückt');tg('#tgParkT','parkT','Parkventil Anhänger gezogen');
+$('#drain').addEventListener('click',()=>{
+  logMsg(S.fault==='trockner'||S.water>0?'Entwässern: Wasser-Öl-Emulsion tritt aus! Lufttrockner prüfen.':'Entwässern: nur trockene Luft. In Ordnung.');
+  S.p1-=0.15;S.p2-=0.15;S.p3-=0.1;});
+$('#test8').addEventListener('click',()=>{
+  if(S.test8) return; S.motor=false;syncCtl();
+  const a1=S.p1,a2=S.p2;let n=0;S.test8=true;logMsg('Prüfung gestartet: Motor aus, 8 Vollbremsungen.');
+  const tick=()=>{if(!S.test8)return;
+    if(S.pedal<0.5){S.pedal=1;n++;}else S.pedal=0;
+    $('#pedal').value=S.pedal*100;$('#pedalv').textContent=S.pedal*100+' %';
+    if(n>=8&&S.pedal===0){S.test8=false;const ok=Math.min(S.p1,S.p2)>=4.5;
+      logMsg('Nach 8 Vollbremsungen: K1 '+fmt(S.p1)+' bar (vorher '+fmt(a1)+'), K2 '+fmt(S.p2)+' bar (vorher '+fmt(a2)+'). '+(ok?'✓ Reserve reicht für die 9. Bremsung.':'✗ Reserve zu gering, Anlage prüfen.'));return;}
+    setTimeout(tick,650);};
+  tick();});
+$('#reset').addEventListener('click',()=>{S=freshState({fault:S.fault});prev={};syncCtl();logMsg('Anlage zurückgesetzt.');});
+function syncCtl(){
+  segSet($('#motor'),S.motor?'1':'0');segSet($('#park'),S.park);
+  $('#pedal').value=Math.round(S.pedal*100);$('#pedalv').textContent=Math.round(S.pedal*100)+' %';
+  $('#load').value=Math.round(S.load*100);$('#loadv').textContent=Math.round(S.load*100)+' %';
+  [['#tgCoupled','coupled'],['#tgYellow','yellow'],['#tgRed','red'],['#tgLoese','loese'],['#tgParkT','parkT']].forEach(([i,k])=>$(i).setAttribute('aria-pressed',String(!!S[k])));
+}
+
+// Fehlersuche
+let stats={solved:0,fails:0},cur=null,curFails=0,lastFault=null;
+const diag=$('#diag'),manual=$('#manual');
+diag.innerHTML='<option value="">Bitte wählen …</option>'+FAULTS.map(f=>`<option value="${f.id}">${f.name}</option>`).join('');
+manual.innerHTML='<option value="">Kein Fehler (Anlage in Ordnung)</option>'+FAULTS.map(f=>`<option value="${f.id}">${f.name}</option>`).join('');
+function scenarioState(id){
+  const o={fault:id};
+  if(id==='kompressor') Object.assign(o,{ps:2.5,p1:2.5,p2:2.5,p3:2.5,p4:2.5,rOut:2.5,yOut:2.5,rIn:2.5,yIn:2.5,pt:2.5});
+  if(id==='regler'||id==='leckK1') o.motor=true;
+  if(id==='parkT') Object.assign(o,{parkT:true,park:'fahrt',sp:8,tb:0,yOut:0,yIn:0});
+  return freshState(o);
+}
+function fb(cls,html){$('#diagFb').innerHTML=`<div class="fb ${cls}">${html}</div>`;}
+function solveText(f){return `<b>${f.name}.</b> ${f.explain}<br><b>Abhilfe:</b> ${f.fix}`;}
+$('#newFault').addEventListener('click',()=>{
+  const pool=FAULTS.filter(f=>f.id!==lastFault);cur=pool[Math.floor(Math.random()*pool.length)];lastFault=cur.id;curFails=0;
+  S=scenarioState(cur.id);prev={};syncCtl();manual.value='';
+  logEl.innerHTML='';logMsg('Neuer Auftrag in der Werkstatt.');
+  $('#report').hidden=false;$('#report').textContent='Fahrer: '+cur.report;
+  $('#diagWrap').hidden=false;$('#checkDiag').hidden=false;$('#giveUp').hidden=false;$('#newFault').textContent='Anderer Fehler';
+  $('#faultIntro').hidden=true;diag.value='';$('#diagFb').innerHTML='';
+});
+$('#checkDiag').addEventListener('click',()=>{
+  if(!cur)return; if(!diag.value){fb('hint','Wähle zuerst eine Diagnose aus.');return;}
+  if(diag.value===cur.id){stats.solved++;fb('ok','Richtig! '+solveText(cur));endCase();}
+  else{stats.fails++;curFails++;const w=FAULTS.find(f=>f.id===diag.value);
+    fb(curFails>=2?'hint':'bad',`Nicht „${w.name}“. `+(curFails>=2?'<b>Tipp:</b> '+cur.hint:'Bediene die Anlage weiter und vergleiche.'));}
+  $('#stSolved').textContent=stats.solved;$('#stFails').textContent=stats.fails;
+});
+$('#giveUp').addEventListener('click',()=>{if(!cur)return;fb('hint','Auflösung: '+solveText(cur));endCase();});
+function endCase(){$('#checkDiag').hidden=true;$('#giveUp').hidden=true;cur=null;}
+manual.addEventListener('change',()=>{
+  const id=manual.value||null;endCase();$('#report').hidden=true;$('#diagWrap').hidden=true;$('#faultIntro').hidden=false;$('#newFault').textContent='Fehler einbauen';
+  S=id?scenarioState(id):freshState();prev={};syncCtl();
+  if(id){const f=FAULTS.find(x=>x.id===id);fb('hint',solveText(f)+'<br><b>So erkennst du ihn:</b> '+f.hint);logMsg('Fehler aktiviert: '+f.name);}
+  else{$('#diagFb').innerHTML='';logMsg('Anlage ohne Fehler.');}
+});
+
+let last=performance.now();
+function loop(t){const dt=clamp((t-last)/1000,0,0.1);last=t;let rem=dt;while(rem>0){const h=Math.min(0.02,rem);step(h);rem-=h;}
+  events();render();if(D3.ok&&D3.host)D3.frameLoop(t/1000);requestAnimationFrame(loop);}
+syncCtl();logMsg('Bereit: Motor aus, Feststellbremse gezogen, Anhänger gekuppelt.');
+requestAnimationFrame(loop);
+/* ---------- Ankuppeln ---------- */
+const SEQ={
+ an:[{t:'Anhänger auf Feststellbremse und Unterlegkeile prüfen',r:1,w:'Bevor du dich näherst, muss der Anhänger gegen Wegrollen gesichert sein.'},
+     {t:'Rückwärts heranfahren und ankuppeln',r:2,w:'Erst wenn mechanisch gekuppelt ist, ergibt das Verbinden der Leitungen Sinn.'},
+     {t:'Verriegelung der Anhängekupplung prüfen (Anzeige, Sicherung)',r:3,w:'Eine nicht verriegelte Kupplung ist der gefährlichste Fehler. Erst prüfen, dann weiter.'},
+     {t:'Zugfahrzeug mit Feststellbremse sichern',r:4,w:'Du steigst gleich aus und arbeitest zwischen den Fahrzeugen.'},
+     {t:'Gelben Kupplungskopf (Bremse) verbinden',r:5,w:'Gelb kommt vor rot: So ist die Bremsleitung schon angeschlossen, wenn der Anhänger über rot Vorrat bekommt und seine automatische Bremsung aufhebt.'},
+     {t:'Roten Kupplungskopf (Vorrat) verbinden',r:6,w:'Rot ist der letzte Luftanschluss. Danach füllt sich der Anhänger-Behälter.'},
+     {t:'Elektrische Steckverbindungen anschließen (Licht, ABS/EBS)',r:7,lo:5,w:'Die Elektrik kann vor oder nach den Luftleitungen kommen, aber erst nach dem Sichern.'},
+     {t:'Parkventil des Anhängers lösen, Unterlegkeile entfernen',r:8,w:'Erst wenn alles verbunden ist und Vorratsdruck ansteht, darf die Anhängersicherung weg.'},
+     {t:'Bremsprobe und Lichtprobe durchführen',r:9,w:'Zum Schluss prüfst du, ob alles wirkt.'}],
+ ab:[{t:'Gespann auf ebenem, festem Grund abstellen, Feststellbremse ziehen',r:1,w:'Erst muss der ganze Zug sicher stehen.'},
+     {t:'Parkventil des Anhängers ziehen, Unterlegkeile anlegen',r:2,w:'Der Anhänger muss unabhängig vom Zugfahrzeug gesichert sein, bevor Leitungen getrennt werden.'},
+     {t:'Roten Kupplungskopf (Vorrat) trennen',r:3,w:'Rot zuerst: Der Anhänger bremst dadurch sofort automatisch aus seinem Behälter.'},
+     {t:'Gelben Kupplungskopf (Bremse) trennen',r:4,w:'Gelb erst nach rot, der Anhänger ist dann bereits automatisch gebremst.'},
+     {t:'Elektrische Steckverbindungen trennen',r:5,lo:3,w:'Die Elektrik kannst du mit den Luftleitungen trennen, aber erst nachdem der Anhänger gesichert ist.'},
+     {t:'Köpfe in Leerkupplungen bzw. Halter stecken',r:6,w:'Schützt Dichtungen vor Schmutz und Beschädigung.'},
+     {t:'Kupplung öffnen und Zugfahrzeug langsam vorziehen',r:7,w:'Zuletzt: Mechanische Trennung erst, wenn keine Leitung mehr verbunden ist.'}]
+};
+let seq={mode:'an',done:[],pool:[],fails:0,stepFails:0};
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function seqStart(mode){seq.mode=mode||seq.mode;seq.done=[];seq.pool=shuffle(SEQ[seq.mode]);seq.fails=0;seq.stepFails=0;segSet($('#seqMode'),seq.mode);$('#seqFb').innerHTML='';seqRender();}
+function seqRender(){
+  $('#seqFails').textContent=seq.fails;
+  const pool=$('#pool');pool.innerHTML='';
+  seq.pool.forEach(s=>{const b=document.createElement('button');b.className='step';b.textContent=s.t;b.addEventListener('click',()=>seqPick(s,b));pool.appendChild(b);});
+  if(!seq.pool.length) pool.innerHTML='<p class="note">Alle Schritte eingeordnet.</p>';
+  const ol=$('#done');ol.innerHTML='';
+  seq.done.forEach(s=>{const li=document.createElement('li');li.innerHTML='<div><span></span><small></small></div>';li.querySelector('span').textContent=s.t;li.querySelector('small').textContent=s.w;ol.appendChild(li);});
+}
+function seqPick(s,btn){
+  const need=Math.min(...seq.pool.map(x=>x.r));
+  const ok=s.r===need||(s.lo!==undefined&&s.lo<=need);
+  if(ok){seq.done.push(s);seq.pool=seq.pool.filter(x=>x!==s);seq.stepFails=0;
+    $('#seqFb').innerHTML=seq.pool.length?'':`<div class="fb ok">Fertig! ${seq.fails===0?'Ohne einen Fehlversuch.':seq.fails+' Fehlversuch'+(seq.fails>1?'e':'')+'.'} Präge dir besonders ${seq.mode==='an'?'„gelb vor rot“':'„rot vor gelb“'} ein.</div>`;
+    seqRender();}
+  else{seq.fails++;seq.stepFails++;btn.classList.remove('shake');void btn.offsetWidth;btn.classList.add('shake');
+    const nxt=seq.pool.filter(x=>x.r===need)[0];
+    $('#seqFb').innerHTML=`<div class="fb ${seq.stepFails>=2?'hint':'bad'}">„${s.t}“ ist noch nicht dran. `+(seq.stepFails>=2?`<b>Tipp:</b> ${nxt.w}`:'Was muss vorher passieren?')+'</div>';
+    $('#seqFails').textContent=seq.fails;}
+}
+segInit($('#seqMode'),v=>seqStart(v)); $('#seqReset').addEventListener('click',()=>seqStart());
+seqStart('an');
+
+/* ---------- Quiz ---------- */
+const Q=[
+ {q:'Welche Aufgaben hat die Kühl- und Beruhigungsleitung zwischen Kompressor und Lufttrockner?',o:['Sie kühlt die heiße Druckluft ab','Sie glättet die stoßweise Förderung des Kompressors','Sie begrenzt den Höchstdruck','Sie versorgt den Anhänger mit Vorrat'],c:[0,1],e:'Kühlen und Beruhigen. Den Höchstdruck begrenzt der Druckregler.'},
+ {q:'Welche Farbe hat der Kupplungskopf der Vorratsleitung?',o:['Gelb','Rot','Schwarz','Blau'],c:[1],e:'Rot = Vorrat, gelb = Bremse.'},
+ {q:'Was passiert, wenn während der Fahrt die Vorratsleitung (rot) abreißt?',o:['Der Anhänger wird automatisch gebremst','Der Anhänger rollt ungebremst weiter','Das Zugfahrzeug verliert seine Betriebsbremse','Die Warnleuchte geht an, sonst passiert nichts'],c:[0],e:'Das Anhängerbremsventil steuert bei Druckabfall in der roten Leitung eine Vollbremsung aus dem Anhänger-Behälter aus.'},
+ {q:'Welche Aufgabe hat das Vierkreisschutzventil?',o:['Es begrenzt den Höchstdruck der Anlage','Es sichert die Kreise gegeneinander, sodass bei Ausfall eines Kreises die anderen funktionsfähig bleiben','Es trocknet die Luft','Es verteilt die Bremskraft je nach Beladung'],c:[1],e:'Der Höchstdruck ist Sache des Druckreglers, die Beladung regelt der ALB.'},
+ {q:'Was macht der Druckregler?',o:['Er schaltet den Kompressor bei Erreichen des Abschaltdrucks auf Leerlauf','Er regelt den Bremsdruck an der Hinterachse','Er schaltet den Kompressor bei Unterschreiten des Einschaltdrucks wieder auf Förderung','Er löst die Federspeicher'],c:[0,2],e:'Abschalten bei ca. 8,1 bar, Einschalten bei ca. 7,3 bar (Richtwerte).'},
+ {q:'Wie wirkt eine Federspeicherbremse?',o:['Druckluft bremst, Feder löst','Feder bremst, Druckluft löst','Sie wirkt nur bei laufendem Motor','Sie wird über die gelbe Leitung gesteuert'],c:[1],e:'Darum bremst das Fahrzeug bei Druckverlust in Kreis 3 von selbst.'},
+ {q:'Während der Fahrt leuchtet die Druck-Warnleuchte auf. Was tust du?',o:['Weiterfahren und beim nächsten Werkstattbesuch melden','Gefahrlos so bald wie möglich anhalten und die Ursache klären','Mehrmals kräftig bremsen, damit der Druck steigt','Motordrehzahl erhöhen und weiterfahren, bis sie erlischt'],c:[1],e:'Die Warnleuchte heißt: Der Vorrat reicht womöglich nicht mehr für sichere Bremsungen. Bremsen verbraucht zusätzlich Luft.'},
+ {q:'Wozu dient der ALB-Regler?',o:['Er passt die Bremskraft der Beladung an','Er verhindert das Einfrieren der Anlage','Er überwacht den Druck in der roten Leitung','Er sichert Kreis 4'],c:[0],e:'Leer wird der Bremsdruck an der Hinterachse reduziert, damit die Räder nicht blockieren.'},
+ {q:'In welcher Reihenfolge verbindest du beim Ankuppeln die Kupplungsköpfe?',o:['Rot, dann gelb','Gelb, dann rot','Egal','Beide gleichzeitig'],c:[1],e:'Ankuppeln gelb vor rot, Abkuppeln rot vor gelb.'},
+ {q:'Wozu dient die Kontrollstellung des Handbremsventils?',o:['Um die Betriebsbremse zu prüfen','Um zu prüfen, ob das Zugfahrzeug den Zug allein mit seiner Feststellbremse halten kann','Um den Anhänger zu entlüften','Um den Lufttrockner zu regenerieren'],c:[1],e:'In Kontrollstellung wird die Anhängerbremse gelöst, nur die Federspeicher des Zugfahrzeugs halten.'},
+ {q:'Wofür ist das Löseventil (schwarzer Knopf) am Anhänger?',o:['Zum Lösen der automatischen Bremsung eines abgekuppelten Anhängers, um ihn zu rangieren','Zum Entwässern des Anhänger-Behälters','Zum Lösen der Federspeicher des Zugfahrzeugs','Zum Einstellen der ALB'],c:[0],e:'Es springt selbsttätig heraus, sobald die rote Leitung wieder Druck hat.'},
+ {q:'Was befindet sich in einem Kombizylinder (Tristop)?',o:['Ein Membranteil für die Betriebsbremse','Ein Federspeicherteil für die Feststellbremse','Der Lufttrockner','Das Relaisventil'],c:[0,1],e:'Darum sitzen Kombizylinder an der Achse mit Feststellbremse, meist der Hinterachse.'},
+ {q:'Warum muss Kondenswasser aus der Anlage ferngehalten werden?',o:['Es führt zu Korrosion','Ventile können im Winter einfrieren','Es erhöht den Luftdruck','Es verbessert die Dichtwirkung'],c:[0,1],e:'Ein Lufttrockner verhindert das, Behälter werden bei Bedarf entwässert.'},
+ {q:'Die gelbe Leitung reißt ab und du bremst. Was passiert?',o:['Der Anhänger bremst gar nicht mehr','Das Anhängersteuerventil senkt den Druck in der roten Leitung, der Anhänger bremst automatisch','Das Zugfahrzeug bremst nicht mehr','Der Druckregler schaltet ab'],c:[1],e:'Das ist die Abreißfunktion. Die Bremsung setzt leicht verzögert ein.'},
+ {q:'Nach dem Abstellen des Motors fällt der Vorratsdruck schnell und du hörst Zischen. Was tust du?',o:['Nicht losfahren, Leck suchen lassen','Motor starten, Druck aufbauen und losfahren','Nur die Feststellbremse prüfen','Das ist bei Druckluftbremsen normal'],c:[0],e:'Ein schneller Druckabfall ist ein Hinweis auf eine Undichtigkeit, die Bremswirkung kann versagen.'},
+ {q:'Warum lässt sich die Feststellbremse kurz nach dem Starten eines lange abgestellten Lkw nicht lösen?',o:['Der Druck in Kreis 3 reicht noch nicht zum Lösen der Federspeicher','Der ALB ist auf leer','Die gelbe Leitung ist drucklos','Der Lufttrockner regeneriert'],c:[0],e:'Erst bei ausreichendem Druck (ca. 5–6 bar) halten die Federspeicher gelöst. Warten, bis die Warnleuchte erlischt.'},
+ {q:'Was zeigt dir an, dass der Druckregler nicht mehr abschaltet?',o:['Das Sicherheitsventil bläst ab','Die Druck-Warnleuchte leuchtet','Der Anhänger bremst automatisch','Die Federspeicher fallen ein'],c:[0],e:'Ohne Abschaltung steigt der Druck bis zum Öffnungsdruck des Sicherheitsventils.'},
+ {q:'Was gehört zur Zweileitungs-Bremsanlage zwischen Zugfahrzeug und Anhänger?',o:['Vorratsleitung','Bremsleitung','Nebenverbraucherleitung','Federspeicherleitung'],c:[0,1],e:'Daher der Name: zwei Leitungen, rot und gelb.'},
+ {q:'Ein Leck tritt in Kreis 4 (Nebenverbraucher) auf. Welche Aussage stimmt?',o:['Die Betriebsbremse fällt komplett aus','Das Vierkreisschutzventil sichert die Bremskreise, sie bleiben funktionsfähig','Der Anhänger bremst automatisch','Die Federspeicher fallen sofort ein'],c:[1],e:'Genau dafür gibt es die Absicherung der Kreise gegeneinander.'},
+];
+let qz;
+function quizStart(list){qz={list:shuffle(list),i:0,wrong:new Set(),fails:0,tries:0,correct:0,answered:false};qRender();}
+function qRender(){
+  const el=$('#quiz');
+  if(qz.i>=qz.list.length){
+    const n=qz.list.length,w=[...qz.wrong];
+    el.innerHTML=`<span class="lbl">Ergebnis</span><div class="big">${qz.correct} / ${n}</div><p>im ersten Versuch richtig · ${qz.fails} Fehlversuch${qz.fails===1?'':'e'} insgesamt</p>`+
+      (w.length?`<p><b>Diese Fragen solltest du wiederholen:</b></p><ul class="reslist">${w.map(q=>`<li>${q.q}</li>`).join('')}</ul>`:'<div class="fb ok">Alles im ersten Versuch richtig. Stark.</div>')+
+      `<div class="qfoot">${w.length?'<button class="btn" id="qRetry">Falsche wiederholen</button>':''}<button class="btn ghost" id="qNew">Neu starten</button></div>`;
+    if(w.length) $('#qRetry').onclick=()=>quizStart(w);
+    $('#qNew').onclick=()=>quizStart(Q); return;
+  }
+  const q=qz.list[qz.i], multi=q.c.length>1;
+  qz.tries=0;qz.answered=false;
+  el.innerHTML=`<div class="qhead"><span>Frage ${qz.i+1} von ${qz.list.length}</span><span>Fehlversuche <b style="font-family:var(--f-mono)">${qz.fails}</b></span></div>
+   <div class="progress"><div style="width:${qz.i/qz.list.length*100}%"></div></div>
+   <h3 style="font-size:24px"></h3><p class="note">${multi?'Mehrere Antworten sind richtig.':'Eine Antwort ist richtig.'}</p>
+   <div class="opts">${q.o.map((o,i)=>`<label class="opt" for="qo${i}"><input type="${multi?'checkbox':'radio'}" name="qo" id="qo${i}" value="${i}"><span></span></label>`).join('')}</div>
+   <div id="qfb"></div><div class="qfoot"><button class="btn" id="qCheck">Prüfen</button><button class="btn" id="qNext" hidden>Weiter</button></div>`;
+  el.querySelector('h3').textContent=q.q;
+  el.querySelectorAll('.opt span').forEach((s,i)=>s.textContent=q.o[i]);
+  $('#qCheck').onclick=qCheck; $('#qNext').onclick=()=>{qz.i++;qRender();};
+}
+function qCheck(){
+  const q=qz.list[qz.i];
+  const sel=[...document.querySelectorAll('#quiz input:checked')].map(i=>+i.value);
+  if(!sel.length){$('#qfb').innerHTML='<div class="fb hint">Wähle mindestens eine Antwort.</div>';return;}
+  const right=sel.length===q.c.length&&sel.every(v=>q.c.includes(v));
+  qz.tries++;
+  const opts=document.querySelectorAll('#quiz .opt');
+  if(right){
+    if(qz.tries===1) qz.correct++;
+    opts.forEach((o,i)=>{if(q.c.includes(i))o.classList.add('right');});
+    $('#qfb').innerHTML=`<div class="fb ok">Richtig. ${q.e}</div>`; done();
+  } else {
+    qz.fails++; qz.wrong.add(q);
+    if(qz.tries>=2){
+      opts.forEach((o,i)=>{o.classList.toggle('right',q.c.includes(i));o.classList.toggle('wrong',sel.includes(i)&&!q.c.includes(i));});
+      $('#qfb').innerHTML=`<div class="fb bad">Leider falsch. Richtig ist markiert. ${q.e}</div>`; done();
+    } else $('#qfb').innerHTML='<div class="fb bad">Nicht ganz. Versuch es noch einmal.</div>';
+    document.querySelector('#quiz .qhead b').textContent=qz.fails;
+  }
+  function done(){$('#qCheck').hidden=true;$('#qNext').hidden=false;document.querySelectorAll('#quiz input').forEach(i=>i.disabled=true);}
+}
+quizStart(Q);
+
+
+/* ---------- Navigation ---------- */
+const PAGES=[
+ {id:'prinzip',ch:1,t:'Das Prinzip',v:'prinzip'},{id:'bereiche',ch:1,t:'Vier Bereiche',v:'bereiche'},{id:'kreise',ch:1,t:'Die vier Kreise',v:'kreise'},
+ {id:'richtwerte',ch:1,t:'Richtwerte',v:'richtwerte'},{id:'leitungen',ch:1,t:'Zwei Leitungen',v:'leitungen'},{id:'federspeicher',ch:1,t:'Federspeicher',v:'federspeicher'},
+ {id:'abfahrt',ch:1,t:'Abfahrtkontrolle',v:'abfahrt'},{id:'vorschriften',ch:1,t:'Vorschriften',v:'vorschriften'},
+ {id:'bauteile',ch:2,t:'Bauteile',v:'bauteile'},{id:'simulator',ch:3,t:'Simulator',v:'bench'},{id:'fehlersuche',ch:4,t:'Fehlersuche',v:'bench'},
+ {id:'kuppeln',ch:5,t:'An- und Abkuppeln',v:'kuppeln'},{id:'quiz',ch:6,t:'Quiz',v:'quiz'}];
+const CH={1:'Grundlagen',2:'Bauteile',3:'Simulator',4:'Fehlersuche',5:'An- und Abkuppeln',6:'Quiz'};
+(function(){
+  const nav=$('#sidenav');let html='';
+  for(const n in CH){const first=PAGES.find(p=>p.ch==n);
+    html+=`<a class="ch" href="#${first.id}" data-ch="${n}" title="${CH[n]}"><span class="n">${n}</span><span>${CH[n]}</span></a>`;
+    const subs=PAGES.filter(p=>p.ch==n); if(subs.length>1) subs.forEach((p,i)=>html+=`<a class="sub" href="#${p.id}">${n}.${i+1} ${p.t}</a>`);}
+  nav.innerHTML=html;
+})();
+function currentPage(){const h=location.hash.slice(1);return PAGES.find(p=>p.id===h)||PAGES[0];}
+function route(){
+  const h=location.hash.slice(1);const pg=PAGES.find(p=>p.id===h)||PAGES[0];const idx=PAGES.indexOf(pg);
+  document.querySelectorAll('section.view').forEach(s=>s.hidden=s.id!=='v-'+pg.v);
+  const subs=PAGES.filter(p=>p.ch===pg.ch);
+  document.querySelector('.app').classList.toggle('rail',pg.v==='bench'||pg.v==='bauteile');
+  $('#crumbNo').textContent=subs.length>1?pg.ch+'.'+(subs.indexOf(pg)+1):String(pg.ch);
+  $('#crumbT').textContent=subs.length>1?CH[pg.ch]+' · '+pg.t:pg.t;
+  document.querySelectorAll('#sidenav a').forEach(a=>{
+    const isCh=a.classList.contains('ch');
+    const cur=isCh?(a.dataset.ch==pg.ch&&subs.length===1):a.getAttribute('href')==='#'+pg.id;
+    a.setAttribute('aria-current',cur?'page':'false');
+    if(isCh) a.classList.toggle('active',a.dataset.ch==pg.ch);});
+  $('#prev').disabled=idx===0;$('#next').disabled=idx===PAGES.length-1;
+  $('#prev').onclick=()=>{location.hash=PAGES[idx-1].id};$('#next').onclick=()=>{location.hash=PAGES[idx+1].id};
+  if(pg.v==='bench'){const f=pg.id==='fehlersuche';$('#sideSim').hidden=f;$('#sideFault').hidden=!f;
+    if(!f&&S.fault&&!cur){S=freshState();prev={};syncCtl();manual.value='';$('#diagFb').innerHTML='';logMsg('Simulator: Anlage ohne Fehler.');}}
+  applyView();
+}
+window.addEventListener('hashchange',route);route();
+})();
+</script>
