@@ -159,6 +159,10 @@ a.btn{text-decoration:none;display:inline-block}
 .tools3d button[aria-pressed="true"]{background:var(--air);color:#fff;border-color:var(--air)}
 .tools3d select{max-width:180px;font-weight:500;width:auto}
 .labels3d{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.bartg{border:1px solid var(--line);background:var(--surface);color:var(--muted);font:600 12px var(--f-body);padding:4px 8px;border-radius:4px;cursor:pointer;white-space:nowrap;align-self:flex-start}
+.bartg:hover{color:var(--ink);border-color:var(--air)}
+.cams.min > :not(.bartg),.envbar.min > :not(.bartg),.tools3d.min > :not(.bartg){display:none!important}
+.cams.min,.envbar.min,.tools3d.min{max-width:none}
 .lab3d{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;font:600 11.5px var(--f-body);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:2px 8px;white-space:nowrap;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .lab3d:hover,.lab3d.sel{background:var(--air);color:#fff;border-color:var(--air)}
 .svgbox:not(.is3d) .tools3d,.svgbox:not(.is3d) .labels3d{display:none}
@@ -171,7 +175,7 @@ a.btn{text-decoration:none;display:inline-block}
 @media (max-width:1180px){#v-pkstand .bench{grid-template-columns:minmax(0,1fr) 270px}}
 @media (max-width:860px){#v-pkstand .bench{grid-template-columns:minmax(0,1fr)}}
 .svgbox:not(#pkBox) .cams [data-p]{display:none}
-#pkBox .cams button:not([data-p]){display:none}
+#pkBox .cams button:not([data-p]):not(.bartg){display:none}
 .pkstat{font-size:12.5px;color:var(--dashink);min-height:1.4em}
 .pkmini{display:flex;gap:14px;font-size:12.5px;color:var(--dashmuted)}.pkmini b{font-family:var(--f-mono);color:var(--dashink)}
 #v-pruefstand .bench{grid-template-columns:minmax(0,1fr) 270px 400px}
@@ -373,6 +377,7 @@ ol.done small{display:block;color:var(--muted);font-size:13px}
     <table class="keyt"><tbody>
       <tr><td>„Bremsen (gedrückt halten)“</td><td>Knopf unter dem Bremspedal, wirkt wie die Leertaste</td></tr>
       <tr><td>Menü</td><td>Blendet die linke Leiste aus und gibt der Ansicht mehr Platz</td></tr>
+      <tr><td>▾ / ▸ in den 3D-Leisten</td><td>Ansichten, Umgebung &amp; Fahrzeug und Werkzeuge einzeln ein- und ausklappen</td></tr>
       <tr><td>2D / 3D</td><td>Umschalten zwischen Schaltplan und 3D-Modell</td></tr>
     </tbody></table>
   </div>
@@ -1658,8 +1663,13 @@ function mount3D(box,mode){
     lab.addEventListener('click',e=>{const b=e.target.closest('.lab3d');if(!b)return;const id=b.dataset.id;if(D3.onPick)D3.onPick(id);D3.setSel&&D3.setSel(id);D3.focus(id);});}
   document.querySelectorAll('.labels3d').forEach(l=>{if(l!==lab)l.innerHTML='';});
   D3.labelsEl=lab;syncTools();
+  [[cams,'cams','Ansichten'],[eb,'env','Umgebung & Fahrzeug'],[tl,'tools','Werkzeuge']].forEach(([el,k,t])=>barCollapse(el,k,t));
   D3.size(); return true;
 }
+function barCollapse(el,k,t){if(!el||el.querySelector(':scope > .bartg'))return;const b=document.createElement('button');b.className='bartg';el.prepend(b);
+  const set=min=>{el.classList.toggle('min',min);b.textContent=min?t+' ▸':'▾';b.title=min?t+' einblenden':t+' einklappen';b.setAttribute('aria-expanded',String(!min));try{localStorage.setItem('dlb-bar-'+k,min?'1':'0');}catch(e){}};
+  let min=false;try{min=localStorage.getItem('dlb-bar-'+k)==='1';}catch(e){}set(min);
+  b.onclick=()=>{set(!el.classList.contains('min'));document.querySelectorAll('.'+el.className.split(' ')[0]).forEach(o=>{if(o!==el){o.classList.toggle('min',el.classList.contains('min'));const bb=o.querySelector(':scope > .bartg');if(bb){bb.textContent=b.textContent;bb.title=b.title;bb.setAttribute('aria-expanded',b.getAttribute('aria-expanded'));}}});};}
 function syncTools(){document.querySelectorAll('.tools3d').forEach(t=>{t.querySelector('[data-t="lab"]').setAttribute('aria-pressed',String(!!D3.labelsOn));t.querySelector('[data-t="xray"]').setAttribute('aria-pressed',String(!!D3.xray));});}
 function variantSim(v,pv){if(typeof S==='undefined'||!S)return;
   if(v==='solo'){S.coupled=false;S.red=false;S.yellow=false;S.iso=false;}
