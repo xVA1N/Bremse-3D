@@ -10,7 +10,7 @@
 /* Layout: App mit fester Kapitelleiste links, jede Seite füllt genau einen Bildschirm; Rot/Gelb tragen die Bedeutung der Kupplungsköpfe */
 :root{
   --bg:#e9edf1; --surface:#ffffff; --surface2:#f3f5f8; --ink:#16202a; --muted:#566473; --line:#c8d0d9;
-  --air:#1d6bd6; --red:#cf2b23; --yel:#c99700; --brake:#dd5a12; --ok:#1d8048;
+  --air:#1d6bd6; --red:#cf2b23; --yel:#c99700; --brake:#dd5a12; --ok:#1d8048; --ebs:#7445c9;
   --dash:#121820; --dash2:#1f2934; --dashink:#e6ecf2; --dashmuted:#8b9aab;
   --f-disp:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
   --f-body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -18,11 +18,11 @@
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0e1318; --surface:#161d25; --surface2:#1c252f; --ink:#e4e9ee; --muted:#93a1b0; --line:#2d3946;
-  --air:#5ea3ff; --red:#ff5a50; --yel:#f0c232; --brake:#ff8b47; --ok:#3fcc7c;
+  --air:#5ea3ff; --red:#ff5a50; --yel:#f0c232; --brake:#ff8b47; --ok:#3fcc7c; --ebs:#b392ff;
   --dash:#080b0f; --dash2:#18212b; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0e1318; --surface:#161d25; --surface2:#1c252f; --ink:#e4e9ee; --muted:#93a1b0; --line:#2d3946;
-  --air:#5ea3ff; --red:#ff5a50; --yel:#f0c232; --brake:#ff8b47; --ok:#3fcc7c;
+  --air:#5ea3ff; --red:#ff5a50; --yel:#f0c232; --brake:#ff8b47; --ok:#3fcc7c; --ebs:#b392ff;
   --dash:#080b0f; --dash2:#18212b; color-scheme:dark}
 *{box-sizing:border-box}
 html,body{height:100%}
@@ -117,6 +117,29 @@ table.vals th{font:600 11.5px/1.2 var(--f-body);text-transform:uppercase;letter-
 .tag3d{position:absolute;pointer-events:none;font:600 12.5px var(--f-body);background:var(--surface);color:var(--ink);border:1px solid var(--line);padding:3px 8px;border-radius:4px;transform:translate(-50%,-150%);white-space:nowrap;z-index:2}
 .fail3d{position:absolute;inset:auto 10px 10px 10px}
 .legend3d{font-size:12.5px;color:var(--muted)}
+.plan .eline{fill:none;stroke:var(--ebs);stroke-width:2;stroke-dasharray:2 4}
+.plan .comp.ebsC rect.box{stroke:var(--ebs);stroke-width:2}
+.orders{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:14px}
+.olist{overflow-y:auto;gap:6px}
+.ocard{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:6px;padding:10px;cursor:pointer;font:inherit}
+.ocard.sel{border-color:var(--air);box-shadow:inset 0 0 0 1px var(--air)}
+.oid{font:700 19px var(--f-disp);color:var(--air)}
+.ot{font-weight:600;line-height:1.3}.ot small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+.ost{font:600 12px var(--f-body);padding:3px 8px;border-radius:10px;background:var(--surface);border:1px solid var(--line);white-space:nowrap}
+.ost.ok{color:var(--ok);border-color:var(--ok)}.ost.run{color:#fff;background:var(--brake);border-color:var(--brake)}
+.odetail{overflow-y:auto}
+.ohead h2{margin-top:4px}
+.ometa{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:8px 0 0;font-size:14px}.ometa dt{color:var(--muted)}.ometa dd{margin:0}
+.osteps{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:5px}
+.osteps li{display:grid;grid-template-columns:22px 1fr;gap:6px}
+.osteps li::before{content:"";width:14px;height:14px;border:2px solid var(--line);border-radius:3px;margin-top:4px}
+.osteps li.done::before{background:var(--ok);border-color:var(--ok)}
+.osteps li.done{color:var(--muted)}
+.odiag{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 12px;font-size:14px}
+.odiag label{display:flex;gap:8px;align-items:flex-start}.odiag input{margin-top:4px;accent-color:var(--air)}
+a.btn{text-decoration:none;display:inline-block}
+.obanner{font:600 13px var(--f-body);color:#fff;background:var(--brake);padding:6px 12px;border-radius:14px;text-decoration:none;white-space:nowrap}
+@media (max-width:860px){.orders{grid-template-columns:minmax(0,1fr)}.obanner{font-size:12px}}
 .envbar{position:absolute;left:6px;bottom:6px;display:flex;gap:6px;flex-wrap:wrap}
 #psBox .envbar{display:none}
 #v-pruefstand .bench{grid-template-columns:minmax(0,1fr) 270px 400px}
@@ -287,6 +310,7 @@ ol.done small{display:block;color:var(--muted);font-size:13px}
 <header class="topbar">
   <div class="brand"><h1>Druckluftbremse Übungsstand</h1><i style="background:var(--red)"></i><i style="background:var(--yel)"></i></div>
   <div class="crumb"><span id="crumbNo">1.1</span><b id="crumbT">Prinzip</b></div>
+  <a class="obanner" id="orderBanner" href="#auftraege" hidden></a>
   <div class="pager"><button class="pbtn" id="prev">‹ Zurück</button><button class="pbtn next" id="next">Weiter ›</button></div>
 </header>
 
@@ -444,6 +468,27 @@ ol.done small{display:block;color:var(--muted);font-size:13px}
     </div>
   </div></section>
 
+  <section class="view" id="v-ebs" hidden><div class="sheet">
+    <div class="text">
+      <span class="lbl">Grundlagen</span><h2>EBS: Elektronisches Bremssystem</h2>
+      <p>Beim EBS wird die Bremse elektrisch angesteuert. Der Bremswertgeber am Pedal meldet den Bremswunsch an das Steuergerät. Dieses regelt über Achsmodulatoren den Druck an jedem Rad, mit eingebautem ABS und lastabhängiger Bremskraftverteilung.</p>
+      <ul>
+        <li><b>Kürzere Ansprech- und Schwellzeit</b>, weil das Signal elektrisch kommt und nicht erst Luft durch lange Steuerleitungen strömen muss.</li>
+        <li><b>Kein mechanischer ALB-Regler:</b> Die Achslast kommt z. B. aus dem Luftbalgdruck.</li>
+        <li><b>Anhänger:</b> Über den ISO-7638-Stecker bekommt das Anhänger-EBS Strom und Daten (CAN). Die gelbe Leitung bleibt zusätzlich als pneumatische Ansteuerung.</li>
+        <li><b>Redundanz:</b> Fällt die Elektronik aus, bremst die Anlage pneumatisch weiter, langsamer und ohne Regelfunktionen.</li>
+      </ul>
+    </div>
+    <div class="aside">
+      <span class="lbl">Warnleuchten</span>
+      <table class="vals"><tbody>
+        <tr><td><b>Gelb</b></td><td>Störung mit eingeschränkter Funktion, z. B. Raddrehzahlsensor oder ISO-Stecker zum Anhänger fehlt. Weiterfahrt vorsichtig möglich, Werkstatt aufsuchen.</td></tr>
+        <tr><td><b>Rot</b></td><td>Schwere Störung, z. B. Redundanzbetrieb. Bremsweg kann länger sein. Anhalten, wenn es gefahrlos möglich ist, und Werkstatt verständigen.</td></tr>
+      </tbody></table>
+      <div class="merke"><span class="lbl">Im Übungsstand</span><p>Im Simulator schaltest du EBS mit dem Schalter ein und aus. Plan und 3D-Modell zeigen dann Steuergerät, Achsmodulatoren und ISO-7638-Stecker. Die genaue Ausführung und die Bedeutung der Leuchten stehen in der Betriebsanleitung.</p></div>
+    </div>
+  </div></section>
+
   <!-- 2 Bauteile -->
   <section class="view" id="v-bauteile" hidden>
     <div class="bench parts">
@@ -481,6 +526,7 @@ ol.done small{display:block;color:var(--muted);font-size:13px}
           <div class="ctl"><span class="lbl">Motor</span><div class="seg" id="motor"><button data-v="0">Aus</button><button data-v="1">An</button></div></div>
           <div class="ctl"><label class="lbl" for="pedal">Bremspedal <output id="pedalv">0 %</output></label><input type="range" id="pedal" min="0" max="100" value="0"></div>
           <div class="ctl"><span class="lbl">Handbremsventil</span><div class="seg" id="park"><button data-v="fahrt">Fahrt</button><button data-v="gezogen">Gezogen</button><button data-v="kontroll">Kontrolle</button></div></div>
+          <div class="ctl"><span class="lbl">EBS (elektronische Bremse)</span><div class="seg" id="ebsSeg"><button data-v="0">Aus</button><button data-v="1">An</button></div></div>
           <div class="ctl"><label class="lbl" for="load">Beladung <output id="loadv">50 %</output></label><input type="range" id="load" min="0" max="100" value="50"></div>
           <div class="ctl"><span class="lbl">Anhänger</span>
             <div class="tgs">
@@ -489,6 +535,7 @@ ol.done small{display:block;color:var(--muted);font-size:13px}
               <button class="tg r" id="tgRed"><span class="dot"></span>Rot dran</button>
               <button class="tg" id="tgLoese"><span class="dot"></span>Löseventil</button>
               <button class="tg r" id="tgParkT"><span class="dot"></span>Parkventil</button>
+              <button class="tg" id="tgIso"><span class="dot"></span>ISO 7638</button>
             </div>
           </div>
           <div class="btnrow"><button class="btn ghost" id="drain">Entwässern</button><button class="btn ghost" id="test8">8× Vollbremsung</button><button class="btn ghost" id="reset">Zurücksetzen</button></div>
@@ -563,6 +610,9 @@ ol.done small{display:block;color:var(--muted);font-size:13px}
     </div>
   </section>
 
+  <!-- 6 Werkstattaufträge -->
+  <section class="view" id="v-auftraege" hidden><div class="orders"><div class="card olist" id="olist"></div><div class="card odetail" id="odetail"></div></div></section>
+
   <!-- 5 Kuppeln -->
   <section class="view" id="v-kuppeln" hidden>
     <div class="seqtop">
@@ -591,6 +641,12 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const fmt=v=>v.toFixed(1).replace('.',',');
 /* ---------- Bauteile ---------- */
 const COMPS=[
+ {id:'ecu',x:880,y:280,w:110,h:46,l:['EBS-','Steuergerät'],ebs:1,
+  name:'EBS-Steuergerät',fn:'Zentrale des EBS. Wertet Bremswunsch, Raddrehzahlen, Drücke und Achslast aus und steuert die Achsmodulatoren und den Anhänger an.',merke:'Beim Einschalten der Zündung Selbsttest. Gelbe und rote Warnleuchte zeigen Störungen an.',fehler:'Ausfall: Rückfall auf die pneumatische Redundanz, rote Warnleuchte, längere Ansprechzeit.'},
+ {id:'modVA',x:880,y:128,w:110,h:46,l:['Achsmodulator','VA (ABS)'],ebs:1,
+  name:'Achsmodulator Vorderachse',fn:'Proportional-Relaisventil mit Drucksensor, dazu ABS-Ventile je Rad. Stellt den Bremsdruck an der Vorderachse nach dem Sollwert des Steuergeräts ein.',merke:'Bei Stromausfall steuert der Bremswertgeber das Ventil pneumatisch (Redundanz).',fehler:'Ventil- oder Sensorfehler: Warnleuchte, Regelung an der Achse eingeschränkt.'},
+ {id:'iso',x:934,y:398,w:62,h:30,l:['ISO'],ebs:1,
+  name:'ISO-7638-Steckverbindung',fn:'Siebenpolige Verbindung zum Anhänger: Stromversorgung und CAN-Datenleitung für das Anhänger-ABS/EBS.',merke:'Vor der Fahrt stecken. Fehlt sie, bremst der Anhänger nur pneumatisch und ohne ABS, die gelbe Warnleuchte geht an.',fehler:'Stecker fehlt, Kontakte korrodiert oder Kabel beschädigt: Warnleuchte, kein ABS am Anhänger.'},
  {id:'komp',x:12,y:230,w:92,h:56,l:['Kompressor'],v:'ps',
   name:'Kompressor (Luftpresser)',fn:'Wird vom Motor angetrieben, saugt Luft an und verdichtet sie. Fördert nur bei laufendem Motor.',merke:'Kein Motor, kein Druckaufbau. Abgestellt hält die Anlage nur, was in den Behältern ist.',fehler:'Fördert nicht: Druck steigt trotz laufendem Motor nicht.'},
  {id:'kschl',x:118,y:230,w:82,h:56,l:['Kühl- und','Beruhigung'],
@@ -668,6 +724,10 @@ const PIPES=[
 
 /* ---------- Fehlerkatalog ---------- */
 const FAULTS=[
+ {id:'ebsRedundanz',ebs:1,name:'EBS-Steuergerät gestört (Redundanzbetrieb)',report:'„Die rote Bremsen-Warnleuchte ist an. Der Lkw bremst, aber spürbar später.“',
+  hint:'Achte auf die Warnleuchten und darauf, wie schnell der Bremsdruck nach dem Treten ansteigt. Vergleiche die Hinterachse bei leer und beladen.',explain:'Das Steuergerät regelt nicht mehr. Die Anlage bremst über die pneumatische Redundanz: Der Bremswertgeber steuert die Modulatoren direkt pneumatisch an. Das funktioniert, aber langsamer und ohne lastabhängige Regelung.',fix:'Fehlerspeicher mit Diagnosegerät auslesen, Spannungsversorgung, Stecker und Steuergerät prüfen. Weiterfahrt nur nach Herstellervorgabe.'},
+ {id:'drehzahl',ebs:1,name:'Raddrehzahlsensor Hinterachse links defekt',report:'„Die gelbe EBS-Leuchte geht nach dem Start nicht mehr aus. Sonst merke ich nichts.“',
+  hint:'Der ISO-Stecker steckt, trotzdem leuchtet Gelb. Welche Bauteile überwacht das EBS außer der Steckverbindung?',explain:'Das EBS erkennt das fehlende Signal eines Raddrehzahlsensors. ABS und Regelung an diesem Rad sind eingeschränkt, die Grundbremsfunktion bleibt erhalten.',fix:'Fehlerspeicher auslesen, Sensor nachschieben bzw. Abstand zum Polrad prüfen, Sensor oder Kabel tauschen.'},
  {id:'belagVeroelt',name:'Bremsbelag Hinterachse rechts verölt',report:'„Beim Bremsen zieht der Lkw nach links. Hinten rechts sieht die Felge innen ölig aus.“',
   hint:'Auf dem Bremsenprüfstand die Hinterachse messen und links mit rechts vergleichen.',explain:'Öl am Belag (z. B. undichter Radnaben-Dichtring) senkt den Reibwert. Rechts entsteht deutlich weniger Bremskraft, die Differenz an der Achse liegt über 25 %. Das Fahrzeug zieht zur stärker bremsenden Seite.',fix:'Ursache des Ölverlusts beheben, Beläge erneuern, Trommel/Scheibe reinigen bzw. ersetzen. Immer achsweise.'},
  {id:'trommelUnrund',name:'Bremstrommel Hinterachse links unrund',report:'„Das Bremspedal pulsiert bei leichten Bremsungen, das Fahrzeug ruckelt beim Ausrollen.“',
@@ -706,9 +766,10 @@ const FAULTS=[
 
 /* ---------- Zustand ---------- */
 let S;
+function has(id){return S.fault===id||S.fault2===id;}
 function freshState(o={}){
   return Object.assign({motor:false,pedal:0,park:'gezogen',load:.5,coupled:true,red:true,yellow:true,loese:false,parkT:false,
-    ps:8,p1:8,p2:8,p3:8,p4:8,hVA:0,hHA:0,sp:0,rOut:8,yOut:8,rIn:8,yIn:8,pt:8,tb:8,compOn:false,safety:false,abr:0,water:0,fault:null,tbx:8,spring:1,hHAraw:0,spc:0,yPedal:0,rHose:8,yHose:8,emerg:false},o);
+    ps:8,p1:8,p2:8,p3:8,p4:8,hVA:0,hHA:0,sp:0,rOut:8,yOut:8,rIn:8,yIn:8,pt:8,tb:8,compOn:false,safety:false,abr:0,water:0,fault:null,fault2:null,ebs:false,iso:true,tbx:8,spring:1,hHAraw:0,spc:0,yPedal:0,rHose:8,yHose:8,emerg:false},o);
 }
 S=freshState();
 let prev={};
@@ -718,11 +779,11 @@ function approach(cur,target,rate,dt){return cur+(target-cur)*Math.min(1,rate*dt
 function step(dt){
   const F=S.fault;
   // Kompressor + Druckregler
-  if(S.motor&&F!=='kompressor'){
-    if(F==='regler') S.compOn=true;
+  if(S.motor&&!has('kompressor')){
+    if(has('regler')) S.compOn=true;
     else { if(S.ps>=8.1) S.compOn=false; else if(S.ps<=7.3) S.compOn=true; }
   } else S.compOn=false;
-  if(S.compOn){ S.ps+=1.3*dt; if(F==='trockner') S.water+=dt; }
+  if(S.compOn){ S.ps+=1.3*dt; if(has('trockner')) S.water+=dt; }
   S.safety=false;
   if(S.ps>10){S.ps=10;S.safety=true;}
   // Vierkreisschutz
@@ -735,23 +796,25 @@ function step(dt){
     }
   }
   // Lecks
-  if(F==='leckK1') S.p1-=S.p1*0.6*dt;
-  if(F==='leckK3') S.p3-=S.p3*0.25*dt;
-  if(F==='leckK4') S.p4-=S.p4*0.35*dt;
-  if(F==='kopfUndicht'&&S.coupled&&S.red) S.p3-=0.09*dt;
+  if(has('leckK1')) S.p1-=S.p1*0.6*dt;
+  if(has('leckK3')) S.p3-=S.p3*0.25*dt;
+  if(has('leckK4')) S.p4-=S.p4*0.35*dt;
+  if(has('kopfUndicht')&&S.coupled&&S.red) S.p3-=0.09*dt;
   // Betriebsbremse
-  const alb = F==='alb'?0.4:0.4+0.6*S.load;
+  const ebsOn=S.ebs&&!has('ebsRedundanz');
+  const brate=ebsOn?14:(S.ebs?4:8);
+  const alb = S.ebs?(ebsOn?0.4+0.6*S.load:0.7):(has('alb')?0.4:0.4+0.6*S.load);
   const tVA=S.pedal*Math.min(S.p2,8);
   let tHA=S.pedal*Math.min(S.p1,8)*alb;
-  if(F==='zylHA') tHA*=0.55;
+  if(has('zylHA')) tHA*=0.55;
   const oVA=S.hVA,oHA=S.hHA;
-  S.hVA=approach(S.hVA,tVA,8,dt); S.hHA=approach(S.hHA,tHA,8,dt);
+  S.hVA=approach(S.hVA,tVA,brate,dt); S.hHA=approach(S.hHA,tHA,brate,dt);
   if(S.hVA>oVA) S.p2-=(S.hVA-oVA)*0.05;
   if(S.hHA>oHA) S.p1-=(S.hHA-oHA)*0.05;
-  if(F==='zylHA'&&S.hHA>0.2) S.p1-=0.12*S.hHA*dt;
+  if(has('zylHA')&&S.hHA>0.2) S.p1-=0.12*S.hHA*dt;
   S.hHAraw=S.pedal*Math.min(S.p1,8);
   // Feststellbremse
-  const spT = (S.park==='fahrt'&&F!=='eingefroren')?Math.min(S.p3,8):0;
+  const spT = (S.park==='fahrt'&&!has('eingefroren'))?Math.min(S.p3,8):0;
   const oSp=S.sp; S.sp=approach(S.sp,spT,4,dt);
   if(S.sp>oSp) S.p3-=(S.sp-oSp)*0.1;
   S.spc = S.park==='fahrt'?Math.min(S.p3,8):0;
@@ -763,24 +826,24 @@ function step(dt){
   const oY=S.yOut;
   S.yOut=approach(S.yOut,Math.min(Math.max(yPedal,yPark),S.p3),8,dt);
   if(S.yOut>oY) S.p3-=(S.yOut-oY)*0.03;
-  const yellowLeaks = S.pedal>0.15 && S.coupled && S.red && (F==='gelb' || !S.yellow);
+  const yellowLeaks = S.pedal>0.15 && S.coupled && S.red && (has('gelb') || !S.yellow);
   if(yellowLeaks) S.abr+=dt; else S.abr=Math.max(0,S.abr-dt*3);
   const rT = S.abr>1.2?0:Math.min(S.p3,8);
   S.rOut=approach(S.rOut,rT,S.abr>1.2?3:6,dt);
   S.time=(S.time||0)+dt;
   if(yellowLeaks&&S.abrStart==null&&S.rOut>6){S.abrStart=S.time;S.abrDone=false;}
-  if(S.abrStart!=null&&!S.abrDone&&S.rOut<=1.5){S.abrDone=true;const d=S.time-S.abrStart;logMsg('Abreißprüfung: rote Leitung nach '+d.toFixed(1).replace('.',',')+' s auf 1,5 bar (Vorgabe ≤ 2 s) '+(d<=2?'✓ bestanden':'✗ nicht bestanden'));}
+  if(S.abrStart!=null&&!S.abrDone&&S.rOut<=1.5){S.abrDone=true;const d=S.time-S.abrStart;orderMark('abriss');logMsg('Abreißprüfung: rote Leitung nach '+d.toFixed(1).replace('.',',')+' s auf 1,5 bar (Vorgabe ≤ 2 s) '+(d<=2?'✓ bestanden':'✗ nicht bestanden'));}
   if(!yellowLeaks&&S.rOut>6) S.abrStart=null;
   // Leitungen zum Anhänger
-  const sw=F==='tausch';
+  const sw=has('tausch');
   let rIn=0,yIn=0;
   if(S.coupled){
     if(sw){ if(S.red&&S.yellow){rIn=S.yOut;yIn=S.rOut;} }
-    else { if(S.red&&F!=='rot') rIn=S.rOut; if(S.yellow&&F!=='gelb') yIn=S.yOut; }
+    else { if(S.red&&!has('rot')) rIn=S.rOut; if(S.yellow&&!has('gelb')) yIn=S.yOut; }
   }
-  S.rHose = S.coupled&&S.red ? (sw?S.yOut:(F==='rot'?0:S.rOut)) : 0;
-  S.yHose = S.coupled&&S.yellow ? (sw?S.rOut:(F==='gelb'?0:S.yOut)) : 0;
-  S.rIn=approach(S.rIn,rIn,6,dt); S.yIn=approach(S.yIn,yIn,8,dt);
+  S.rHose = S.coupled&&S.red ? (sw?S.yOut:(has('rot')?0:S.rOut)) : 0;
+  S.yHose = S.coupled&&S.yellow ? (sw?S.rOut:(has('gelb')?0:S.yOut)) : 0;
+  S.rIn=approach(S.rIn,rIn,6,dt); S.yIn=approach(S.yIn,yIn,(ebsOn&&S.iso&&S.coupled)?14:8,dt);
   if(S.rIn>S.pt+0.01){const f=(S.rIn-S.pt)*1.2*dt;S.pt+=f;S.p3-=f*0.12;}
   if(!S.coupled) S.pt-=0.004*dt;
   // Anhängerbremsventil
@@ -793,6 +856,9 @@ function step(dt){
   if(S.tb>oTb) S.pt-=(S.tb-oTb)*0.08;
   S.tbx = Math.max(S.tb, S.parkT?8:0);
   for(const k of ['ps','p1','p2','p3','p4','pt']) S[k]=Math.max(0,S[k]);
+  if(!S.motor&&S.pedal<0.01){if(!S.dT)S.dP=[S.p1,S.p2,S.p3,S.p4];S.dT=(S.dT||0)+dt;
+    if(S.dT>=30&&!S.dDone){S.dDone=true;const d=[S.p1,S.p2,S.p3,S.p4].map((v,i)=>S.dP[i]-v);logMsg('Dichtheitsprobe 30 s (Motor aus): Verlust K1 '+fmt(d[0])+' · K2 '+fmt(d[1])+' · K3 '+fmt(d[2])+' · K4 '+fmt(d[3])+' bar.');orderMark('dicht');}}
+  else{S.dT=0;S.dDone=false;}
 }
 
 const KN=[{id:'loese',x:722,y:645,col:'var(--ink)',t:'Löseventil',info:{name:'Löseventil (schwarzer Knopf)',fn:'Löst die automatische Bremsung eines abgekuppelten Anhängers, damit er rangiert werden kann. Springt selbsttätig heraus, sobald die rote Leitung wieder Druck hat.',merke:'Nach dem Rangieren sofort wieder sichern: Parkventil ziehen, Keile anlegen.',fehler:'Abgekuppelt gedrückt gelassen: Anhänger rollt weg.'}},
@@ -1135,6 +1201,20 @@ function init3D(){
   R('yIn',[[-0.42,1.45,0.2],[-0.65,1.45,0.2],[-0.65,1.26,0.2],[-8.6,1.26,0.2],[-8.6,1.235,0.2]],['tkG','abv'],'y',semi);
   R('pt',[[-8.735,1.15,0.25],[-8.85,1.15,0.25],[-8.85,0.98,0.25],[-8.85,0.98,-0.3],[-7.8,0.98,-0.3]],['abv','tb'],null,semi);
   [-9.15,-10.45,-11.75].forEach(x=>[-1,1].forEach(s=>R('tb',[[-8.6,1.01,0.25],[-8.6,0.80,0.25],[-8.6,0.80,0.0],[x,0.80,0.0],[x,0.80,s*0.66],[x,0.735,s*0.66]],['abv','tzyl'],null,semi)));
+  // ---- EBS-Komponenten (mit Schalter ein-/ausblendbar) ----
+  const ebsG=[new THREE.Group(),new THREE.Group(),new THREE.Group(),new THREE.Group()];chassis.add(ebsG[0]);trailer.add(ebsG[1]);tSemi.add(ebsG[2]);semi.add(ebsG[3]);
+  const ebsBox=(g,w,h,d,mat,pos,id)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat.clone());m.position.set(pos[0],pos[1],pos[2]);m.userData.id=id;(parts[id]=parts[id]||[]).push(m);g.add(m);return m;};
+  const purple=M(0x6d4bb8,.5,.3);
+  ebsBox(ebsG[0],0.24,0.07,0.17,MAT.black,[3.7,1.9,-0.5],'ecu');ebsBox(ebsG[0],0.05,0.045,0.12,purple,[3.84,1.9,-0.5],'ecu');
+  [[0.72,0.45],[0.66,-0.45]].forEach(([y,z])=>{ebsBox(ebsG[0],0.1,0.1,0.1,MAT.valve,[2.35,y,z],'modVA');ebsBox(ebsG[0],0.04,0.03,0.05,purple,[2.35,y+0.065,z],'modVA');});
+  ebsBox(ebsG[0],0.05,0.035,0.05,purple,[-1.2,0.80,0.30],'alb');
+  ebsBox(ebsG[0],0.03,0.1,0.08,MAT.frame,[-4.24,1.06,0],'iso');ebsBox(ebsG[1],0.03,0.1,0.08,MAT.frame,[-5.58,1.2,0],'iso');
+  const isoM=(g,pos)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,0.08,16),MAT.black.clone());m.rotation.z=Math.PI/2;m.position.set(pos[0],pos[1],pos[2]);m.userData.id='iso';(parts.iso=parts.iso||[]).push(m);g.add(m);};
+  isoM(ebsG[0],[-4.3,1.12,0]);isoM(ebsG[1],[-5.5,1.24,0]);isoM(ebsG[2],[1.80,1.36,0]);isoM(ebsG[3],[-0.30,1.40,0]);
+  const cableM=new THREE.MeshStandardMaterial({color:0x17181b,roughness:.7});
+  const cab1=new THREE.Mesh(new THREE.TubeGeometry(new Helix([-4.35,1.12,0],[-5.45,1.24,0],0.04,8),160,0.012,6,false),cableM);ebsG[0].add(cab1);
+  const cab2=new THREE.Mesh(new THREE.TubeGeometry(new Helix([1.75,1.36,0],[-0.25,1.40,0],0.04,14),240,0.012,6,false),cableM);ebsG[2].add(cab2);
+  D3.ebs={g:ebsG,cab1,cab2};
   // Kühlschlange als klickbares Bauteil (unsichtbare Hülle)
   const coilHit=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.9,10),new THREE.MeshBasicMaterial({visible:false}));
   coilHit.rotation.z=Math.PI/2;coilHit.position.set(1.81,1.115,-0.66);coilHit.userData.id='kschl';chassis.add(coilHit);(parts.kschl=parts.kschl||[]).push(coilHit);
@@ -1218,6 +1298,7 @@ function init3D(){
   function setSel(id){selId=id;}
   function update(t){
     const coupled=S.coupled;
+    const ebV=S.ebs||!!D3.forceEBS;D3.ebs.g.forEach(g=>g.visible=ebV);D3.ebs.cab1.visible=D3.ebs.cab2.visible=S.ebs&&coupled&&S.iso;(parts.alb||[]).forEach((m,i)=>{if(i===1||i===2)m.visible=!ebV;});
     const sat=D3.variant==='sattel';trailer.visible=!sat;semi.visible=sat;tSemi.visible=sat;
     trailer.position.x=coupled?0:-0.9;semi.position.x=coupled?0:-1.4;D3.legs.forEach(l=>l.position.y=coupled?0.45:0.3);
     pipes.forEach(p=>{
@@ -1304,22 +1385,32 @@ const GROUPS=[
  {id:'e',name:'Energieversorgung',c:'var(--air)',text:'Erzeugt, reinigt, speichert und verteilt die Druckluft.',ids:['komp','kschl','regl','tro','vks','b1','b2','b3','b4']},
  {id:'b',name:'Betriebsbremse',c:'var(--brake)',text:'Pedal, lastabhängige Regelung und die Zylinder an Vorder- und Hinterachse.',ids:['bbv','alb','mzVA','kzHA']},
  {id:'f',name:'Feststellbremse',c:'var(--ok)',text:'Handbremsventil, Relaisventil und die Federspeicher.',ids:['hbv','rel']},
+ {id:'x',name:'EBS (elektronisch)',c:'var(--ebs)',text:'Steuergerät, Achsmodulatoren und Steckverbindung zum Anhänger. Im Simulator mit dem EBS-Schalter zuschaltbar.',ids:['ecu','modVA','iso']},
  {id:'a',name:'Anhängersteuerung',c:'var(--yel)',text:'Vom Steuerventil über die Kupplungsköpfe bis zur Bremse des Anhängers.',ids:['asv','kkG','kkR','tkG','tkR','tb','abv','loese','parkT','tzyl']},
 ];
 const GRP_OF={};GROUPS.forEach(g=>g.ids.forEach(i=>GRP_OF[i]=g));
 KN.forEach(k=>{Object.assign(k,k.info);});
 const ALL=[...COMPS,...KN];
-const byId=id=>ALL.find(c=>c.id===id);
+const EBS_INFO={
+ bbv:{l:['Brems-','wertgeber'],name:'Bremswertgeber (EBS)',fn:'Erfasst den Pedalweg elektrisch mit zwei Sensoren und meldet den Bremswunsch an das Steuergerät. Pneumatisch steuert er zusätzlich die Redundanz.',merke:'Elektrisch wird gebremst, pneumatisch ist die Rückfallebene.',fehler:'Sensorfehler: Warnleuchte, Bremsung über die pneumatische Redundanz.'},
+ alb:{l:['Achsmod. HA'],name:'Achsmodulator Hinterachse (EBS)',fn:'Regelt den Bremsdruck je Rad der Hinterachse elektronisch, mit Drucksensoren und ABS-Funktion. Übernimmt die lastabhängige Bremskraftverteilung, ein mechanischer ALB-Regler entfällt.',merke:'Die Achslast kommt z. B. aus dem Luftbalgdruck.',fehler:'Ausfall: Redundanzbetrieb ohne lastabhängige Regelung, rote Warnleuchte.'},
+ asv:{l:['Anhänger-','steuermodul'],name:'Anhängersteuermodul (EBS)',fn:'Stellt den Druck in der gelben Leitung elektronisch nach dem Sollwert des Steuergeräts ein. Die pneumatische Abreißfunktion bleibt erhalten.',merke:'Mit ISO-7638-Stecker kommt der Bremswunsch zusätzlich als Datensignal zum Anhänger.',fehler:'Störung: Warnleuchte, Anhänger nur pneumatisch angesteuert.'},
+ abv:{l:['Anhänger-','EBS-Modul'],name:'Anhänger-EBS-Modulator',fn:'Bremst den Anhänger nach dem Datensignal über ISO 7638, mit ABS und lastabhängiger Regelung. Ohne Stecker arbeitet er nur pneumatisch über die gelbe Leitung.',merke:'Rote und gelbe Leitung sowie Löse- und Parkventil funktionieren wie beim konventionellen Anhänger.',fehler:'Ohne Strom: keine ABS-Funktion am Anhänger, Warnleuchte.'}};
+const byId=id=>{const c=ALL.find(c=>c.id===id);return (c&&typeof S!=='undefined'&&S&&S.ebs&&EBS_INFO[id])?Object.assign({},c,EBS_INFO[id]):c;};
 
 /* ---------- Plan-Zeichnung ---------- */
 const NS='http://www.w3.org/2000/svg';
 const mk=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
+const ELINES=[[[850,150],[872,150]],[[795,40],[795,30],[872,30]],[[880,151],[872,151]],[[872,30],[872,303],[880,303]],[[900,326],[900,392],[800,392],[800,400]],[[965,326],[965,398]],[[996,413],[999,413],[999,553],[848,553],[848,572],[830,572]]];
+function setPlanEBS(R,on){R.ebsEls.forEach(e=>e.style.display=on?'':'none');
+  for(const id in EBS_INFO){const r=R.comps[id],c=COMPS.find(x=>x.id===id);if(!r||!r.tx)continue;const L=on?EBS_INFO[id].l:c.l;if(L.length===r.tx.length)r.tx.forEach((t,i)=>t.textContent=L[i]);}}
 function buildPlan(svg,live,onPick,onKnob){
-  const R={comps:{},pipes:[],knobs:{}};
+  const R={comps:{},pipes:[],knobs:{},ebsEls:[]};
   const z1=mk('text',{class:'zone',x:16,y:24},svg);z1.textContent='ZUGFAHRZEUG';
   mk('line',{class:'divider',x1:10,y1:500,x2:990,y2:500},svg);
   const z2=mk('text',{class:'zone',x:16,y:524},svg);z2.textContent='ANHÄNGER';
-  const gP=mk('g',{},svg),gC=mk('g',{},svg),gK=mk('g',{},svg);
+  const gP=mk('g',{},svg),gE=mk('g',{},svg),gC=mk('g',{},svg),gK=mk('g',{},svg);R.ebsEls=[gE];
+  ELINES.forEach(pts=>mk('path',{class:'eline',d:'M'+pts.map(q=>q.join(',')).join(' L')},gE));
   PIPES.forEach(pp=>{const d='M'+pp.p.map(q=>q.join(',')).join(' L');
     const bg=mk('path',{d,class:'pipe bgp'+(pp.c?' ctrl':'')},gP);
     R.pipes.push({def:pp,bg});});
@@ -1335,7 +1426,8 @@ function buildPlan(svg,live,onPick,onKnob){
     if(live&&c.brk) r.brk=mk('rect',{class:'brk',x:c.x,y:c.y,width:c.w,height:c.h,rx:5,'fill-opacity':0},g);
     const showV=live&&c.v&&!c.head;
     const n=c.l.length, cy=c.y+c.h/2-(n-1)*7+(showV?-5:0);
-    c.l.forEach((t,i)=>{const tx=mk('text',{x:c.x+c.w/2,y:cy+i*14+4,'text-anchor':'middle'},g);tx.textContent=t;});
+    r.tx=c.l.map((t,i)=>{const tx=mk('text',{x:c.x+c.w/2,y:cy+i*14+4,'text-anchor':'middle'},g);tx.textContent=t;return tx;});
+    if(c.ebs){g.classList.add('ebsC');R.ebsEls.push(g);}
     if(showV) r.vt=mk('text',{class:'v',x:c.x+c.w/2,y:c.y+c.h-9,'text-anchor':'middle'},g);
     const pick=()=>onPick(c);
     g.addEventListener('click',pick);
@@ -1373,6 +1465,7 @@ const planParts=buildPlan($('#planParts'),false,c=>selectPart(c.id),k=>selectPar
 })();
 function selectPart(id){
   partSel=id; const c=byId(id), g=GRP_OF[id];
+  setPlanEBS(planParts,S.ebs||g.id==='x');D3.forceEBS=g.id==='x';
   document.querySelectorAll('#plist button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.id===id)));
   for(const k in planParts.comps){const r=planParts.comps[k];r.g.classList.toggle('dim',!g.ids.includes(k));r.g.classList.toggle('sel',k===id);}
   for(const k in planParts.knobs){const r=planParts.knobs[k];r.g.classList.toggle('dim',!g.ids.includes(k));r.ring.setAttribute('stroke-width',k===id?5:3);}
@@ -1384,7 +1477,7 @@ function selectPart(id){
   $('#pNext').onclick=()=>selectPart(ORDER[(i+1)%ORDER.length]);
   if(D3.ok&&D3.host&&D3.mode==='bauteile'){D3.setFocus(g.ids,id);D3.focus(id);}
 }
-selectPart('komp');
+setPlanEBS(planParts,false);selectPart('komp');
 // Bereiche-Seite
 $('#areas').innerHTML=GROUPS.map(g=>`<div class="area" style="--c:${g.c}"><h3>${g.name}</h3><p>${g.text}</p><a href="#bauteile" data-first="${g.ids[0]}">Im Plan zeigen ›</a></div>`).join('');
 document.querySelectorAll('#areas a').forEach(a=>a.addEventListener('click',()=>selectPart(a.dataset.first)));
@@ -1423,6 +1516,8 @@ function events(){
     spring:[S.spring>0.5,'Federspeicher eingefallen.','Federspeicher gelöst.'],
     safety:[S.safety,'Sicherheitsventil bläst ab (ca. 10 bar).','Sicherheitsventil geschlossen.'],
     emerg:[S.coupled&&S.emerg&&!S.loese&&S.pt>1,'Anhänger: rote Leitung drucklos, automatische Vollbremsung.','Anhänger: Vorratsleitung wieder unter Druck.'],
+    ebsR:[S.ebs&&has('ebsRedundanz'),'EBS: rote Warnleuchte, Redundanzbetrieb (pneumatische Rückfallebene).','EBS: rote Warnleuchte aus.'],
+    ebsY:[S.ebs&&((S.coupled&&!S.iso)||has('drehzahl')),'EBS: gelbe Warnleuchte an.','EBS: gelbe Warnleuchte aus.'],
     abr:[S.abr>1.2,'Abreißfunktion: rote Leitung wird entlüftet.','Abreißfunktion beendet.']};
   for(const k in ev){const [v,on,off]=ev[k];if(prev[k]!==undefined&&prev[k]!==v)logMsg(v?on:off);prev[k]=v;}
 }
@@ -1449,7 +1544,7 @@ const gauge=$('#gauge');
 })();
 const BARS=[['K3','p3',''],['K4','p4',''],['Bremse VA','hVA','b'],['Bremse HA','hHA','b'],['Anh. rot','rIn','r'],['Anh. gelb','yIn','y'],['Anh. Beh.','pt','']];
 BARS.forEach(b=>{const d=document.createElement('div');d.className='bar';d.innerHTML=`<span>${b[0]}</span><div class="track"><div class="fill ${b[2]}"></div></div><output>0,0</output>`;$('#bars').appendChild(d);b.f=d.querySelector('.fill');b.o=d.querySelector('output');});
-const LAMPS=[['warn','Druck&shy;warnung','red'],['park','Feststell&shy;bremse','red'],['comp','Kompressor fördert','grn'],['safety','Sicherheits&shy;ventil','amb'],['trl','Anhänger bremst','amb'],['emerg','Anhänger Not&shy;bremsung','red']];
+const LAMPS=[['ebsY','EBS gelb','amb'],['ebsR','EBS rot','red'],['warn','Druck&shy;warnung','red'],['park','Feststell&shy;bremse','red'],['comp','Kompressor fördert','grn'],['safety','Sicherheits&shy;ventil','amb'],['trl','Anhänger bremst','amb'],['emerg','Anhänger Not&shy;bremsung','red']];
 LAMPS.forEach(l=>{const d=document.createElement('div');d.className='lamp '+l[2];d.innerHTML=l[1];$('#lamps').appendChild(d);l.el=d;});
 
 function render(){
@@ -1457,7 +1552,8 @@ function render(){
   gauge.nA.setAttribute('transform',`rotate(${gauge.ang(S.p1)} ${cx} ${cy})`);
   gauge.nB.setAttribute('transform',`rotate(${gauge.ang(S.p2)} ${cx} ${cy})`);
   BARS.forEach(b=>{const v=S[b[1]];b.f.style.width=clamp(v/10*100,0,100)+'%';b.o.textContent=fmt(v);});
-  const L={warn:S.p1<5.5||S.p2<5.5,park:S.spring>0.1,comp:S.compOn,safety:S.safety,trl:S.coupled&&S.tbx>0.8,emerg:S.coupled&&S.emerg&&!S.loese&&S.pt>1};
+  const L={warn:S.p1<5.5||S.p2<5.5,park:S.spring>0.1,comp:S.compOn,safety:S.safety,trl:S.coupled&&S.tbx>0.8,emerg:S.coupled&&S.emerg&&!S.loese&&S.pt>1,ebsY:S.ebs&&((S.coupled&&!S.iso)||has('drehzahl')),ebsR:S.ebs&&has('ebsRedundanz')};
+  if(planSim._ebs!==S.ebs){planSim._ebs=S.ebs;setPlanEBS(planSim,S.ebs);}
   LAMPS.forEach(l=>l.el.classList.toggle('on',!!L[l[0]]));
   planSim.pipes.forEach(p=>{const pp=p.def;const v=S[pp.s]||0;
     let hidden=(pp.hose==='r'&&!(S.coupled&&S.red))||(pp.hose==='y'&&!(S.coupled&&S.yellow));
@@ -1488,13 +1584,14 @@ segInit($('#park'),v=>{S.park=v;logMsg('Handbremsventil: '+{fahrt:'Fahrt',gezoge
 $('#pedal').addEventListener('input',e=>{S.pedal=e.target.value/100;$('#pedalv').textContent=e.target.value+' %';});
 $('#load').addEventListener('input',e=>{S.load=e.target.value/100;$('#loadv').textContent=e.target.value+' %';});
 const tg=(id,key,label)=>$(id).addEventListener('click',()=>{
-  if((key==='red'||key==='yellow')&&!S.coupled){logMsg('Hinweis: Erst ankuppeln, dann Leitungen verbinden.');return;}
-  if(key==='coupled'&&S.coupled&&(S.red||S.yellow)){logMsg('Hinweis: Erst beide Kupplungsköpfe trennen, dann abkuppeln.');return;}
+  if((key==='red'||key==='yellow'||key==='iso')&&!S.coupled){logMsg('Hinweis: Erst ankuppeln, dann Leitungen verbinden.');return;}
+  if(key==='coupled'&&S.coupled&&(S.red||S.yellow||(S.ebs&&S.iso))){logMsg('Hinweis: Erst Kupplungsköpfe'+(S.ebs?' und ISO-Stecker':'')+' trennen, dann abkuppeln.');return;}
   S[key]=!S[key];logMsg(label+(S[key]?': ja':': nein'));syncCtl();});
 tg('#tgCoupled','coupled','Anhänger angekuppelt');tg('#tgYellow','yellow','Gelb verbunden');tg('#tgRed','red','Rot verbunden');
-tg('#tgLoese','loese','Löseventil gedrückt');tg('#tgParkT','parkT','Parkventil Anhänger gezogen');
+tg('#tgLoese','loese','Löseventil gedrückt');tg('#tgIso','iso','ISO-7638-Stecker gesteckt');
+segInit($('#ebsSeg'),v=>{S.ebs=v==='1';logMsg(S.ebs?'EBS eingeschaltet: Bremse wird elektronisch geregelt.':'EBS ausgeschaltet: konventionelle Druckluftbremse.');syncCtl();});tg('#tgParkT','parkT','Parkventil Anhänger gezogen');
 $('#drain').addEventListener('click',()=>{
-  logMsg(S.fault==='trockner'||S.water>0?'Entwässern: Wasser-Öl-Emulsion tritt aus! Lufttrockner prüfen.':'Entwässern: nur trockene Luft. In Ordnung.');
+  orderMark('drain');logMsg(has('trockner')||S.water>0?'Entwässern: Wasser-Öl-Emulsion tritt aus! Lufttrockner prüfen.':'Entwässern: nur trockene Luft. In Ordnung.');
   S.p1-=0.15;S.p2-=0.15;S.p3-=0.1;});
 $('#test8').addEventListener('click',()=>{
   if(S.test8) return; S.motor=false;syncCtl();
@@ -1503,15 +1600,16 @@ $('#test8').addEventListener('click',()=>{
     if(S.pedal<0.5){S.pedal=1;n++;}else S.pedal=0;
     $('#pedal').value=S.pedal*100;$('#pedalv').textContent=S.pedal*100+' %';
     if(n>=8&&S.pedal===0){S.test8=false;const ok=Math.min(S.p1,S.p2)>=4.5;
-      logMsg('Nach 8 Vollbremsungen: K1 '+fmt(S.p1)+' bar (vorher '+fmt(a1)+'), K2 '+fmt(S.p2)+' bar (vorher '+fmt(a2)+'). '+(ok?'✓ Reserve reicht für die 9. Bremsung.':'✗ Reserve zu gering, Anlage prüfen.'));return;}
+      orderMark('t8');logMsg('Nach 8 Vollbremsungen: K1 '+fmt(S.p1)+' bar (vorher '+fmt(a1)+'), K2 '+fmt(S.p2)+' bar (vorher '+fmt(a2)+'). '+(ok?'✓ Reserve reicht für die 9. Bremsung.':'✗ Reserve zu gering, Anlage prüfen.'));return;}
     setTimeout(tick,650);};
   tick();});
-$('#reset').addEventListener('click',()=>{S=freshState({fault:S.fault});prev={};syncCtl();logMsg('Anlage zurückgesetzt.');});
+$('#reset').addEventListener('click',()=>{S=freshState({fault:S.fault,fault2:S.fault2,ebs:S.ebs});prev={};syncCtl();logMsg('Anlage zurückgesetzt.');});
 function syncCtl(){
+  segSet($('#ebsSeg'),S.ebs?'1':'0');$('#tgIso').hidden=!S.ebs;
   segSet($('#motor'),S.motor?'1':'0');segSet($('#park'),S.park);
   $('#pedal').value=Math.round(S.pedal*100);$('#pedalv').textContent=Math.round(S.pedal*100)+' %';
   $('#load').value=Math.round(S.load*100);$('#loadv').textContent=Math.round(S.load*100)+' %';
-  [['#tgCoupled','coupled'],['#tgYellow','yellow'],['#tgRed','red'],['#tgLoese','loese'],['#tgParkT','parkT']].forEach(([i,k])=>$(i).setAttribute('aria-pressed',String(!!S[k])));
+  [['#tgCoupled','coupled'],['#tgYellow','yellow'],['#tgRed','red'],['#tgLoese','loese'],['#tgParkT','parkT'],['#tgIso','iso']].forEach(([i,k])=>$(i).setAttribute('aria-pressed',String(!!S[k])));
 }
 
 // Fehlersuche
@@ -1519,17 +1617,19 @@ let stats={solved:0,fails:0},cur=null,curFails=0,lastFault=null;
 const diag=$('#diag'),manual=$('#manual');
 diag.innerHTML='<option value="">Bitte wählen …</option>'+FAULTS.map(f=>`<option value="${f.id}">${f.name}</option>`).join('');
 manual.innerHTML='<option value="">Kein Fehler (Anlage in Ordnung)</option>'+FAULTS.map(f=>`<option value="${f.id}">${f.name}</option>`).join('');
-function scenarioState(id){
-  const o={fault:id};
+function scenarioState(id){return freshState(Object.assign({fault:id},faultTweaks(id)));}
+function faultTweaks(id){
+  const o={};const fd=FAULTS.find(f=>f.id===id);if(fd&&fd.ebs)o.ebs=true;
   if(id==='kompressor') Object.assign(o,{ps:2.5,p1:2.5,p2:2.5,p3:2.5,p4:2.5,rOut:2.5,yOut:2.5,rIn:2.5,yIn:2.5,pt:2.5});
   if(id==='regler'||id==='leckK1') o.motor=true;
   if(id==='parkT') Object.assign(o,{parkT:true,park:'fahrt',sp:8,tb:0,yOut:0,yIn:0});
   if(id==='eingefroren') o.water=1;
-  return freshState(o);
+  return o;
 }
 function fb(cls,html){$('#diagFb').innerHTML=`<div class="fb ${cls}">${html}</div>`;}
 function solveText(f){return `<b>${f.name}.</b> ${f.explain}<br><b>Abhilfe:</b> ${f.fix}`;}
 $('#newFault').addEventListener('click',()=>{
+  orderAbort('Auftrag pausiert: In der Fehlersuche wurde ein neuer Fehler eingebaut.');
   const pool=FAULTS.filter(f=>f.id!==lastFault);cur=pool[Math.floor(Math.random()*pool.length)];lastFault=cur.id;curFails=0;
   S=scenarioState(cur.id);prev={};syncCtl();manual.value='';
   logEl.innerHTML='';logMsg('Neuer Auftrag in der Werkstatt.');
@@ -1547,6 +1647,7 @@ $('#checkDiag').addEventListener('click',()=>{
 $('#giveUp').addEventListener('click',()=>{if(!cur)return;fb('hint','Auflösung: '+solveText(cur));endCase();});
 function endCase(){$('#checkDiag').hidden=true;$('#giveUp').hidden=true;cur=null;}
 manual.addEventListener('change',()=>{
+  orderAbort('Auftrag pausiert: Fehler gezielt aktiviert.');
   const id=manual.value||null;endCase();$('#report').hidden=true;$('#diagWrap').hidden=true;$('#faultIntro').hidden=false;$('#newFault').textContent='Fehler einbauen';
   S=id?scenarioState(id):freshState();prev={};syncCtl();
   if(id){const f=FAULTS.find(x=>x.id===id);fb('hint',solveText(f)+'<br><b>So erkennst du ihn:</b> '+f.hint);logMsg('Fehler aktiviert: '+f.name);}
@@ -1578,19 +1679,20 @@ function psTick(dt){
     PS.t+=dt;
     let bL=A.c*Math.max(0,p-0.4),bR=bL;
     if(A.fs){const fs=22*S.spring;bL+=fs;bR+=fs;}
-    if(F==='belagVeroelt'&&A.id==='HA') bR*=0.55;
-    if(F==='trommelUnrund'&&A.id==='HA') bL*=1+0.22*Math.sin(PS.t*2*Math.PI*1.2);
-    if(F==='bremseFest'&&A.id==='VA') rrR=1.9;
+    if(has('belagVeroelt')&&A.id==='HA') bR*=0.55;
+    if(has('trommelUnrund')&&A.id==='HA') bL*=1+0.22*Math.sin(PS.t*2*Math.PI*1.2);
+    if(has('bremseFest')&&A.id==='VA') rrR=1.9;
     if(A.veh==='a'&&!S.coupled){bL=bR=0;}
     L=rrL+bL;R=rrR+bR;
     let slipL=L>Fmax,slipR=R>Fmax;if(slipL)L=Fmax;if(slipR)R=Fmax;
     const d=PS.data[A.id]=PS.data[A.id]||{rrL:null,rrR:null,FL:0,FR:0,p:0,ov:0,slip:false,fsL:0,fsR:0,fsSlip:false};
     if(S.pedal<0.02&&S.spring<0.05&&p<0.2){d.rrL=L;d.rrR=R;}
     if(S.spring<0.05&&p>0.5&&L+R>d.FL+d.FR){d.FL=L;d.FR=R;d.p=p;}
-    if(A.fs&&S.pedal<0.02&&S.spring>0.9){d.fsL=Math.max(d.fsL,L);d.fsR=Math.max(d.fsR,R);if(slipL||slipR)d.fsSlip=true;}
+    if(d.FL>2&&(d.p>1.5||slipL||slipR))orderMark('ps:'+A.id);
+    if(A.fs&&S.pedal<0.02&&S.spring>0.9){d.fsL=Math.max(d.fsL,L);d.fsR=Math.max(d.fsR,R);if(slipL||slipR)d.fsSlip=true;if(d.fsL>2)orderMark('ps:FS');}
     const steady=Math.abs(S.pedal-PS.lastPedal)<0.004&&p>1;PS.lastPedal=S.pedal;
     if(steady){PS.win.push([L,R,PS.t]);while(PS.win.length&&PS.t-PS.win[0][2]>1.6)PS.win.shift();
-      if(PS.win.length>4&&PS.t-PS.win[0][2]>=1.2){const ov=[0,1].map(k=>{const v=PS.win.map(w=>w[k]);const mx=Math.max(...v),mn=Math.min(...v);return mx>2?(mx-mn)/mx:0;});d.ov=Math.max(d.ov,...ov);}}
+      if(PS.win.length>4&&PS.t-PS.win[0][2]>=1.2){const ov=[0,1].map(k=>{const v=PS.win.map(w=>w[k]);const mx=Math.max(...v),mn=Math.min(...v);return mx>2?(mx-mn)/mx:0;});d.ov=Math.max(d.ov,...ov);orderMark('ov');}}
     else PS.win=[];
     PS.live={L,R,slipL,slipR,p};
     if(slipL||slipR){PS.run=false;D3.spin=0;if(S.spring<0.05)d.slip=true;logMsg('Prüfstand: Schlupfabschaltung '+(slipL?'links':'rechts')+' ('+A.n+'). Die Blockiergrenze ist erreicht.');psRender();}
@@ -1653,6 +1755,92 @@ function psRender(){psBuildAxleSeg();segSet($('#psPark'),S.park==='gezogen'?'gez
   $('#psPrep').addEventListener('click',()=>{S.motor=true;S.park='fahrt';S.pedal=0;syncCtl();psRender();logMsg('Prüfstand: Motor an, Feststellbremse gelöst. Warte, bis der Vorrat aufgebaut ist.');});
   psRender();
 })();
+
+/* ---------- Werkstattaufträge ---------- */
+const ORDERS=[
+ {id:'W1',title:'Lkw zieht beim Bremsen nach links',kunde:'Spedition Nordlicht',fz:'deichsel',ebs:false,faults:['belagVeroelt'],
+  text:'„Seit gestern zieht der Lkw beim Bremsen deutlich nach links. Hinten rechts sieht die Felge innen verschmiert aus.“',
+  steps:[['ps:VA','Vorderachse auf dem Prüfstand gemessen'],['ps:HA','Hinterachse auf dem Prüfstand gemessen']]},
+ {id:'W2',title:'Bremspedal pulsiert',kunde:'Baustoffe Weber',fz:'deichsel',ebs:false,faults:['trommelUnrund'],
+  text:'„Bei leichten Bremsungen pulsiert das Pedal, beim Ausrollen ruckelt es hinten.“',
+  steps:[['ps:HA','Hinterachse auf dem Prüfstand gemessen'],['ov','Unrundheit bei gleichbleibendem Pedal gemessen']]},
+ {id:'W3',title:'Vorderrad wird heiß',kunde:'Kühltransporte Sommer',fz:'sattel',ebs:false,faults:['bremseFest'],
+  text:'„Nach 30 km war das rechte Vorderrad richtig heiß. Der Zug zieht leicht nach rechts.“',
+  steps:[['ps:VA','Vorderachse auf dem Prüfstand gemessen (Rollwiderstand)']]},
+ {id:'W4',title:'Kompressor läuft dauernd',kunde:'Getränke Hansen',fz:'deichsel',ebs:false,faults:['leckK4'],
+  text:'„Der Kompressor springt ständig an, und morgens steht der Lkw hinten tiefer.“',
+  steps:[['dicht','Dichtheitsprobe gemacht (Motor aus, 30 s beobachtet)']]},
+ {id:'W5',title:'Nach Rangierschaden: Anhänger prüfen',kunde:'Logistik Becker',fz:'deichsel',ebs:false,faults:['gelb'],
+  text:'„Beim Rangieren an einem Poller hängengeblieben. Seitdem bremst der Anhänger komisch verzögert.“',
+  steps:[['abriss','Abreißprüfung durchgeführt'],['ps:A1','Anhänger Achse 1 auf dem Prüfstand gemessen']]},
+ {id:'W6',title:'Wintercheck nach Frostnacht',kunde:'Holz Brandt',fz:'deichsel',ebs:false,faults:['eingefroren','trockner'],
+  text:'„Minus 12 Grad heute Nacht. Die Feststellbremse geht nicht auf, und bei Frost hängt öfter mal was.“',
+  steps:[['drain','Behälter entwässert'],['dicht','Dichtheitsprobe gemacht']]},
+ {id:'W7',title:'HU-Vorbereitung Gliederzug',kunde:'Spedition Nordlicht',fz:'deichsel',ebs:false,faults:['zylHA','kopfUndicht'],
+  text:'„Bitte für die Hauptuntersuchung nächste Woche durchsehen. Hinten zischt es manchmal.“',
+  steps:[['ps:VA','VA gemessen'],['ps:HA','HA gemessen'],['ps:FS','Feststellbremse gemessen'],['ps:A1','Anhänger Achse 1 gemessen'],['ps:A2','Anhänger Achse 2 gemessen'],['t8','8 Vollbremsungen (Energiereserve)'],['dicht','Dichtheitsprobe']]},
+ {id:'W8',title:'EBS: rote Warnleuchte',kunde:'Fernverkehr Krüger',fz:'sattel',ebs:true,faults:['ebsRedundanz'],
+  text:'„Die rote Bremsen-Warnleuchte ist an. Bremsen geht, fühlt sich aber träger an.“',
+  steps:[['ps:HA','Hinterachse auf dem Prüfstand gemessen']]},
+ {id:'W9',title:'EBS-Sattelzug: gelbe Leuchte und zieht',kunde:'Fernverkehr Krüger',fz:'sattel',ebs:true,faults:['drehzahl','belagVeroelt'],
+  text:'„Die gelbe EBS-Leuchte geht nicht mehr aus, und beim Bremsen zieht er nach links.“',
+  steps:[['ps:VA','VA gemessen'],['ps:HA','HA gemessen']]},
+];
+const WO={active:null,done:new Set(),fails:0,start:0};
+let ORD_RES={};try{ORD_RES=JSON.parse(localStorage.getItem('dlb-orders')||'{}');}catch(e){}
+let ordSel='W1';
+function orderSteps(o){return o.steps;}
+function orderMark(key){if(!WO.active)return;const o=ORDERS.find(x=>x.id===WO.active);if(WO.done.has(key))return;WO.done.add(key);
+  const st=o.steps.find(s=>s[0]===key);if(st){logMsg('Auftrag '+o.id+': ✓ '+st[1]);}ordRender();ordBanner();}
+function ordBanner(){const b=$('#orderBanner');if(!WO.active){b.hidden=true;return;}const o=ORDERS.find(x=>x.id===WO.active);
+  const n=o.steps.filter(s=>WO.done.has(s[0])).length;b.hidden=false;b.textContent=`Auftrag ${o.id} läuft · ${n}/${o.steps.length} Schritte`;}
+function ordStart(o){
+  if(D3.ok)D3.setVariant(o.fz);else{D3.variant=o.fz;try{localStorage.setItem('dlb-var',o.fz);}catch(e){}}
+  if(typeof syncEnvBar==='function')syncEnvBar();
+  const st=freshState(Object.assign({fault:o.faults[0],fault2:o.faults[1]||null,ebs:o.ebs},...o.faults.map(faultTweaks)));
+  S=st;prev={};PS.data={};PS.run=false;PS.ax='VA';D3.spin=0;syncCtl();psRender();endCase();manual.value='';
+  WO.active=o.id;WO.done=new Set();WO.fails=0;WO.start=Date.now();
+  logEl.innerHTML='';const l2=document.getElementById('log2');if(l2)l2.innerHTML='';
+  logMsg('Auftrag '+o.id+' angenommen: '+o.title+'. Fahrzeug steht in der Werkstatt.');ordRender();ordBanner();}
+function orderAbort(msg){if(!WO.active)return;logMsg(msg||('Auftrag '+WO.active+' abgebrochen.'));WO.active=null;ordRender();ordBanner();}
+function ordRender(){
+  const L=$('#olist');L.innerHTML=ORDERS.map(o=>{const r=ORD_RES[o.id];const act=WO.active===o.id;
+    return `<button class="ocard${o.id===ordSel?' sel':''}" data-id="${o.id}"><span class="oid">${o.id}</span><span class="ot">${o.title}<small>${o.kunde} · ${o.fz==='sattel'?'Sattelzug':'Gliederzug'}${o.ebs?' · EBS':''} · ${o.faults.length} Befund${o.faults.length>1?'e':''}</small></span><span class="ost ${act?'run':r?'ok':''}">${act?'läuft':r?r.score+' P.':'offen'}</span></button>`;}).join('');
+  L.querySelectorAll('.ocard').forEach(b=>b.onclick=()=>{ordSel=b.dataset.id;ordRender();});
+  const o=ORDERS.find(x=>x.id===ordSel),act=WO.active===o.id,r=ORD_RES[o.id];
+  const D=$('#odetail');
+  D.innerHTML=`<div class="ohead"><span class="lbl">Werkstattauftrag ${o.id}</span><h2></h2>
+    <dl class="ometa"><dt>Kunde</dt><dd>${o.kunde}</dd><dt>Fahrzeug</dt><dd>${o.fz==='sattel'?'Sattelzug':'Gliederzug'}, ${o.ebs?'mit EBS':'konventionell (ohne EBS)'}</dd><dt>Befunde</dt><dd>${o.faults.length} ${o.faults.length>1?'Fehler':'Fehler'} versteckt</dd></dl></div>
+    <div class="report">${o.text}</div>
+    <span class="lbl">Pflicht-Arbeitsschritte</span>
+    <ul class="osteps">${o.steps.map(s=>`<li class="${act&&WO.done.has(s[0])?'done':''}">${s[1]}</li>`).join('')}</ul>
+    ${act?`<div class="btnrow"><a class="btn ghost" href="#simulator">Zum Simulator</a><a class="btn ghost" href="#pruefstand">Zum Prüfstand</a></div>
+    <span class="lbl">Befund (alle zutreffenden Fehler ankreuzen)</span>
+    <div class="odiag">${FAULTS.map(f=>`<label><input type="checkbox" value="${f.id}"> ${f.name}</label>`).join('')}</div>
+    <div class="btnrow"><button class="btn" id="oDone">Auftrag abschließen</button><button class="btn ghost" id="oAbort">Abbrechen</button></div>`
+    :`<div class="btnrow"><button class="btn" id="oStart">${r?'Erneut bearbeiten':'Auftrag annehmen'}</button></div>${r?`<p class="note">Zuletzt erledigt: ${r.score} Punkte, ${r.fails} Fehlversuch${r.fails===1?'':'e'}, ${r.min} min.</p>`:''}`}
+    <div id="ofb"></div>`;
+  D.querySelector('h2').textContent=o.title;
+  if($('#oStart'))$('#oStart').onclick=()=>{if(WO.active&&WO.active!==o.id)orderAbort();ordStart(o);};
+  if($('#oAbort'))$('#oAbort').onclick=()=>orderAbort();
+  if($('#oDone'))$('#oDone').onclick=()=>{
+    const miss=o.steps.filter(s=>!WO.done.has(s[0]));
+    if(miss.length){$('#ofb').innerHTML=`<div class="fb hint">Es fehlen noch Arbeitsschritte: ${miss.map(s=>s[1]).join(', ')}.</div>`;return;}
+    const sel=[...D.querySelectorAll('.odiag input:checked')].map(i=>i.value);
+    const right=o.faults.every(f=>sel.includes(f))&&sel.length===o.faults.length;
+    if(!sel.length){$('#ofb').innerHTML='<div class="fb hint">Kreuze mindestens einen Befund an.</div>';return;}
+    if(right){const score=Math.max(0,100-WO.fails*20);const min=Math.max(1,Math.round((Date.now()-WO.start)/60000));
+      ORD_RES[o.id]={score,fails:WO.fails,min};try{localStorage.setItem('dlb-orders',JSON.stringify(ORD_RES));}catch(e){}
+      const ex=o.faults.map(id=>solveText(FAULTS.find(f=>f.id===id))).join('<br><br>');
+      WO.active=null;ordBanner();logMsg('Auftrag '+o.id+' abgeschlossen: '+score+' Punkte.');ordRender();
+      $('#ofb').innerHTML=`<div class="fb ok"><b>Auftrag erledigt: ${score} Punkte.</b><br>${ex}</div>`;}
+    else{WO.fails++;const wrong=sel.filter(s=>!o.faults.includes(s)).length,missing=o.faults.filter(f=>!sel.includes(f)).length;
+      let msg=`Befund stimmt noch nicht (${WO.fails}. Fehlversuch). `+(wrong?(wrong>1?`${wrong} angekreuzte Fehler liegen nicht vor. `:'1 angekreuzter Fehler liegt nicht vor. '):'')+(missing?`${missing} Fehler fehl${missing>1?'en':'t'} noch. `:'');
+      if(WO.fails>=2){const h=o.faults.filter(f=>!sel.includes(f)).map(id=>FAULTS.find(f=>f.id===id).hint);if(h.length)msg+='<b>Tipp:</b> '+h.join(' ');}
+      $('#ofb').innerHTML=`<div class="fb bad">${msg}</div>`;}
+  };
+}
+ordRender();
 
 /* ---------- Ankuppeln ---------- */
 const SEQ={
@@ -1720,6 +1908,9 @@ seqStart('an');
 
 /* ---------- Quiz ---------- */
 const Q=[
+ {q:'Was geschieht beim EBS, wenn die Elektronik ausfällt?',o:['Die Anlage bremst pneumatisch über die Redundanz weiter','Das Fahrzeug kann nicht mehr bremsen','Nur noch die Feststellbremse wirkt','Der Anhänger bremst automatisch voll'],c:[0],e:'Die pneumatische Rückfallebene bremst weiter, langsamer und ohne Regelfunktionen. Die rote Warnleuchte geht an.'},
+ {q:'Wozu dient die ISO-7638-Steckverbindung zwischen Zugfahrzeug und Anhänger?',o:['Stromversorgung und Datenübertragung für ABS/EBS des Anhängers','Beleuchtung des Anhängers','Versorgung der Luftfederung','Sie ersetzt die gelbe Leitung'],c:[0],e:'Die gelbe Leitung bleibt zusätzlich als pneumatische Ansteuerung erhalten.'},
+ {q:'Was übernimmt beim EBS die Aufgabe des mechanischen ALB-Reglers?',o:['Die elektronische lastabhängige Regelung über Steuergerät und Achsmodulator','Das Vierkreisschutzventil','Der Lufttrockner','Niemand, ALB ist bei EBS nicht nötig'],c:[0],e:'Die Achslast wird z. B. aus dem Luftbalgdruck ermittelt.'},
  {q:'Wie groß darf die Bremskraftdifferenz zwischen linkem und rechtem Rad einer Achse bei der HU höchstens sein?',o:['10 %','25 % bezogen auf den höheren Wert','50 %','Es gibt keinen Grenzwert'],c:[1],e:'Gemessen wird im oberen Prüfbereich auf dem Bremsenprüfstand.'},
  {q:'Was misst der Bremsenprüfstand, bevor du das Pedal trittst?',o:['Den Rollwiderstand der Räder','Die Abbremsung','Den Vorratsdruck','Die Achslast'],c:[0],e:'Ein hoher Rollwiderstand deutet auf eine schleifende oder schwergängige Bremse hin.'},
  {q:'Welche Abbremsung muss die Feststellbremse bei der HU mindestens erreichen?',o:['16 % oder die Blockiergrenze','50 %','5 %','100 %'],c:[0],e:'Kann wegen geringer Achslast die Blockiergrenze erreicht werden, gilt die Prüfung ebenfalls als bestanden.'},
@@ -1804,10 +1995,10 @@ quizStart(Q);
 const PAGES=[
  {id:'prinzip',ch:1,t:'Das Prinzip',v:'prinzip'},{id:'bereiche',ch:1,t:'Vier Bereiche',v:'bereiche'},{id:'kreise',ch:1,t:'Die vier Kreise',v:'kreise'},
  {id:'richtwerte',ch:1,t:'Richtwerte',v:'richtwerte'},{id:'leitungen',ch:1,t:'Zwei Leitungen',v:'leitungen'},{id:'federspeicher',ch:1,t:'Federspeicher',v:'federspeicher'},
- {id:'abfahrt',ch:1,t:'Abfahrtkontrolle',v:'abfahrt'},{id:'vorschriften',ch:1,t:'Vorschriften',v:'vorschriften'},
+ {id:'abfahrt',ch:1,t:'Abfahrtkontrolle',v:'abfahrt'},{id:'vorschriften',ch:1,t:'Vorschriften',v:'vorschriften'},{id:'ebs',ch:1,t:'EBS',v:'ebs'},
  {id:'bauteile',ch:2,t:'Bauteile',v:'bauteile'},{id:'simulator',ch:3,t:'Simulator',v:'bench'},{id:'fehlersuche',ch:4,t:'Fehlersuche',v:'bench'},
- {id:'pruefstand',ch:5,t:'Bremsenprüfstand',v:'pruefstand'},{id:'kuppeln',ch:6,t:'An- und Abkuppeln',v:'kuppeln'},{id:'quiz',ch:7,t:'Quiz',v:'quiz'}];
-const CH={1:'Grundlagen',2:'Bauteile',3:'Simulator',4:'Fehlersuche',5:'Bremsenprüfstand',6:'An- und Abkuppeln',7:'Quiz'};
+ {id:'pruefstand',ch:5,t:'Bremsenprüfstand',v:'pruefstand'},{id:'auftraege',ch:6,t:'Werkstattaufträge',v:'auftraege'},{id:'kuppeln',ch:7,t:'An- und Abkuppeln',v:'kuppeln'},{id:'quiz',ch:8,t:'Quiz',v:'quiz'}];
+const CH={1:'Grundlagen',2:'Bauteile',3:'Simulator',4:'Fehlersuche',5:'Bremsenprüfstand',6:'Werkstattaufträge',7:'An- und Abkuppeln',8:'Quiz'};
 (function(){
   const nav=$('#sidenav');let html='';
   for(const n in CH){const first=PAGES.find(p=>p.ch==n);
@@ -1831,7 +2022,7 @@ function route(){
   $('#prev').disabled=idx===0;$('#next').disabled=idx===PAGES.length-1;
   $('#prev').onclick=()=>{location.hash=PAGES[idx-1].id};$('#next').onclick=()=>{location.hash=PAGES[idx+1].id};
   if(pg.v==='bench'){const f=pg.id==='fehlersuche';$('#sideSim').hidden=f;$('#sideFault').hidden=!f;
-    if(!f&&S.fault&&!cur){S=freshState();prev={};syncCtl();manual.value='';$('#diagFb').innerHTML='';logMsg('Simulator: Anlage ohne Fehler.');}}
+    if(!f&&S.fault&&!cur&&!WO.active){S=freshState();prev={};syncCtl();manual.value='';$('#diagFb').innerHTML='';logMsg('Simulator: Anlage ohne Fehler.');}}
   applyView();
 }
 window.addEventListener('hashchange',route);route();

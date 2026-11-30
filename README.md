@@ -5,8 +5,10 @@ Interaktive Lernumgebung zur Lkw-Druckluftbremsanlage (Klasse C/CE) als einzelne
 - **Grundlagen:** Prinzip, Bereiche, vier Kreise, Richtwerte, Zwei-Leitungs-Anlage, Federspeicher, Abfahrtkontrolle, Vorschriften
 - **Bauteile:** alle Bauteile mit Aufgabe, Merksatz und typischem Fehler, im 2D-Plan oder 3D-Modell
 - **Simulator:** Druckaufbau, Bremsen, Feststellbremse, ALB, Anhänger, Abreißprüfung, 8 Vollbremsungen
-- **Fehlersuche:** 17 eingebaute Fehler mit Fahrermeldung, Diagnose und Fehlversuchen
+- **EBS:** elektronisches Bremssystem per Schalter zuschaltbar (Steuergerät, Achsmodulatoren, ISO 7638, Redundanz, Warnleuchten)
+- **Fehlersuche:** 19 eingebaute Fehler mit Fahrermeldung, Diagnose und Fehlversuchen
 - **Bremsenprüfstand:** Rollenbremsprüfstand in 3D mit Anzeige, Rollwiderstand, Bremskraft je Rad, Differenz, Unrundheit, Feststellbremse und Prüfprotokoll mit Abbremsung
+- **Werkstattaufträge:** 9 Aufträge mit versteckten Fehlern, Pflicht-Arbeitsschritten (Prüfstand, Dichtheitsprobe, Abreißprüfung …), Befund und Punkten
 - **An- und Abkuppeln:** Reihenfolge üben für Gliederzug und Sattelzug (Auf- und Absatteln)
 - **Quiz:** Prüfungsfragen mit Wiederholung der falschen Antworten
 
