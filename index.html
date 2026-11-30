@@ -55,18 +55,23 @@ button{font-family:inherit}
 .pbtn:disabled{opacity:.4;cursor:default}
 
 /* --- Rahmen --- */
-.app{flex:1;min-height:0;display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;padding-block:16px}
-.sidenav{display:flex;flex-direction:column;gap:2px;overflow-y:auto;min-height:0;min-width:0}
-.sidenav .ch{display:grid;grid-template-columns:26px 1fr;gap:6px;align-items:baseline;text-decoration:none;color:var(--ink);padding:9px 10px;border-radius:5px;font-weight:600}
-.sidenav .ch .n{font:700 18px/1 var(--f-disp);color:var(--muted)}
-.sidenav .sub{text-decoration:none;color:var(--muted);padding:5px 10px 5px 42px;border-radius:5px;font-size:14px}
+.app{flex:1;min-height:0;display:grid;grid-template-columns:210px minmax(0,1fr);gap:18px;padding-block:16px}
+.app.navoff{grid-template-columns:minmax(0,1fr)}
+.app.navoff .sidenav{display:none}
+.sidenav{display:flex;flex-direction:column;gap:14px;overflow-y:auto;min-height:0;min-width:0;padding-right:2px}
+.navgroup{display:flex;flex-direction:column;gap:2px}
+.navhead{font:600 11px/1 var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:0 10px 6px;display:flex;align-items:center;gap:7px}
+.navhead i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.sidenav .ch{display:block;text-decoration:none;color:var(--ink);padding:8px 10px;border-radius:6px;font-weight:600;font-size:15px;line-height:1.25}
+.sidenav .ch small{display:block;font-weight:400;font-size:12.5px;color:var(--muted);margin-top:1px}
+.sidenav .subs{display:flex;flex-direction:column;gap:1px;margin:2px 0 4px 10px;padding-left:8px;border-left:2px solid var(--line)}
+.sidenav .subs[hidden]{display:none}
+.sidenav .sub{text-decoration:none;color:var(--muted);padding:5px 10px;border-radius:5px;font-size:14px}
 .sidenav a:hover{background:var(--surface2)}
-.sidenav a[aria-current="page"]{background:var(--surface);color:var(--ink);box-shadow:inset 3px 0 0 var(--air)}
-.sidenav .ch.active .n{color:var(--air)}
-.app.rail{grid-template-columns:52px minmax(0,1fr)}
-.app.rail .sidenav .sub,.app.rail .sidenav .ch span:last-child{display:none}
-.app.rail .sidenav .ch{grid-template-columns:1fr;text-align:center;padding:10px 0}
-.app.rail .sidenav .ch.active{background:var(--surface);box-shadow:inset 3px 0 0 var(--air)}
+.sidenav .ch.active{background:var(--surface);box-shadow:inset 3px 0 0 var(--air)}
+.sidenav .sub[aria-current="page"]{color:var(--ink);font-weight:600;background:var(--surface)}
+.navbtn{border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 14px var(--f-body);padding:8px 12px;border-radius:5px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.navbtn span{display:inline-block;width:16px;height:2px;background:currentColor;box-shadow:0 5px 0 currentColor,0 -5px 0 currentColor}
 main{min-height:0;min-width:0;display:flex;flex-direction:column}
 .view{flex:1;min-height:0;display:flex;flex-direction:column}
 .view[hidden]{display:none}
@@ -295,11 +300,10 @@ ol.done small{display:block;color:var(--muted);font-size:13px}
   .bench.parts .planbox{height:min(60vh,520px)}
 }
 @media (max-width:860px){
-  .app.rail{grid-template-columns:minmax(0,1fr)}.app.rail .sidenav .ch span:last-child{display:inline}.app.rail .sidenav .ch{grid-template-columns:auto auto;padding:9px 10px}
   .app{grid-template-columns:minmax(0,1fr);gap:12px}
   .sidenav{flex-direction:row;overflow-x:auto;gap:4px;padding-bottom:4px}
-  .sidenav .sub{display:none}
-  .sidenav .ch{white-space:nowrap;grid-template-columns:auto auto}
+  .navgroup{flex-direction:row;gap:4px}.navhead,.sidenav .subs,.sidenav .ch small{display:none}
+  .sidenav .ch{white-space:nowrap}
   .bench,.bench.parts{grid-template-columns:minmax(0,1fr)}
   .bench .side,.bench.parts .detail{grid-column:auto}
   .planbox{height:auto}.svgbox{aspect-ratio:1000/680;flex:none}
@@ -313,6 +317,7 @@ ol.done small{display:block;color:var(--muted);font-size:13px}
 </style>
 
 <header class="topbar">
+  <button class="navbtn" id="navToggle" aria-controls="sidenav" aria-expanded="true"><span></span>Menü</button>
   <div class="brand"><h1>Druckluftbremse Übungsstand</h1><i style="background:var(--red)"></i><i style="background:var(--yel)"></i></div>
   <div class="crumb"><span id="crumbNo">1.1</span><b id="crumbT">Prinzip</b></div>
   <a class="obanner" id="orderBanner" href="#auftraege" hidden></a>
@@ -2325,26 +2330,34 @@ const PAGES=[
  {id:'bauteile',ch:2,t:'Bauteile',v:'bauteile'},{id:'simulator',ch:3,t:'Simulator',v:'bench'},{id:'fehlersuche',ch:4,t:'Fehlersuche',v:'bench'},
  {id:'pruefstand',ch:5,t:'Bremsenprüfstand',v:'pruefstand'},{id:'auftraege',ch:6,t:'Werkstattaufträge',v:'auftraege'},{id:'kuppeln',ch:7,t:'An- und Abkuppeln',v:'kuppeln'},{id:'pkw-grundlagen',ch:8,t:'Grundlagen',v:'pkwgrund'},{id:'pkw',ch:8,t:'Simulator & Fehlersuche',v:'pkw'},{id:'quiz',ch:9,t:'Quiz',v:'quiz'}];
 const CH={1:'Grundlagen',2:'Bauteile',3:'Simulator',4:'Fehlersuche',5:'Bremsenprüfstand',6:'Werkstattaufträge',7:'An- und Abkuppeln',8:'Pkw-Hydraulik',9:'Quiz'};
+const CHDESC={1:'Prinzip, Kreise, Vorschriften, EBS',2:'Alle Teile erklärt',3:'Anlage bedienen',4:'Fehler finden',5:'Bremskraft messen',6:'Aufträge mit Fehlern',7:'Reihenfolge üben',8:'Bremsflüssigkeit, ABS',9:'Prüfungsfragen'};
+const NAVGROUPS=[['Lkw · Druckluft','var(--red)',[1,2,3,4,5,6,7]],['Pkw · Hydraulik','var(--air)',[8]],['Wissen prüfen','var(--ok)',[9]]];
 (function(){
   const nav=$('#sidenav');let html='';
-  for(const n in CH){const first=PAGES.find(p=>p.ch==n);
-    html+=`<a class="ch" href="#${first.id}" data-ch="${n}" title="${CH[n]}"><span class="n">${n}</span><span>${CH[n]}</span></a>`;
-    const subs=PAGES.filter(p=>p.ch==n); if(subs.length>1) subs.forEach((p,i)=>html+=`<a class="sub" href="#${p.id}">${n}.${i+1} ${p.t}</a>`);}
+  NAVGROUPS.forEach(([t,c,chs])=>{html+=`<div class="navgroup"><span class="navhead"><i style="background:${c}"></i>${t}</span>`;
+    chs.forEach(n=>{const first=PAGES.find(p=>p.ch==n);const subs=PAGES.filter(p=>p.ch==n);
+      html+=`<a class="ch" href="#${first.id}" data-ch="${n}">${CH[n]}<small>${CHDESC[n]}</small></a>`;
+      if(subs.length>1)html+=`<div class="subs" data-ch="${n}" hidden>`+subs.map(p=>`<a class="sub" href="#${p.id}">${p.t}</a>`).join('')+'</div>';});
+    html+='</div>';});
   nav.innerHTML=html;
+  const app=document.querySelector('.app'),btn=$('#navToggle');
+  const setNav=off=>{app.classList.toggle('navoff',off);btn.setAttribute('aria-expanded',String(!off));try{localStorage.setItem('dlb-nav',off?'off':'on');}catch(e){}if(D3.ok&&D3.size)setTimeout(()=>D3.size(),30);};
+  let off=false;try{off=localStorage.getItem('dlb-nav')==='off';}catch(e){}
+  setNav(off);btn.onclick=()=>setNav(!app.classList.contains('navoff'));
 })();
 function currentPage(){const h=location.hash.slice(1);return PAGES.find(p=>p.id===h)||PAGES[0];}
 function route(){
   const h=location.hash.slice(1);const pg=PAGES.find(p=>p.id===h)||PAGES[0];const idx=PAGES.indexOf(pg);
   document.querySelectorAll('section.view').forEach(s=>s.hidden=s.id!=='v-'+pg.v);
   const subs=PAGES.filter(p=>p.ch===pg.ch);
-  document.querySelector('.app').classList.toggle('rail',pg.v==='bench'||pg.v==='bauteile'||pg.v==='pruefstand'||pg.v==='pkw');
-  $('#crumbNo').textContent=subs.length>1?pg.ch+'.'+(subs.indexOf(pg)+1):String(pg.ch);
+  $('#crumbNo').textContent=subs.length>1?(subs.indexOf(pg)+1)+'/'+subs.length:'';
   $('#crumbT').textContent=subs.length>1?CH[pg.ch]+' · '+pg.t:pg.t;
   document.querySelectorAll('#sidenav a').forEach(a=>{
     const isCh=a.classList.contains('ch');
     const cur=isCh?(a.dataset.ch==pg.ch&&subs.length===1):a.getAttribute('href')==='#'+pg.id;
     a.setAttribute('aria-current',cur?'page':'false');
     if(isCh) a.classList.toggle('active',a.dataset.ch==pg.ch);});
+  document.querySelectorAll('#sidenav .subs').forEach(d=>d.hidden=d.dataset.ch!=pg.ch);
   $('#prev').disabled=idx===0;$('#next').disabled=idx===PAGES.length-1;
   $('#prev').onclick=()=>{location.hash=PAGES[idx-1].id};$('#next').onclick=()=>{location.hash=PAGES[idx+1].id};
   if(pg.v==='bench'){const f=pg.id==='fehlersuche';$('#sideSim').hidden=f;$('#sideFault').hidden=!f;
