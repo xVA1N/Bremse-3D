@@ -2,6 +2,8 @@
 
 Interaktive Lernumgebung zur Lkw-Druckluftbremsanlage (Klasse C/CE) als einzelne HTML-Datei.
 
+Startseite ist die **3D-Werkstatt**: Gliederzug, Sattelzug, Solo-Lkw oder Pkw im 3D-Modell erkunden, geführte Rundgänge (Weg der Luft bzw. vom Pedal zur Bremse), Fehlersuche direkt am Modell mit sichtbaren Fehlerbildern und Schnittmodelle (Kombizylinder, Membranzylinder, Tandem-Hauptbremszylinder, Bremssattel) mit Explosionsansicht.
+
 - **Grundlagen:** Prinzip, Bereiche, vier Kreise, Richtwerte, Zwei-Leitungs-Anlage, Federspeicher, Abfahrtkontrolle, Vorschriften
 - **Bauteile:** alle Bauteile mit Aufgabe, Merksatz und typischem Fehler, im 2D-Plan oder 3D-Modell
 - **Simulator:** Druckaufbau, Bremsen, Feststellbremse, ALB, Anhänger, Abreißprüfung, 8 Vollbremsungen

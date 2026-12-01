@@ -72,6 +72,20 @@ button{font-family:inherit}
 .sidenav .sub[aria-current="page"]{color:var(--ink);font-weight:600;background:var(--surface)}
 .help{position:fixed;inset:0;z-index:50;background:rgba(10,14,19,.45);display:flex;align-items:flex-start;justify-content:center;padding:max(60px,env(safe-area-inset-top,0px)) 16px 16px}
 .help[hidden]{display:none}
+.cut{position:fixed;inset:0;z-index:60;background:rgba(10,14,19,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.cut[hidden]{display:none}
+.cutcard{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;width:min(1200px,100%);height:min(780px,100%);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.cuthead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.cuthead h2{font-size:24px}
+.cutbody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 330px}
+.cutview{position:relative;min-height:0;background:#1a1f25;overflow:hidden}
+.cutview canvas{display:block}
+.cutlabels{position:absolute;inset:0;pointer-events:none}
+.cutlab{position:absolute;transform:translate(-50%,-100%);font:600 11.5px var(--f-body);background:rgba(255,255,255,.92);color:#16202a;border-radius:9px;padding:2px 7px;white-space:nowrap}
+.cuthint{position:absolute;left:10px;bottom:8px;margin:0;font-size:12px;color:#9aa6b2}
+.cutside{padding:14px 16px;overflow:auto;display:flex;flex-direction:column;gap:12px;font-size:15px}
+.cutlive{display:flex;gap:8px;align-items:center;font-size:14px}
+@media (max-width:860px){.cutbody{grid-template-columns:1fr;grid-template-rows:52vh auto}.cut{padding:0}.cutcard{height:100%;border-radius:0}}
 .kbdq{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--air);color:#fff;font:700 13px var(--f-body)}
 @media (max-width:860px){.hlong{display:none}#helpBtn{padding:8px}}
 .helpcard{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;max-width:640px;width:100%;max-height:80vh;overflow:auto;padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
@@ -396,6 +410,7 @@ ol.done small{display:block;color:var(--muted);font-size:13px}
       <tr><td>Doppelklick</td><td>Kamera fährt nah an das Bauteil heran</td></tr>
       <tr><td>Beschriftungen</td><td>Namensschilder an den Bauteilen, Klick auf ein Schild wählt das Bauteil aus</td></tr>
       <tr><td>Röntgen</td><td>Rahmen, Räder und Karosserie durchsichtig machen</td></tr>
+      <tr><td>Von innen ansehen</td><td>Bei Kombizylinder, Membranzylinder, Hauptbremszylinder und Bremssattel: Schnittmodell mit beweglichen Teilen und Explosionsansicht</td></tr>
       <tr><td>Bauteil suchen</td><td>Bauteil aus der Liste wählen, die Kamera fliegt hin</td></tr>
     </tbody></table>
     <span class="lbl">Weitere Hilfen</span>
@@ -1595,13 +1610,13 @@ function init3D(){
   });
   PX(0.13,0.18,MAT.steel,[1.04,0.85,0.40],'p_bkv');
   PX(0.035,0.26,MAT.alu,[1.26,0.85,0.40],'p_hbz');
-  PB(0.12,0.07,0.12,new THREE.MeshStandardMaterial({color:0xe8e4d8,transparent:true,opacity:0.55,roughness:.3}),[1.26,0.93,0.40],'p_res');
+  PB(0.12,0.07,0.12,new THREE.MeshStandardMaterial({color:0xe8e4d8,transparent:true,opacity:0.3,depthWrite:false,roughness:.3}),[1.26,0.93,0.40],'p_res');
   const pkFluid=PB(0.1,0.05,0.1,new THREE.MeshStandardMaterial({color:0xc99700,roughness:.3}),[1.26,0.92,0.40],null,false);
   PB(0.03,0.28,0.05,MAT.dark,[0.80,0.66,0.40],'p_ped');PB(0.09,0.02,0.08,MAT.black,[0.78,0.52,0.40],'p_ped',false);PX(0.008,0.13,MAT.alu,[0.875,0.80,0.40],'p_ped',false,8);
   PB(0.16,0.13,0.15,MAT.valve,[1.25,0.62,-0.45],'p_abs');PB(0.04,0.1,0.12,MAT.black,[1.35,0.62,-0.45],'p_abs',false);
   PB(0.28,0.05,0.06,MAT.dark,[-0.05,0.36,0],'p_hb');
   const PL=(k,pts,ends,rad=0.006)=>{const curve=rounded(pts,0.03);const mat=new THREE.MeshStandardMaterial({color:k==='vac'||k==='cable'?0x1b1d20:0x8a949e,roughness:.35,metalness:.6});
-    const m=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(30,Math.round(curve.getLength()*90)),rad,8,false),mat);pkG.add(m);pkLines.push({k,curve,mat,ends,rad});};
+    const m=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(30,Math.round(curve.getLength()*90)),rad,8,false),mat);pkG.add(m);pkLines.push({k,curve,mat,ends,rad,m});};
   PL('k1',[[1.33,0.815,0.40],[1.33,0.74,0.40],[1.33,0.74,-0.42],[1.31,0.74,-0.42],[1.31,0.685,-0.42]],['p_hbz','p_abs']);
   PL('k2',[[1.20,0.815,0.40],[1.20,0.70,0.40],[1.20,0.70,-0.42],[1.20,0.685,-0.42]],['p_hbz','p_abs']);
   PL('w:VL',[[1.22,0.555,-0.42],[1.22,0.45,-0.42],[1.22,0.45,0.55],[1.21,0.45,0.67]],['p_abs','p_vl']);
@@ -1627,9 +1642,53 @@ function init3D(){
       for(let j=i+1;j<pkLines.length;j++){const o=pkLines[j];if(o.k===l.k)continue;const lim=l.rad+o.rad+0.006;let hit=null;for(const a of S_[i]){for(const b of S_[j]){if(a.distanceTo(b)<lim){hit=a;break;}}if(hit)break;}
         if(hit)out.push(`${l.k} berührt ${o.k} bei ${hit.x.toFixed(2)},${hit.y.toFixed(2)},${hit.z.toFixed(2)}`);}});
     pkG.visible=vis;return out;};
+  // ---- Fehler am Modell sichtbar machen ----
+  const FX={};
+  const fxMat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.5},o));
+  [['deichsel',[-4.37,0.95,-0.2],[-5.43,1.12,0.2],[-4.37,0.95,0.2],[-5.43,1.12,-0.2],7],['sattel',[1.74,1.45,-0.2],[-0.24,1.5,0.2],[1.74,1.45,0.2],[-0.24,1.5,-0.2],12]].forEach(([g,a1,b1,a2,b2,n])=>{
+    const r=pipe(rig,'rOut',new Helix(a1,b1,0.045,n),['kkR','tkG'],'r',0.014);r.swap=true;r.grp=g;
+    const y=pipe(rig,'yOut',new Helix(a2,b2,0.045,n),['kkG','tkR'],'y',0.014);y.swap=true;y.grp=g;});
+  const fxAdd=(par,geo,mat,pos,rot)=>{const m=new THREE.Mesh(geo,mat);m.position.set(pos[0],pos[1],pos[2]);if(rot)m.rotation.set(rot[0],rot[1],rot[2]);m.visible=false;par.add(m);return m;};
+  FX.frost=fxAdd(chassis,new THREE.SphereGeometry(0.17,20,14),fxMat(0xdff3ff,{transparent:true,opacity:0.55,roughness:.2,emissive:0x334455}),[-1.3,0.75,-0.2]);
+  FX.oil=fxAdd(chassis,new THREE.TorusGeometry(0.24,0.07,10,28),fxMat(0x16110a,{roughness:.15,metalness:.3}),[-1.6,0.5,1.175]);
+  FX.hot=fxAdd(chassis,new THREE.TorusGeometry(0.2,0.05,10,28),fxMat(0xff5a1f,{emissive:0xff3300,emissiveIntensity:1}),[2.6,0.5,1.175]);
+  FX.sensor=fxAdd(chassis,new THREE.CylinderGeometry(0.008,0.008,0.35,6),fxMat(0xd8332b),[-1.55,0.33,-0.72],[0,0,0.6]);
+  FX.led=fxAdd(chassis,new THREE.SphereGeometry(0.025,10,8),fxMat(0xff2a1a,{emissive:0xff2a1a,emissiveIntensity:1.5}),[3.84,1.95,-0.43]);
+  FX.belt=fxAdd(chassis,new THREE.TorusGeometry(0.12,0.012,6,24),fxMat(0x111111),[2.8,1.075,-0.42],[Math.PI/2,0,0.3]);
+  FX.rust=fxAdd(chassis,new THREE.CylinderGeometry(0.083,0.083,0.12,20),fxMat(0x6e4a22,{roughness:.9}),[1.0,1.13,-0.7]);
+  FX.puddle=fxAdd(pkG,new THREE.CircleGeometry(0.28,24),fxMat(0x8a6a10,{roughness:.1,metalness:.2,transparent:true,opacity:0.8}),[-1.4,0.004,0.62],[-Math.PI/2,0,0]);
+  FX.absCable=fxAdd(pkG,new THREE.CylinderGeometry(0.006,0.006,0.3,6),fxMat(0xd8332b),[1.35,0.15,0.6],[0.3,0,0.9]);
+  FX.seilEnd=fxAdd(pkG,new THREE.CylinderGeometry(0.004,0.004,0.5,6),fxMat(0x1b1d20),[-1.0,0.03,-0.35],[0,0,1.4]);
+  FX.bub=[0,1,2].map(i=>fxAdd(pkG,new THREE.SphereGeometry(0.012,8,6),fxMat(0xffffff,{transparent:true,opacity:0.8}),[1.23+i*0.025,0.91,0.38+i*0.02]));
+  const pool=[];const pM=new THREE.MeshBasicMaterial({color:0xeef4ff,transparent:true,opacity:0.6,depthWrite:false});
+  for(let i=0;i<80;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(0.035,8,6),pM.clone());m.visible=false;scene.add(m);pool.push({m,life:0,v:new THREE.Vector3()});}
+  function emit(pos,dir,col){const p=pool.find(q=>q.life<=0);if(!p)return;p.life=0.9;p.m.position.copy(pos);p.v.set(dir[0]+(Math.random()-.5)*0.25,dir[1]+(Math.random()-.5)*0.25,dir[2]+(Math.random()-.5)*0.25);p.m.material.color.setHex(col||0xeef4ff);p.m.scale.setScalar(1);p.m.visible=true;}
+  function wpos(id,off){const m=(parts[id]||[]).find(isVis);if(!m)return null;const v=new THREE.Vector3();m.getWorldPosition(v);if(off)v.add(new THREE.Vector3(off[0],off[1],off[2]));return v;}
+  function fxUpdate(dt,t){const H=id=>has(id),K=id=>pkHas(id);const em=[];
+    if(rig.visible){
+      if(H('leckK1')&&S.p1>0.3)em.push([wpos('b1',[0.2,-0.12,0.14]),[0,-0.1,0.5]]);
+      if(H('leckK3')&&S.p3>0.3)em.push([wpos('b3',[0.2,-0.12,-0.14]),[0,-0.1,-0.5]]);
+      if(H('leckK4')&&S.p4>0.3)em.push([wpos('b4',[0.2,-0.12,-0.14]),[0,-0.1,-0.5]]);
+      if(H('kopfUndicht')&&S.coupled&&S.red&&S.p3>0.5)em.push([wpos('kkR',[-0.06,0.02,0]),[-0.3,0.25,-0.2]]);
+      if(H('zylHA')&&S.hHA>0.3)em.push([wpos('kzHA',[0,0.12,0]),[0,0.35,0.2]]);
+      if(H('gelb')&&S.pedal>0.1)em.push([wpos('kkG',[-0.06,0,0]),[-0.5,0.1,0]]);
+      if(H('regler')&&S.safety)em.push([wpos('regl',[0,0.08,0]),[0,0.6,-0.2]]);}
+    if(pkG.visible){
+      if(K('leckHL')&&P.force>5)em.push([wpos('p_hl',[0,-0.06,0]),[0,-0.7,0],0xd8a400]);
+      if(K('bkv')&&P.motor){const v=new THREE.Vector3(1.22,1.02,0.34);pkG.localToWorld(v);em.push([v,[0,0.45,0.1]]);}}
+    FX.acc=(FX.acc||0)+dt*28;while(FX.acc>1){FX.acc--;em.forEach(e=>{if(e[0])emit(e[0],e[1],e[2]);});}
+    pool.forEach(p=>{if(p.life>0){p.life-=dt;p.m.position.addScaledVector(p.v,dt);const k=1-p.life/0.9;p.m.scale.setScalar(1+k*3);p.m.material.opacity=0.6*(1-k);if(p.life<=0)p.m.visible=false;}});
+    FX.frost.visible=H('eingefroren');FX.oil.visible=H('belagVeroelt');FX.hot.visible=H('bremseFest');FX.hot.material.emissiveIntensity=0.6+0.4*Math.sin(t*3);
+    FX.sensor.visible=H('drehzahl');FX.led.visible=H('ebsRedundanz')&&S.ebs&&(Math.sin(t*6)>0);FX.belt.visible=H('kompressor');FX.rust.visible=H('trockner');
+    const albRod=(parts.alb||[])[2];if(albRod)albRod.rotation.z=H('alb')?1.1:0;
+    FX.puddle.visible=K('leckHL');pkFluid.material.color.setHex(K('wasser')?0x4a2e12:0xc99700);FX.bub.forEach((b,i)=>{b.visible=K('luft');b.position.y=0.9+((t*0.15+i*0.33)%1)*0.04;});
+    FX.absCable.visible=K('absSensor');FX.seilEnd.visible=K('hbSeilR');pkLines.forEach(l=>{if(l.k==='cable'&&l.ends.includes('p_hr'))l.m.visible=!K('hbSeilR');});
+    (parts.p_hr||[]).forEach(m=>m.material.color.setHex(K('kolbenHR')?0x6e4a2a:0xb3261e));
+    ['VL','VR'].forEach(w=>pkDisc[w].material.color.setHex(K('belag')?0x4a3c30:0x7b8693));
+    pkDisc.VL.rotation.y=K('scheibeVL')&&P.drive?Math.sin(t*14)*0.06:0;}
   window.__pipeCheck=function(){
     scene.updateMatrixWorld(true);
-    const PP=pipes.filter(p=>isVis(p.parent)&&(!p.grp||p.grp===D3.variant));const boxes=obstacles.filter(o=>isVis(o.m)).map(o=>({b:new THREE.Box3().setFromObject(o.m),id:o.id}));
+    const PP=pipes.filter(p=>!p.swap&&isVis(p.parent)&&(!p.grp||p.grp===D3.variant));const boxes=obstacles.filter(o=>isVis(o.m)).map(o=>({b:new THREE.Box3().setFromObject(o.m),id:o.id}));
     const out=[];
     const samples=PP.map(p=>{const n=Math.max(40,Math.round(p.len*120));const a=[];for(let i=0;i<=n;i++){const q=p.curve.getPoint(i/n).clone();p.parent.localToWorld(q);a.push(q);}return a;});
     PP.forEach((p,i)=>{
@@ -1702,6 +1761,7 @@ function init3D(){
   function update(t){
     if(D3.roofG)D3.roofG.visible=cam.position.y<6.3;
     if(pkG.visible)pkUpd();
+    {const fdt2=Math.min(0.1,Math.max(0,t-(FX.lt||t)));FX.lt=t;fxUpdate(fdt2,t);}
     const coupled=S.coupled;
     const ebV=S.ebs||!!D3.forceEBS;D3.ebs.g.forEach(g=>g.visible=ebV);D3.ebs.cab1.visible=D3.ebs.cab2.visible=S.ebs&&coupled&&S.iso;(parts.alb||[]).forEach((m,i)=>{if(i===1||i===2)m.visible=!ebV;});
     const sat=D3.variant==='sattel',solo=D3.variant==='solo';trailer.visible=!sat&&!solo;semi.visible=sat;tSemi.visible=sat;
@@ -1710,6 +1770,8 @@ function init3D(){
       let v=clamp((S[p.src]||0)/8.5,0,1);
       let hidden=(p.hose==='r'&&!(coupled&&S.red))||(p.hose==='y'&&!(coupled&&S.yellow));
       if((p.grp&&p.grp!==D3.variant)||!isVis(p.parent))hidden=true;
+      if(p.swap&&!(has('tausch')&&coupled&&S.red&&S.yellow))hidden=true;
+      if(p.hose&&has('tausch'))hidden=true;if(p.hose==='y'&&has('gelb'))hidden=true;if(p.hose==='r'&&has('rot'))hidden=true;
       p.m.visible=!hidden;
       if(!p.kind||p.kind==='ctrl'){p.mat.color.copy(cGrey).lerp(cAir,v);}
       p.mat.emissive.copy(p.kind==='r'?cRed:p.kind==='y'?new THREE.Color(0xe0b11c):cAir).multiplyScalar(v*0.28);
@@ -1891,7 +1953,8 @@ function infoHTML(c){
   const g=GRP_OF[c.id];
   return `<span class="grp" style="--c:${g.c}"><i></i>${g.name}</span><h3></h3><dl><dt class="lbl">Aufgabe</dt><dd data-k="fn"></dd><dt class="lbl">Merke</dt><dd data-k="merke"></dd><dt class="lbl">Typischer Fehler</dt><dd data-k="fehler"></dd></dl>`;
 }
-function fillInfo(el,c){el.innerHTML=infoHTML(c);el.querySelector('h3').textContent=c.name;el.querySelectorAll('dd').forEach(d=>d.textContent=c[d.dataset.k]);}
+function fillInfo(el,c){el.innerHTML=infoHTML(c);el.querySelector('h3').textContent=c.name;el.querySelectorAll('dd').forEach(d=>d.textContent=c[d.dataset.k]);
+  if(typeof CUT!=='undefined'&&CUT[c.id]){const b=document.createElement('button');b.className='btn';b.style.alignSelf='flex-start';b.textContent='Von innen ansehen';b.onclick=()=>cutOpen(c.id);el.appendChild(b);}}
 
 /* ---------- Kapitel 2: Bauteile ---------- */
 const ORDER=GROUPS.flatMap(g=>g.ids);
@@ -2430,7 +2493,8 @@ function buildPkPlan(svg){
 const planPk=buildPkPlan($('#planPkw'));
 let pkSel=null;
 function pkPick(id){const c=PK_COMPS.find(x=>x.id===id);if(!c)return;if(id==='p_res'){pkoMark('level');logPk('Flüssigkeitsstand: '+Math.round(P.level)+' %'+(P.level<40?' (unter MIN)':' (in Ordnung)')+'.');}if(/^p_[vh][lr]$/.test(id)){pkoMark('pad');logPk('Bremse '+id.slice(2).toUpperCase()+': Belag '+fmt(id[2]==='v'?P.pad:8)+' mm, Temperatur '+Math.round(P.temp[id.slice(2).toUpperCase()])+' °C.');}if(pkSel&&planPk.comps[pkSel])planPk.comps[pkSel].g.classList.remove('sel');pkSel=id;planPk.comps[id].g.classList.add('sel');
-  if(D3.ok)D3.setSel(id);const el=$('#pkInfo');el.innerHTML='<span class="lbl">Bauteil Pkw</span><h3></h3><dl><dt class="lbl">Aufgabe</dt><dd data-k="fn"></dd><dt class="lbl">Merke</dt><dd data-k="merke"></dd><dt class="lbl">Typischer Fehler</dt><dd data-k="fehler"></dd></dl>';el.querySelector('h3').textContent=c.name;el.querySelectorAll('dd').forEach(d=>d.textContent=c[d.dataset.k]);}
+  if(D3.ok)D3.setSel(id);const el=$('#pkInfo');el.innerHTML='<span class="lbl">Bauteil Pkw</span><h3></h3><dl><dt class="lbl">Aufgabe</dt><dd data-k="fn"></dd><dt class="lbl">Merke</dt><dd data-k="merke"></dd><dt class="lbl">Typischer Fehler</dt><dd data-k="fehler"></dd></dl>';el.querySelector('h3').textContent=c.name;el.querySelectorAll('dd').forEach(d=>d.textContent=c[d.dataset.k]);
+  if(typeof CUT!=='undefined'&&CUT[id]){const b=document.createElement('button');b.className='btn';b.style.alignSelf='flex-start';b.textContent='Von innen ansehen';b.onclick=()=>cutOpen(id);el.appendChild(b);}}
 function logPk(t){['pkLog','pksLog'].forEach(i=>{const el=document.getElementById(i);if(!el)return;const d=document.createElement('div');d.textContent=new Date().toTimeString().slice(0,8)+'  '+t;el.prepend(d);while(el.children.length>40)el.lastChild.remove();});}
 const pkPrev={};
 function pkEvents(){const ev={vapor:[P.vapor,'Dampfblasen: Bremsflüssigkeit siedet bei '+Math.round(P.Tb||0)+' °C. Das Pedal fällt durch!','Bremsen abgekühlt, Dampfblasen kondensiert.'],
@@ -2612,6 +2676,140 @@ document.addEventListener('keyup',e=>{if(e.code==='Space'){holdOff('t');holdOff(
     const tg=e.target;if(tg&&(tg.tagName==='INPUT'&&tg.type!=='range'||tg.tagName==='SELECT'||tg.tagName==='TEXTAREA'))return;
     if(e.key==='?'&&box.hidden){e.preventDefault();open();}});})();
 
+
+/* ---------- Schnittmodelle: Bauteile von innen ---------- */
+const CUT_TRISTOP={t:'Kombizylinder (Tristop) im Schnitt',m:'tristop',cam:[[1.2,2.4,5.2],[-0.4,0,0]],
+  inputs:[['sb','Betriebsbremsdruck (Anschluss 11)',8,'bar',()=>S.hHA],['fs','Federspeicherdruck (Anschluss 12)',8,'bar',()=>S.sp]],
+  x:'Vorne der Membranteil der Betriebsbremse, hinten der Federspeicher. Druckluft an Anschluss 11 drückt die Membran und die Druckstange nach außen. Druckluft an Anschluss 12 hält den Federspeicherkolben zurück und spannt die Feder. Fehlt dieser Druck, drückt die Feder Kolben, Membran und Druckstange heraus: Feststellbremse.'};
+const CUT_MEMBRAN={t:'Membranzylinder im Schnitt',m:'membran',cam:[[1.6,1.9,3.4],[0.3,0,0]],inputs:[['sb','Bremsdruck',8,'bar',()=>S.hVA]],
+  x:'Druckluft strömt hinter die Gummimembran und drückt sie samt Druckplatte nach vorne. Die Druckstange fährt aus und betätigt über den Bremshebel die Bremse. Ohne Druck schiebt die Rückholfeder alles zurück.'};
+const CUT_HBZ={t:'Tandem-Hauptbremszylinder im Schnitt',m:'hbz',cam:[[1.0,2.2,4.0],[0,0.2,0]],inputs:[['f','Pedalkraft',300,'N',()=>P.force]],
+  x:'Die Druckstange schiebt den Primärkolben (rechts). Er baut Druck in Kreis 1 auf (blau) und schiebt über die Flüssigkeit und eine Feder den Schwimmkolben, der Kreis 2 versorgt (lila). Fällt ein Kreis aus, fährt der Kolben bis zum Anschlag und der andere Kreis bremst weiter.'};
+const CUT_SATTEL={t:'Bremssattel (Faustsattel) im Schnitt',m:'sattel',cam:[[2.6,1.8,2.6],[0,0.9,0]],inputs:[['p','Bremsdruck',120,'bar',()=>P.w[(W&&W.sel&&/^p_[vh][lr]$/.test(W.sel))?W.sel.slice(2).toUpperCase():'VL']]],
+  x:'Der Druck schiebt den Kolben mit dem inneren Belag gegen die Scheibe. Die Gegenkraft zieht das verschiebbare Sattelgehäuse nach innen, dadurch drückt der äußere Belag von der anderen Seite. Der Dichtring zieht den Kolben nach dem Lösen ein kleines Stück zurück.'};
+var CUT={kzHA:CUT_TRISTOP,mzVA:CUT_MEMBRAN,tzyl:CUT_MEMBRAN,p_hbz:CUT_HBZ,p_vl:CUT_SATTEL,p_vr:CUT_SATTEL,p_hl:CUT_SATTEL,p_hr:CUT_SATTEL};
+const CV={open:false,r:null,scene:null,cam:null,ctl:null,parts:[],vals:{},live:true,ex:0,play:false,pt:0,def:null,upd:null};
+function cutBuild(def){
+  const T=THREE,sc=new T.Scene();sc.background=new T.Color(0x1a1f25);
+  sc.add(new T.HemisphereLight(0xe8eef6,0x2a3038,0.85));const dl=new T.DirectionalLight(0xffffff,0.8);dl.position.set(3,5,4);sc.add(dl);const dl2=new T.DirectionalLight(0xffffff,0.35);dl2.position.set(-4,-2,-3);sc.add(dl2);
+  const grid=new T.GridHelper(8,16,0x3a4450,0x2a323c);grid.position.y=-1.4;sc.add(grid);
+  const M=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.45,metalness:.5,side:T.DoubleSide},o));
+  const steel=M(0x9aa4ae),dark=M(0x3a434d),rubber=M(0x1b1d20,{metalness:0,roughness:.9}),alu=M(0xc8cfd6,{metalness:.7}),air=M(0x5ea3ff,{transparent:true,opacity:0.2,depthWrite:false,metalness:0}),
+    k1=M(0x3d8bff,{transparent:true,opacity:0.2,depthWrite:false,metalness:0}),k2=M(0x8b5cf6,{transparent:true,opacity:0.2,depthWrite:false,metalness:0}),springM=M(0xd9822b,{metalness:.6}),pad=M(0x5b4636,{metalness:0,roughness:.95});
+  const P_=[];const add=(mesh,name,exv)=>{sc.add(mesh);const o={m:mesh,name,ex:exv||[0,0,0],base:mesh.position.clone()};P_.push(o);return o;};
+  const cutCyl=(r1,len,mat,x,name,exv,r2)=>{const g=new T.CylinderGeometry(r2||r1,r1,len,48,1,false,Math.PI/2,Math.PI*1.5);const m=new T.Mesh(g,mat);m.rotation.z=Math.PI/2;m.position.x=x;return add(m,name,exv);};
+  const cyl=(r1,len,mat,x,name,exv,y=0)=>{const m=new T.Mesh(new T.CylinderGeometry(r1,r1,len,32),mat);m.rotation.z=Math.PI/2;m.position.set(x,y,0);return add(m,name,exv);};
+  class Hx extends T.Curve{constructor(a,b,r,n){super();this.a=a;this.b=b;this.r=r;this.n=n;}getPoint(t,o=new T.Vector3()){const x=this.a+(this.b-this.a)*t,an=t*this.n*Math.PI*2;return o.set(x,Math.cos(an)*this.r,Math.sin(an)*this.r);}}
+  const spring=(name,r,tube,mat,exv)=>{const m=new T.Mesh(new T.BufferGeometry(),mat);const o=add(m,name,exv);o.set=(a,b,n)=>{m.geometry.dispose();m.geometry=new T.TubeGeometry(new Hx(a,b,r,n),Math.round(n*24),tube,8,false);};return o;};
+  const port=(x,name)=>{const m=new T.Mesh(new T.CylinderGeometry(0.08,0.08,0.35,16),alu);m.position.set(x,1.05,0);return add(m,name,[0,0.6,0]);};
+  let upd=()=>{};
+  if(def.m==='tristop'||def.m==='membran'){
+    const tri=def.m==='tristop';
+    const front=cutCyl(0.9,0.36,steel,0.36,'Gehäuse Membranteil',[1.0,0,0]);
+    const ring=new T.Mesh(new T.TorusGeometry(0.93,0.05,10,40),dark);ring.rotation.y=Math.PI/2;ring.position.x=0.17;add(ring,'Spannring',[0.5,0,0]);
+    const back=cutCyl(0.9,0.3,M(0x7f8a95),-0.0,'Druckkammer',[0,0,0]);
+    const airS=cutCyl(0.86,0.1,air,0.1,'',[0,0,0]);
+    const memb=new T.Mesh(new T.CylinderGeometry(0.86,0.86,0.035,48),rubber);memb.rotation.z=Math.PI/2;const mo=add(memb,'Membran',[0.55,0,0]);
+    const plate=cyl(0.45,0.06,alu,0.22,'Druckplatte',[0.8,0,0]);
+    const rod=cyl(0.07,1.4,steel,0.95,'Druckstange',[1.6,0,0]);
+    const rs=spring('Rückholfeder',0.3,0.025,springM,[1.2,0,0]);
+    const p11=port(0.02,'Anschluss 11 (Betriebsbremse)');
+    let spHousing,piston,bigS,prod,airF,screw;
+    if(tri){spHousing=cutCyl(0.97,1.45,M(0x6d7782),-0.92,'Federspeichergehäuse',[-1.0,0,0]);
+      piston=cyl(0.9,0.1,alu,-1.2,'Federspeicherkolben',[-0.6,0,0]);
+      bigS=spring('Speicherfeder',0.62,0.06,M(0x2f6fd0,{metalness:.6}),[-1.4,0,0]);
+      prod=cyl(0.09,1.0,steel,-0.6,'Kolbenstange',[-0.3,0,0]);
+      airF=cutCyl(0.92,0.5,air,-0.6,'',[0,0,0]);
+      screw=cyl(0.05,0.6,steel,-1.95,'Löseschraube',[-1.8,0,0]);const nut=new T.Mesh(new T.CylinderGeometry(0.12,0.12,0.1,6),dark);nut.rotation.z=Math.PI/2;nut.position.x=-2.2;add(nut,'',[-1.8,0,0]);
+      port(-0.5,'Anschluss 12 (Federspeicher)');}
+    upd=(v)=>{const sb=clamp(v.sb/8,0,1);const fsF=tri?clamp((5.5-v.fs)/3.5,0,1):0;const stroke=Math.max(sb,fsF)*0.35;
+      mo.m.position.x=0.17+stroke*0.6+mo.ex[0]*CV.ex;plate.m.position.x=0.22+stroke+plate.ex[0]*CV.ex;rod.m.position.x=0.95+stroke+rod.ex[0]*CV.ex;
+      airS.m.material.opacity=0.08+0.5*sb;airS.m.scale.y=1+stroke*4;airS.m.position.x=0.1+stroke*0.3;
+      const pa=0.25+stroke+plate.ex[0]*CV.ex,pb=0.54+rs.ex[0]*CV.ex;rs.set(Math.min(pa,pb-0.05),pb,5);
+      if(tri){const px=-1.2+fsF*0.35+piston.ex[0]*CV.ex;piston.m.position.x=px;bigS.set(-1.62+bigS.ex[0]*CV.ex,px-0.05,7);
+        prod.m.position.x=(px+0.17)/2+prod.ex[0]*CV.ex;prod.m.scale.y=Math.max(0.1,(0.17+stroke*0.6-px)/1.0);
+        airF.m.material.opacity=0.05+0.45*clamp(v.fs/8,0,1);airF.m.position.x=(px-0.15)/2+airF.ex[0]*CV.ex;airF.m.scale.y=Math.max(0.05,(-0.15-px)/0.5);}};
+  }
+  if(def.m==='hbz'){
+    cutCyl(0.38,2.6,alu,0,'Gehäuse',[0,-0.8,0]);
+    const prim=cyl(0.35,0.28,steel,0.75,'Primärkolben',[1.2,0,0]),sec=cyl(0.35,0.28,steel,-0.25,'Schwimmkolben',[0.4,0,0]);
+    [prim,sec].forEach(o=>{const s1=new T.Mesh(new T.TorusGeometry(0.34,0.03,8,32),rubber);s1.rotation.y=Math.PI/2;o.m.add(s1);s1.position.y=0.12;});
+    const s1=spring('Feder Primärkolben',0.2,0.02,springM,[0.8,0,0]),s2=spring('Feder Schwimmkolben',0.2,0.02,springM,[-0.4,0,0]);
+    const c1=cutCyl(0.36,1,k1,0.25,'Druckraum Kreis 1',[0,0,0]),c2=cutCyl(0.36,1,k2,-0.75,'Druckraum Kreis 2',[0,0,0]);
+    const prod=cyl(0.06,1.2,steel,1.6,'Druckstange vom Verstärker',[1.6,0,0]);
+    const res=new T.Mesh(new T.BoxGeometry(1.4,0.4,0.6),M(0xe8e4d8,{transparent:true,opacity:0.45,depthWrite:false}));res.position.set(0.1,0.85,0);add(res,'Ausgleichsbehälter',[0,0.9,0]);
+    const fl=new T.Mesh(new T.BoxGeometry(1.3,0.25,0.5),M(0xc99700,{metalness:0}));fl.position.set(0.1,0.78,0);add(fl,'',[0,0.9,0]);
+    [[0.35,''],[-0.55,'']].forEach(([x])=>{const m=new T.Mesh(new T.CylinderGeometry(0.05,0.05,0.4,12),alu);m.position.set(x,0.5,0);add(m,'',[0,0.5,0]);});
+    const o1=new T.Mesh(new T.CylinderGeometry(0.07,0.07,0.45,12),M(0x3d8bff));o1.position.set(0.15,-0.55,0);add(o1,'Ausgang Kreis 1',[0,-0.6,0]);
+    const o2=new T.Mesh(new T.CylinderGeometry(0.07,0.07,0.45,12),M(0x8b5cf6));o2.position.set(-0.9,-0.55,0);add(o2,'Ausgang Kreis 2',[0,-0.6,0]);
+    upd=(v)=>{const k=clamp(v.f/300,0,1);const st=k*0.45;const e=CV.ex;
+      const px=0.75-st+prim.ex[0]*e,sx=-0.25-st*0.85+sec.ex[0]*e;prim.m.position.x=px;sec.m.position.x=sx;prod.m.position.x=px+0.75+prod.ex[0]*e*0.3;
+      s1.set(sx+0.14,px-0.14,6);s2.set(-1.26,sx-0.14,6);
+      c1.m.position.x=(sx+px)/2;c1.m.scale.y=Math.max(0.1,(px-sx-0.28)/1);c2.m.position.x=(sx-1.28)/2;c2.m.scale.y=Math.max(0.1,(sx-0.14+1.28)/1);
+      const p=Math.min(1,k*1.3);c1.m.material.opacity=0.12+0.6*p;c2.m.material.opacity=0.12+0.6*p;};
+  }
+  if(def.m==='sattel'){
+    const disc=new T.Mesh(new T.CylinderGeometry(1.25,1.25,0.22,64,1,false,0,Math.PI*1.6),M(0x8d969e,{metalness:.8,roughness:.35}));disc.rotation.z=Math.PI/2;disc.rotation.x=-Math.PI*0.3;add(disc,'Bremsscheibe',[0,0,0]);
+    const hub=cyl(0.35,0.5,dark,0,'Radnabe',[0,0,0]);
+    const cal=M(0xb3261e,{transparent:true,opacity:0.35,depthWrite:false});
+    const inner=new T.Mesh(new T.BoxGeometry(0.7,0.7,1.0),cal);inner.position.set(0.55,1.15,0);const ci=add(inner,'Sattelgehäuse (verschiebbar)',[0.9,0,0]);
+    const bridge=new T.Mesh(new T.BoxGeometry(1.6,0.25,1.0),cal);bridge.position.set(0,1.62,0);const cb=add(bridge,'',[0,0.6,0]);
+    const finger=new T.Mesh(new T.BoxGeometry(0.25,0.6,1.0),cal);finger.position.set(-0.55,1.2,0);const cf=add(finger,'Sattelfinger',[-0.9,0,0]);
+    const pist=cyl(0.28,0.4,alu,0.42,'Kolben',[1.4,0,0],1.15);
+    const seal=new T.Mesh(new T.TorusGeometry(0.29,0.03,8,32),rubber);seal.rotation.y=Math.PI/2;seal.position.set(0.55,1.15,0);const so=add(seal,'Dichtring',[1.6,0,0]);
+    const fl=new T.Mesh(new T.CylinderGeometry(0.27,0.27,0.2,24),M(0xc99700,{transparent:true,opacity:0.6,metalness:0}));fl.rotation.z=Math.PI/2;fl.position.set(0.75,1.15,0);const flo=add(fl,'Bremsflüssigkeit',[1.6,0,0]);
+    const mkPad=(x,name,exx)=>{const g=new T.Group();const bp=new T.Mesh(new T.BoxGeometry(0.06,0.55,0.85),steel);const fr=new T.Mesh(new T.BoxGeometry(0.12,0.5,0.8),pad);fr.position.x=x>0?-0.09:0.09;g.add(bp,fr);g.position.set(x,1.12,0);return add(g,name,[exx,0,0]);};
+    const pi=mkPad(0.29,'Belag innen',[0.7][0]),po=mkPad(-0.29,'Belag außen',-0.7);
+    const port_=new T.Mesh(new T.CylinderGeometry(0.06,0.06,0.3,12),alu);port_.rotation.z=Math.PI/2;port_.position.set(1.0,1.15,0);add(port_,'Anschluss Bremsleitung',[1.8,0,0]);
+    upd=(v)=>{const k=clamp(v.p/30,0,1),gap=0.08*(1-k),e=CV.ex;
+      pi.m.position.x=0.11+0.12+0.06+gap+pi.ex[0]*e;pist.m.position.x=pi.m.position.x+0.25+pist.ex[0]*e*0.4;
+      const shift=gap;po.m.position.x=-(0.11+0.12+0.06)-shift+po.ex[0]*e;cf.m.position.x=po.m.position.x-0.2+cf.ex[0]*e*0.3;ci.m.position.x=0.55-(0.08-gap)*0+ci.ex[0]*e;
+      flo.m.material.opacity=0.25+0.6*clamp(v.p/120,0,1);
+      const glow=clamp(v.p/120,0,1);disc.material.emissive=new T.Color(0x000000);};
+  }
+  return {sc,parts:P_,upd};
+}
+function cutEnsureDom(){if($('#cutBox'))return;const d=document.createElement('div');d.className='cut';d.id='cutBox';d.hidden=true;d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','cutT');
+  d.innerHTML=`<div class="cutcard"><div class="cuthead"><div><span class="lbl">Bauteil von innen</span><h2 id="cutT"></h2></div><button class="btn ghost" id="cutClose">Schließen</button></div>
+    <div class="cutbody"><div class="cutview" id="cutView"><div class="cutlabels" id="cutLabels"></div><p class="cuthint">Ziehen: drehen · Scrollen: zoomen</p></div>
+    <div class="cutside"><p id="cutX"></p><div id="cutInputs"></div>
+      <label class="cutlive"><input type="checkbox" id="cutLive" checked> Werte live aus dem Simulator</label>
+      <div class="ctl"><label class="lbl" for="cutEx">Explosionsansicht <output id="cutExv">0 %</output></label><input type="range" id="cutEx" min="0" max="100" value="0"></div>
+      <div class="btnrow"><button class="btn" id="cutPlay">Bewegung abspielen</button><button class="btn ghost" id="cutLab" aria-pressed="true">Beschriftungen</button></div></div></div></div>`;
+  document.body.appendChild(d);
+  $('#cutClose').onclick=cutClose;d.addEventListener('click',e=>{if(e.target===d)cutClose();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&CV.open)cutClose();});
+  $('#cutEx').addEventListener('input',e=>{CV.ex=e.target.value/100;$('#cutExv').textContent=e.target.value+' %';});
+  $('#cutLive').addEventListener('change',e=>{CV.live=e.target.checked;CV.play=false;cutPlayBtn();});
+  $('#cutPlay').onclick=()=>{CV.play=!CV.play;CV.pt=0;if(CV.play){CV.live=false;$('#cutLive').checked=false;}cutPlayBtn();};
+  $('#cutLab').onclick=()=>{const b=$('#cutLab');const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);$('#cutLabels').hidden=!on;};}
+function cutPlayBtn(){$('#cutPlay').textContent=CV.play?'Bewegung anhalten':'Bewegung abspielen';}
+function cutOpen(id){const def=CUT[id];if(!def||!window.THREE||!THREE.OrbitControls)return;cutEnsureDom();
+  CV.def=def;CV.ex=0;$('#cutEx').value=0;$('#cutExv').textContent='0 %';CV.live=true;$('#cutLive').checked=true;CV.play=false;cutPlayBtn();
+  $('#cutT').textContent=def.t;$('#cutX').textContent=def.x;
+  $('#cutInputs').innerHTML=def.inputs.map(([k,l,mx,u])=>`<div class="ctl"><label class="lbl" for="cutI_${k}">${l} <output id="cutV_${k}">0 ${u}</output></label><input type="range" id="cutI_${k}" min="0" max="${mx}" step="${mx/100}" value="0"></div>`).join('');
+  def.inputs.forEach(([k])=>$('#cutI_'+k).addEventListener('input',e=>{CV.live=false;CV.play=false;$('#cutLive').checked=false;cutPlayBtn();CV.vals[k]=+e.target.value;}));
+  const B=cutBuild(def);CV.scene=B.sc;CV.parts=B.parts;CV.upd=B.upd;CV.vals={};def.inputs.forEach(([k,,,,f])=>{CV.vals[k]=+(f()||0);});
+  if(!CV.r){CV.r=new THREE.WebGLRenderer({antialias:true});CV.r.setPixelRatio(Math.min(2,window.devicePixelRatio||1));CV.cam=new THREE.PerspectiveCamera(38,1,0.05,60);CV.ctl=new THREE.OrbitControls(CV.cam,CV.r.domElement);CV.ctl.enableDamping=true;$('#cutView').prepend(CV.r.domElement);}
+  CV.cam.position.set(...def.cam[0]);CV.ctl.target.set(...def.cam[1]);
+  const lab=$('#cutLabels');lab.innerHTML='';CV.parts.forEach(o=>{if(!o.name)return;const s=document.createElement('span');s.className='cutlab';s.textContent=o.name;lab.appendChild(s);o.lab=s;});
+  $('#cutBox').hidden=false;CV.open=true;cutSize();if(!CV.raf)CV.raf=requestAnimationFrame(cutLoop);$('#cutClose').focus();}
+window.__cutOpen=id=>cutOpen(id);window.__fly=(c,t)=>D3.ok&&D3.flyTo(c,t);window.__pk=f=>{const e=$('#pkManual');e.value=f;e.dispatchEvent(new Event('change'));};window.__setP=(k,v)=>{P[k]=v;};window.__setS=(k,v)=>{S[k]=v;};
+function cutClose(){CV.open=false;const b=$('#cutBox');if(b)b.hidden=true;}
+function cutSize(){const v=$('#cutView');const w=v.clientWidth,h=v.clientHeight;if(!w||!h)return;CV.r.setSize(w,h);CV.cam.aspect=w/h;CV.cam.updateProjectionMatrix();}
+window.addEventListener('resize',()=>{if(CV.open)cutSize();});
+let cutLast=0;
+function cutLoop(t){CV.raf=null;if(!CV.open)return;const dt=Math.min(0.1,(t-(cutLast||t))/1000);cutLast=t;const def=CV.def;
+  if(CV.live)def.inputs.forEach(([k,,,,f])=>{CV.vals[k]=+(f()||0);});
+  if(CV.play){CV.pt+=dt;const ph=(Math.sin(CV.pt*1.3-Math.PI/2)+1)/2;def.inputs.forEach(([k,,mx],i)=>{CV.vals[k]=i===1?mx*(1-ph):mx*ph;});}
+  def.inputs.forEach(([k,,mx,u])=>{const el=$('#cutI_'+k);if(el&&document.activeElement!==el)el.value=CV.vals[k];const o=$('#cutV_'+k);if(o)o.textContent=(mx>20?Math.round(CV.vals[k]):fmt(CV.vals[k]))+' '+u;});
+  CV.parts.forEach(o=>{o.m.position.set(o.base.x+o.ex[0]*CV.ex,o.base.y+o.ex[1]*CV.ex,o.base.z+o.ex[2]*CV.ex);});
+  CV.upd(CV.vals);CV.ctl.update();CV.r.render(CV.scene,CV.cam);
+  if(!$('#cutLabels').hidden){const v=$('#cutView'),w=v.clientWidth,h=v.clientHeight,placed=[];const tmp=new THREE.Vector3();
+    CV.parts.filter(o=>o.lab).forEach(o=>{o.m.getWorldPosition(tmp);const p=tmp.project(CV.cam);const x=(p.x+1)/2*w,y=(1-p.y)/2*h-10;
+      const ok=p.z<1&&x>40&&x<w-40&&y>14&&y<h-10&&!placed.some(q=>Math.abs(q[0]-x)<90&&Math.abs(q[1]-y)<20);o.lab.hidden=!ok;if(ok){placed.push([x,y]);o.lab.style.left=x+'px';o.lab.style.top=y+'px';}});}
+  CV.raf=requestAnimationFrame(cutLoop);}
+
 /* ---------- 3D-Werkstatt (Hauptbildschirm) ---------- */
 const W={veh:'deichsel',mode:'explore',sel:null,tour:null,step:0,auto:false,autoT:0,rt:0,fault:null,fFails:0,pedalT:null,forceT:null};
 try{W.veh=localStorage.getItem('dlb-wveh')||D3.variant||'deichsel';}catch(e){}
@@ -2663,7 +2861,7 @@ function wRenderPanel(){const el=$('#wPanelBody');if(!el)return;let h='';
       <div class="wdots">${W.tour.map((s,i)=>`<button class="${i===W.step?'on':i<W.step?'done':''}" data-w="go" data-i="${i}" aria-label="Station ${i+1}: ${s.t}"></button>`).join('')}</div>
       <div class="btnrow"><button class="btn ghost" data-w="prev" ${W.step===0?'disabled':''}>‹ Zurück</button><button class="btn" data-w="next">${W.step===W.tour.length-1?'Fertig':'Weiter ›'}</button><button class="btn ghost" data-w="auto" aria-pressed="${W.auto}">${W.auto?'Automatik an':'Automatik'}</button><button class="btn ghost" data-w="stop">Beenden</button></div></div>`;}
   else if(W.mode==='fault'){
-    if(!W.fault){h+=`<span class="lbl">Fehlersuche im 3D</span><p>Der Stand baut einen versteckten Fehler ein. Du bekommst die Beschreibung des Fahrers und suchst am Modell nach Hinweisen. Bediene das Fahrzeug unten links.</p><div class="btnrow"><button class="btn" data-w="fnew">Fehler einbauen</button></div>`;}
+    if(!W.fault){h+=`<span class="lbl">Fehlersuche im 3D</span><p>Der Stand baut einen versteckten Fehler ein. Du bekommst die Beschreibung des Fahrers und suchst am Modell nach Spuren: Luftwolken an Lecks, Ölspuren, glühende Bremsen, vertauschte oder fehlende Schläuche, Pfützen, Frost. Manche Fehler zeigen sich erst, wenn du den Motor startest oder bremst. Andere sieht man von außen gar nicht.</p><div class="btnrow"><button class="btn" data-w="fnew">Fehler einbauen</button></div>`;}
     else{h+=`<span class="lbl">Fehlersuche im 3D</span><div class="report">${W.fault.report}</div>
       <label class="lbl" for="wDiag">Deine Diagnose</label><select id="wDiag"><option value="">Bitte wählen …</option>${wFaultPool().map(f=>`<option value="${f.id}">${f.name}</option>`).join('')}</select>
       <div class="btnrow">${W.fDone?'':'<button class="btn" data-w="fcheck">Prüfen</button><button class="btn ghost" data-w="fgive">Auflösen</button>'}<button class="btn ghost" data-w="fnew">${W.fDone?'Nächster Fehler':'Anderer Fehler'}</button></div>${W.fMsg||''}`;}}
