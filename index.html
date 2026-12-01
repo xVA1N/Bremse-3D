@@ -2782,7 +2782,11 @@ const CUT_HBZ={t:'Tandem-Hauptbremszylinder im Schnitt',m:'hbz',cam:[[1.0,2.2,4.
   x:'Die Druckstange schiebt den Primärkolben (rechts). Er baut Druck in Kreis 1 auf (blau) und schiebt über die Flüssigkeit und eine Feder den Schwimmkolben, der Kreis 2 versorgt (lila). Fällt ein Kreis aus, fährt der Kolben bis zum Anschlag und der andere Kreis bremst weiter.'};
 const CUT_SATTEL={t:'Bremssattel (Faustsattel) im Schnitt',m:'sattel',cam:[[2.6,1.8,2.6],[0,0.9,0]],inputs:[['p','Bremsdruck',120,'bar',()=>P.w[(W&&W.sel&&/^p_[vh][lr]$/.test(W.sel))?W.sel.slice(2).toUpperCase():'VL']]],
   x:'Der Druck schiebt den Kolben mit dem inneren Belag gegen die Scheibe. Die Gegenkraft zieht das verschiebbare Sattelgehäuse nach innen, dadurch drückt der äußere Belag von der anderen Seite. Der Dichtring zieht den Kolben nach dem Lösen ein kleines Stück zurück.'};
-var CUT={kzHA:CUT_TRISTOP,mzVA:CUT_MEMBRAN,tzyl:CUT_MEMBRAN,p_hbz:CUT_HBZ,p_vl:CUT_SATTEL,p_vr:CUT_SATTEL,p_hl:CUT_SATTEL,p_hr:CUT_SATTEL};
+const CUT_KOMP={t:'Luftpresser (Kompressor) im Schnitt',m:'komp',cam:[[2.4,0.9,4.6],[0,-0.25,0]],
+  inputs:[['n','Drehzahl (Zeitlupe)',100,'%',()=>S.motor&&!has('kompressor')?60:0],['f','Förderung (Druckregler)',100,'%',()=>S.compOn?100:0]],
+  play:(v,t)=>{v.n=70;v.f=(t%16)<11?100:0;},
+  x:'Der Motor treibt die Kurbelwelle an. Geht der Kolben nach unten, öffnet das Einlassventil und Luft wird über den Luftfilter angesaugt (blau). Geht er nach oben, schließen beide Ventile und die Luft wird verdichtet. Ist der Druck höher als in der Leitung, öffnet das Auslassventil und die Druckluft strömt über die Kühlschlange zum Druckregler (rot). Hat der Regler abgeschaltet, läuft der Luftpresser im Leerlauf mit und fördert nichts.'};
+var CUT={komp:CUT_KOMP,kzHA:CUT_TRISTOP,mzVA:CUT_MEMBRAN,tzyl:CUT_MEMBRAN,p_hbz:CUT_HBZ,p_vl:CUT_SATTEL,p_vr:CUT_SATTEL,p_hl:CUT_SATTEL,p_hr:CUT_SATTEL};
 const CV={open:false,r:null,scene:null,cam:null,ctl:null,parts:[],vals:{},live:true,ex:0,play:false,pt:0,def:null,upd:null};
 function cutBuild(def){
   const T=THREE,sc=new T.Scene();sc.background=new T.Color(0x1a1f25);
@@ -2862,12 +2866,91 @@ function cutBuild(def){
       flo.m.material.opacity=0.25+0.6*clamp(v.p/120,0,1);
       const glow=clamp(v.p/120,0,1);disc.material.emissive=new T.Color(0x000000);};
   }
+  if(def.m==='komp'){
+    const cast=M(0xb7bec6,{metalness:.55,roughness:.5}),cutF=M(0xe3e7eb,{metalness:.2,roughness:.6}),pist=M(0xe2e6ea,{metalness:.35,roughness:.3}),
+      blue=M(0x3d7fe0,{metalness:.1,roughness:.5}),red=M(0xd8402f,{metalness:.1,roughness:.5}),reed=M(0xf2c418,{metalness:.4,roughness:.35}),steel2=M(0xb4bcc4,{metalness:.4,roughness:.3});
+    // halbe Schale (hintere Hälfte, z<0) mit Schnittflächen
+    const shell=(rIn,rOut,y0,y1,mat,g)=>{const h=y1-y0,yc=(y0+y1)/2;
+      const o=new T.Mesh(new T.CylinderGeometry(rOut,rOut,h,48,1,true,Math.PI/2,Math.PI),mat);o.position.y=yc;g.add(o);
+      if(rIn>0){const i=new T.Mesh(new T.CylinderGeometry(rIn,rIn,h,48,1,true,Math.PI/2,Math.PI),mat);i.position.y=yc;g.add(i);}
+      [y0,y1].forEach(y=>{const r=new T.Mesh(new T.RingGeometry(Math.max(rIn,0.001),rOut,48,1,0,Math.PI),mat);r.rotation.x=-Math.PI/2;r.position.y=y;g.add(r);});
+      [-1,1].forEach(s=>{const c=new T.Mesh(new T.BoxGeometry(rOut-Math.max(rIn,0),h,0.004),cutF);c.position.set(s*(rIn+rOut)/2,yc,-0.002);g.add(c);});return g;};
+    const G=()=>new T.Group();
+    // Kurbelgehäuse (hintere Hälfte, offen)
+    const cc=G();const bx=(w,h,d,m,x,y,z,g)=>{const b=new T.Mesh(new T.BoxGeometry(w,h,d),m);b.position.set(x,y,z);(g||cc).add(b);return b;};
+    bx(1.6,1.3,0.08,cast,0,-1.05,-0.66);bx(1.6,0.08,0.7,cast,0,-1.7,-0.33);[-1,1].forEach(s=>{bx(0.08,1.3,0.7,cast,s*0.8,-1.05,-0.33);bx(0.08,1.3,0.004,cutF,s*0.8,-1.05,-0.002);
+      const bo=new T.Mesh(new T.CylinderGeometry(0.2,0.2,0.16,32,1,false,Math.PI/2,Math.PI),cast);bo.rotation.z=Math.PI/2;bo.position.set(s*0.84,-1.05,0);cc.add(bo);});
+    bx(1.6,0.08,0.004,cutF,0,-1.7,-0.002);bx(1.6,0.08,0.7,cast,0,-0.43,-0.33);bx(1.6,0.08,0.004,cutF,0,-0.43,-0.002);
+    add(cc,'Kurbelgehäuse',[0,-0.6,0]).anc=new T.Vector3(0.8,-1.55,0);
+    // Zylinder mit Kühlrippen
+    const cy=G();shell(0.5,0.6,-0.45,0.58,cast,cy);for(let y=-0.36;y<0.55;y+=0.11)shell(0.6,0.86,y,y+0.045,cast,cy);
+    add(cy,'Zylinder mit Kühlrippen',[0,0.15,0]).anc=new T.Vector3(0.86,-0.1,0);
+    // Ventilplatte + Zylinderkopf
+    const vp=G();shell(0,0.66,0.58,0.63,M(0x8f979f,{metalness:.7}),vp);add(vp,'Ventilplatte',[0,0.55,0]).anc=new T.Vector3(-0.66,0.6,0);
+    const hd=G();const hb=(w,h,d,m,x,y,z)=>bx(w,h,d,m,x,y,z,hd);
+    hb(1.9,0.5,0.66,cast,0,0.9,-0.33);hb(1.9,0.5,0.004,cutF,0,0.9,-0.002);
+    for(let x=-0.85;x<=0.86;x+=0.1)hb(0.045,0.2,0.6,cast,x,1.25,-0.32);
+    // Kanäle im Schnitt: Ansaugen links (blau), Druckseite rechts (rot)
+    hb(0.3,0.36,0.32,blue,-0.3,0.82,-0.15);hb(0.62,0.2,0.32,blue,-0.76,0.9,-0.15);
+    hb(0.3,0.36,0.32,red,0.3,0.82,-0.15);hb(0.62,0.2,0.32,red,0.76,0.9,-0.15);
+    [[-1.02,blue],[1.02,red]].forEach(([x,m])=>{const p=new T.Mesh(new T.CylinderGeometry(0.12,0.12,0.22,24),m);p.rotation.z=Math.PI/2;p.position.set(x,0.9,-0.15);hd.add(p);});
+    add(hd,'Zylinderkopf',[0,1.0,0]).anc=new T.Vector3(0,1.35,-0.3);
+    const lIn=new T.Mesh(new T.BoxGeometry(0.01,0.01,0.01),blue);lIn.position.set(-1.1,0.9,0);add(lIn,'Ansaugluft (Luftfilter)',[0,1.0,0]);
+    const lOut=new T.Mesh(new T.BoxGeometry(0.01,0.01,0.01),red);lOut.position.set(1.1,0.9,0);add(lOut,'Druckleitung zum Regler',[0,1.0,0]);
+    // Lamellenventile (gelb): Einlass öffnet nach unten, Auslass nach oben
+    const mkReed=(hx,dir)=>{const g=G();const b=new T.Mesh(new T.BoxGeometry(0.36,0.018,0.26),reed);b.position.x=dir*0.18;g.add(b);g.position.set(hx,0,-0.15);return g;};
+    const rIn=mkReed(-0.48,1),rOut=mkReed(0.48,-1);const oIn=add(rIn,'Einlassventil',[0,0.55,0]),oOut=add(rOut,'Auslassventil',[0,0.75,0]);
+    // Luft im Zylinder
+    const airM=M(0x5ea3ff,{transparent:true,opacity:0.35,depthWrite:false,metalness:0});
+    const airV=new T.Mesh(new T.CylinderGeometry(0.495,0.495,1,40,1,false,Math.PI/2,Math.PI),airM);add(airV,'',[0,0,0]);
+    // Kolben, Pleuel, Kurbelwelle
+    const pg=G();const pb=new T.Mesh(new T.CylinderGeometry(0.48,0.48,0.55,40),pist);pg.add(pb);
+    [0.18,0.1,0.02].forEach(y=>{const r=new T.Mesh(new T.TorusGeometry(0.482,0.012,8,40),dark);r.rotation.x=Math.PI/2;r.position.y=y;pg.add(r);});
+    const pin=new T.Mesh(new T.CylinderGeometry(0.08,0.08,0.7,20),steel2);pin.rotation.z=Math.PI/2;pin.position.y=-0.1;pg.add(pin);
+    const oP=add(pg,'Kolben mit Kolbenringen',[0,0.2,0]);
+    const rod=new T.Group();const rb=new T.Mesh(new T.BoxGeometry(0.12,1.0,0.09),steel2);rod.add(rb);
+    [[0.5,0.13],[-0.5,0.18]].forEach(([y,r])=>{const e=new T.Mesh(new T.CylinderGeometry(r,r,0.13,24),steel2);e.rotation.z=Math.PI/2;e.position.y=y;rod.add(e);});
+    const oR=add(rod,'Pleuelstange',[0,0,0]);
+    const crank=new T.Group();const sh=new T.Mesh(new T.CylinderGeometry(0.12,0.12,2.6,24),steel2);sh.rotation.z=Math.PI/2;sh.position.x=-0.35;crank.add(sh);
+    [-0.2,0.2].forEach(x=>{const w=new T.Mesh(new T.BoxGeometry(0.1,0.62,0.4),steel2);w.position.set(x,0.08,0);crank.add(w);const cw=new T.Mesh(new T.CylinderGeometry(0.32,0.32,0.1,32,1,false,Math.PI*0.5,Math.PI),steel2);cw.rotation.z=Math.PI/2;cw.position.set(x,-0.05,0);crank.add(cw);});
+    const cpin=new T.Mesh(new T.CylinderGeometry(0.1,0.1,0.42,20),steel2);cpin.rotation.z=Math.PI/2;cpin.position.y=0.3;crank.add(cpin);
+    const pul=new T.Mesh(new T.CylinderGeometry(0.2,0.2,0.12,32),dark);pul.rotation.z=Math.PI/2;pul.position.x=-1.5;crank.add(pul);
+    const key=new T.Mesh(new T.BoxGeometry(0.2,0.04,0.05),steel);key.position.set(-1.35,0.13,0);crank.add(key);
+    const oC=add(crank,'Kurbelwelle (Antrieb vom Motor)',[0,-0.6,0]);oC.anc=new T.Vector3(-1.2,0,0);oR.anc=new T.Vector3(0,0,0);
+    // Luftteilchen
+    const dotM=M(0x5ea3ff,{metalness:0,emissive:0x1d4d99}),dotR=M(0xff6a4d,{metalness:0,emissive:0x7a1b0b});
+    const pathIn=[[-1.25,0.9],[-0.3,0.9],[-0.3,0.4]],pathOut=[[0.3,0.4],[0.3,0.9],[1.25,0.9]];
+    const mkDots=(m)=>Array.from({length:7},()=>{const d=new T.Mesh(new T.SphereGeometry(0.035,10,8),m);d.position.z=0.06;sc.add(d);return d;});
+    const dIn=mkDots(dotM),dOut=mkDots(dotR);
+    const along=(pts,t)=>{const L=[];let tot=0;for(let i=1;i<pts.length;i++){const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);L.push(l);tot+=l;}let d=t*tot;for(let i=0;i<L.length;i++){if(d<=L[i]){const f=d/L[i];return [pts[i][0]+(pts[i+1][0]-pts[i][0])*f,pts[i][1]+(pts[i+1][1]-pts[i][1])*f];}d-=L[i];}return pts[pts.length-1];};
+    const cIn=new T.Color(0x5ea3ff),cHot=new T.Color(0xff5a3c);
+    let th=0,last=performance.now(),flow=0;const YC=-1.05,RC=0.3,LR=1.0;
+    upd=(v)=>{const now=performance.now(),dt=Math.min(0.1,(now-last)/1000);last=now;const e=CV.ex;
+      const n=clamp(v.n/100,0,1),feed=v.f>=50;th=(th+dt*n*Math.PI*2*0.6)%(Math.PI*2);flow=(flow+dt*n*0.9)%1;
+      const s=Math.sin(th),c=Math.cos(th);const yPin=YC+RC*c+Math.sqrt(LR*LR-RC*RC*s*s);
+      oC.m.rotation.x=th;oC.m.position.set(0,YC+oC.ex[1]*e,0);
+      const top=yPin+0.375;oP.m.position.set(0,yPin+0.1+oP.ex[1]*e,0);
+      const cpY=YC+RC*c,cpZ=RC*s;oR.m.position.set(0,(cpY+yPin)/2+oC.ex[1]*e*0.5,cpZ/2);oR.m.rotation.x=Math.atan2(-cpZ,yPin-cpY);
+      // Druck im Zylinder
+      const hMax=0.58-(YC-RC+LR+0.375),h=Math.max(0.03,0.58-top);const down=th<Math.PI;
+      let p=1,inOpen=false,outOpen=false;
+      if(!feed){inOpen=true;p=1;}else if(down){inOpen=th>0.25;p=inOpen?0.85:Math.max(1,8*Math.pow(0.05/h,1.3));}
+      else{p=Math.min(8.6,Math.pow(hMax/h,1.3));outOpen=p>=8.2;}
+      oIn.m.rotation.z=-(inOpen?(feed&&!down?0.12:0.45):0);oIn.m.position.set(-0.48,0.575+oIn.ex[1]*e,-0.15);
+      oOut.m.rotation.z=outOpen?0.45:0;oOut.m.position.set(0.48,0.64+oOut.ex[1]*e,-0.15);
+      airV.scale.y=Math.max(0.02,(0.58+e*0.15)-(top+oP.ex[1]*e));airV.position.y=(0.58+e*0.15+top+oP.ex[1]*e)/2;
+      const k=clamp((p-1)/7.5,0,1);airM.color.copy(cIn).lerp(cHot,k);airM.opacity=0.25+0.35*k;
+      dIn.forEach((d,i)=>{const t=((flow+i/7)%1);const q=along(pathIn,t);d.position.set(q[0],q[1]+e*1.0*(q[1]>0.6?1:0),0.06);d.visible=n>0&&inOpen&&down;});
+      dOut.forEach((d,i)=>{const t=((flow*1.6+i/7)%1);const q=along(pathOut,t);d.position.set(q[0],q[1]+e*1.0*(q[1]>0.6?1:0),0.06);d.visible=n>0&&outOpen;});
+      CV.kompInfo=feed?(down?(inOpen?'Ansaugen: Kolben geht nach unten, Einlassventil offen':'Kolben am oberen Totpunkt'):(outOpen?'Ausschieben: Auslassventil offen, Luft strömt zum Druckregler':'Verdichten: beide Ventile zu, Druck steigt auf '+fmt(p)+' bar')):'Leerlauf: Druckregler hat abgeschaltet, Einlass bleibt offen, keine Förderung';
+      const st=document.getElementById('cutState');if(st)st.textContent=CV.kompInfo;};
+  }
   return {sc,parts:P_,upd};
 }
 function cutEnsureDom(){if($('#cutBox'))return;const d=document.createElement('div');d.className='cut';d.id='cutBox';d.hidden=true;d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','cutT');
   d.innerHTML=`<div class="cutcard"><div class="cuthead"><div><span class="lbl">Bauteil von innen</span><h2 id="cutT"></h2></div><button class="btn ghost" id="cutClose">Schließen</button></div>
     <div class="cutbody"><div class="cutview" id="cutView"><div class="cutlabels" id="cutLabels"></div><p class="cuthint">Ziehen: drehen · Scrollen: zoomen</p></div>
-    <div class="cutside"><p id="cutX"></p><div id="cutInputs"></div>
+    <div class="cutside"><p id="cutX"></p><p class="note" id="cutState" aria-live="polite"></p><div id="cutInputs"></div>
       <label class="cutlive"><input type="checkbox" id="cutLive" checked> Werte live aus dem Simulator</label>
       <div class="ctl"><label class="lbl" for="cutEx">Explosionsansicht <output id="cutExv">0 %</output></label><input type="range" id="cutEx" min="0" max="100" value="0"></div>
       <div class="btnrow"><button class="btn" id="cutPlay">Bewegung abspielen</button><button class="btn ghost" id="cutLab" aria-pressed="true">Beschriftungen</button></div></div></div></div>`;
@@ -2881,7 +2964,7 @@ function cutEnsureDom(){if($('#cutBox'))return;const d=document.createElement('d
 function cutPlayBtn(){$('#cutPlay').textContent=CV.play?'Bewegung anhalten':'Bewegung abspielen';}
 function cutOpen(id){const def=CUT[id];if(!def||!window.THREE||!THREE.OrbitControls)return;cutEnsureDom();
   CV.def=def;CV.ex=0;$('#cutEx').value=0;$('#cutExv').textContent='0 %';CV.live=true;$('#cutLive').checked=true;CV.play=false;cutPlayBtn();
-  $('#cutT').textContent=def.t;$('#cutX').textContent=def.x;
+  $('#cutT').textContent=def.t;$('#cutX').textContent=def.x;$('#cutState').textContent='';
   $('#cutInputs').innerHTML=def.inputs.map(([k,l,mx,u])=>`<div class="ctl"><label class="lbl" for="cutI_${k}">${l} <output id="cutV_${k}">0 ${u}</output></label><input type="range" id="cutI_${k}" min="0" max="${mx}" step="${mx/100}" value="0"></div>`).join('');
   def.inputs.forEach(([k])=>$('#cutI_'+k).addEventListener('input',e=>{CV.live=false;CV.play=false;$('#cutLive').checked=false;cutPlayBtn();CV.vals[k]=+e.target.value;}));
   const B=cutBuild(def);CV.scene=B.sc;CV.parts=B.parts;CV.upd=B.upd;CV.vals={};def.inputs.forEach(([k,,,,f])=>{CV.vals[k]=+(f()||0);});
@@ -2896,12 +2979,12 @@ window.addEventListener('resize',()=>{if(CV.open)cutSize();});
 let cutLast=0;
 function cutLoop(t){CV.raf=null;if(!CV.open)return;const dt=Math.min(0.1,(t-(cutLast||t))/1000);cutLast=t;const def=CV.def;
   if(CV.live)def.inputs.forEach(([k,,,,f])=>{CV.vals[k]=+(f()||0);});
-  if(CV.play){CV.pt+=dt;const ph=(Math.sin(CV.pt*1.3-Math.PI/2)+1)/2;def.inputs.forEach(([k,,mx],i)=>{CV.vals[k]=i===1?mx*(1-ph):mx*ph;});}
+  if(CV.play&&def.play){CV.pt+=dt;def.play(CV.vals,CV.pt);}else if(CV.play){CV.pt+=dt;const ph=(Math.sin(CV.pt*1.3-Math.PI/2)+1)/2;def.inputs.forEach(([k,,mx],i)=>{CV.vals[k]=i===1?mx*(1-ph):mx*ph;});}
   def.inputs.forEach(([k,,mx,u])=>{const el=$('#cutI_'+k);if(el&&document.activeElement!==el)el.value=CV.vals[k];const o=$('#cutV_'+k);if(o)o.textContent=(mx>20?Math.round(CV.vals[k]):fmt(CV.vals[k]))+' '+u;});
   CV.parts.forEach(o=>{o.m.position.set(o.base.x+o.ex[0]*CV.ex,o.base.y+o.ex[1]*CV.ex,o.base.z+o.ex[2]*CV.ex);});
   CV.upd(CV.vals);CV.ctl.update();CV.r.render(CV.scene,CV.cam);
   if(!$('#cutLabels').hidden){const v=$('#cutView'),w=v.clientWidth,h=v.clientHeight,placed=[];const tmp=new THREE.Vector3();
-    CV.parts.filter(o=>o.lab).forEach(o=>{o.m.getWorldPosition(tmp);const p=tmp.project(CV.cam);const x=(p.x+1)/2*w,y=(1-p.y)/2*h-10;
+    CV.parts.filter(o=>o.lab).forEach(o=>{(o.anc?tmp.copy(o.anc).applyMatrix4(o.m.matrixWorld):o.m.getWorldPosition(tmp));const p=tmp.project(CV.cam);const x=(p.x+1)/2*w,y=(1-p.y)/2*h-10;
       const ok=p.z<1&&x>40&&x<w-40&&y>14&&y<h-10&&!placed.some(q=>Math.abs(q[0]-x)<90&&Math.abs(q[1]-y)<20);o.lab.hidden=!ok;if(ok){placed.push([x,y]);o.lab.style.left=x+'px';o.lab.style.top=y+'px';}});}
   CV.raf=requestAnimationFrame(cutLoop);}
 
