@@ -169,6 +169,28 @@ a.btn{text-decoration:none;display:inline-block}
 .hold{user-select:none;-webkit-user-select:none;touch-action:none}
 .keys{font-size:12px}
 #psBox .envbar{display:none}
+#v-world .world{position:relative;flex:1;min-height:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+#wBox{position:absolute;inset:0}
+#wBox .envbar [data-k="var"]{display:none}
+.wtop{position:absolute;left:8px;top:8px;z-index:4;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.wtop .seg{background:var(--surface);box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.wtop .seg button{padding:7px 12px}
+.wpane{position:absolute;z-index:4;background:color-mix(in srgb,var(--surface) 95%,transparent);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.25);display:flex;flex-direction:column;min-height:0}
+.wph{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-bottom:1px solid var(--line)}
+.wph button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:15px;padding:2px 6px}
+.wpb{padding:10px 12px;overflow:auto;display:flex;flex-direction:column;gap:8px;font-size:14px;min-height:0}
+.wpane.min .wpb{display:none}.wpane.min .wph{border-bottom:0}
+.wdock{left:8px;top:96px;width:232px}
+.wpanel{right:8px;top:46px;width:350px;max-height:calc(100% - 110px)}
+.wrow{display:grid;grid-template-columns:1fr auto 38px;gap:6px;font-size:13px;color:var(--muted);align-items:baseline}.wrow b{font:500 15px var(--f-mono);color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.wlamps{display:flex;flex-wrap:wrap;gap:4px}.wlamps span{font:600 11px var(--f-body);padding:3px 6px;border-radius:4px;background:var(--surface2);color:var(--muted)}.wlamps span.on{background:var(--red);color:#fff}
+.wbtns{display:flex;flex-wrap:wrap;gap:5px}.wbtns button{border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:600 12.5px var(--f-body);padding:7px 9px;border-radius:5px;cursor:pointer;flex:1}.wbtns button[aria-pressed="true"]{background:var(--air);color:#fff;border-color:var(--air)}.wbtns .hold{flex-basis:100%;user-select:none;touch-action:none}
+.wtour h3,.winfo h3{font-size:21px}.wtour p{font-size:15px;line-height:1.5}
+.wtour,.winfo{display:flex;flex-direction:column;gap:6px}
+.wdots{display:flex;gap:6px;flex-wrap:wrap}.wdots button{width:15px;height:15px;border-radius:50%;border:2px solid var(--line);background:var(--surface);cursor:pointer;padding:0}.wdots button.done{background:var(--ok);border-color:var(--ok)}.wdots button.on{background:var(--air);border-color:var(--air)}
+.winfo{border-top:1px solid var(--line);padding-top:8px}.winfo dl{margin:0}.winfo dd{margin:0 0 4px}
+#wPanelBody select{width:100%}
+@media (max-width:860px){#v-world .world{position:static;border:0;background:none;overflow:visible;display:flex;flex-direction:column;gap:10px}#wBox{position:relative;height:62vh;border:1px solid var(--line);border-radius:8px;overflow:hidden}.wtop,.wpane{position:static;width:auto;max-height:none}.wtop .seg{flex-wrap:wrap}}
 #pkBox .envbar [data-k="var"]{display:none}
 #pksBox .cams,#pksBox .envbar{display:none}
 #v-pkstand .bench{grid-template-columns:minmax(0,1fr) 270px 360px}
@@ -388,6 +410,19 @@ ol.done small{display:block;color:var(--muted);font-size:13px}
 <div class="app">
   <nav class="sidenav" id="sidenav" aria-label="Kapitel"></nav>
   <main>
+
+  <!-- 0 3D-Werkstatt -->
+  <section class="view" id="v-world" hidden>
+    <div class="world">
+      <div class="svgbox is3d" id="wBox"></div>
+      <div class="wtop">
+        <div class="seg" id="wVeh" aria-label="Fahrzeug"><button data-v="deichsel">Gliederzug</button><button data-v="sattel">Sattelzug</button><button data-v="solo">Solo-Lkw</button><button data-v="pkw">Pkw</button></div>
+        <div class="seg" id="wMode" aria-label="Modus"><button data-v="explore">Erkunden</button><button data-v="tour">Rundgang</button><button data-v="fault">Fehlersuche</button></div>
+      </div>
+      <div class="wpane wdock"><div class="wph"><span class="lbl">Bedienung</span><button data-w="pmin" aria-label="Bedienung ein- oder ausklappen">▾</button></div><div class="wpb" id="wDockBody"></div></div>
+      <div class="wpane wpanel"><div class="wph"><span class="lbl">Info</span><button data-w="pmin" aria-label="Info ein- oder ausklappen">▾</button></div><div class="wpb" id="wPanelBody" aria-live="polite"></div></div>
+    </div>
+  </section>
 
   <!-- 1 Grundlagen -->
   <section class="view" id="v-prinzip" hidden><div class="sheet">
@@ -1650,8 +1685,13 @@ function init3D(){
       el.hidden=false;el.style.left=x+'px';el.style.top=y+'px';el.classList.toggle('sel',it.id===selId);shown.add(it.id);});
     for(const id in map){if(!shown.has(id))map[id].hidden=true;}}
   function setXray(on){D3.xray=on;[MAT.frame,MAT.dark,MAT.rubber,MAT.tyre,MAT.black].forEach(m=>{m.transparent=on;m.opacity=on?0.18:1;m.depthWrite=!on;m.needsUpdate=true;});
-    if(D3.cabMat){D3.cabMat.opacity=on?0.08:0.28;}}
+    if(D3.cabMat){D3.cabMat.opacity=on?0.08:0.28;}if(D3.pkBodyMat){D3.pkBodyMat.opacity=on?0.04:0.12;}}
   function zoom(f){const d=cam.position.clone().sub(ctl.target);const n=Math.max(ctl.minDistance,Math.min(ctl.maxDistance,d.length()*f));fly={p0:cam.position.clone(),p1:ctl.target.clone().add(d.normalize().multiplyScalar(n)),t0:ctl.target.clone(),t1:ctl.target.clone(),k:0};}
+  function flyTo(c,t){fly={p0:cam.position.clone(),p1:V(c[0],c[1],c[2]),t0:ctl.target.clone(),t1:V(t[0],t[1],t[2]),k:0};}
+  function focusMany(ids){const b=new THREE.Box3();let n=0;ids.forEach(id=>(parts[id]||[]).filter(isVis).forEach(m=>{b.expandByObject(m);n++;}));if(!n)return;
+    const c=b.getCenter(new THREE.Vector3()),sz=b.getSize(new THREE.Vector3()).length();const side=Math.abs(c.z)<0.3?1:Math.sign(c.z);
+    const dir=new THREE.Vector3(-0.5,c.y<0.8?0.5:0.65,0.85*side).normalize();const dist=Math.max(2.4,Math.min(12,sz*1.3+1.6));
+    fly={p0:cam.position.clone(),p1:c.clone().add(dir.multiplyScalar(dist)),t0:ctl.target.clone(),t1:c,k:0};}
   cam.position.set(...VIEWS.gesamt[0]);ctl.target.set(...VIEWS.gesamt[1]);
 
   // ---- Darstellung aus dem Simulatorzustand ----
@@ -1704,7 +1744,7 @@ function init3D(){
     ctl.update();update(t);spinStep(fdt);r.render(scene,cam);updLabels(fdt);
   }
   function setVariant(v){const pv=D3.variant;D3.variant=v;try{localStorage.setItem('dlb-var',v);}catch(e){}variantSim(v,pv);}
-  Object.assign(D3,{ok:true,r,cam,ctl,setView,focus,setFocus,setSel,size,frameLoop,pipes,parts,setEnv,setVariant,setStand,drawBoard,setPkw,setPkStand,setXray,zoom,listIds:()=>visibleIds().map(([id])=>[id,D3.nameOf(id)]).sort((a,b)=>a[1].localeCompare(b[1],'de'))});
+  Object.assign(D3,{ok:true,r,cam,ctl,setView,focus,focusMany,flyTo,setFocus,setSel,size,frameLoop,pipes,parts,setEnv,setVariant,setStand,drawBoard,setPkw,setPkStand,setXray,zoom,listIds:()=>visibleIds().map(([id])=>[id,D3.nameOf(id)]).sort((a,b)=>a[1].localeCompare(b[1],'de'))});
   if(window.ResizeObserver){new ResizeObserver(()=>size()).observe(document.body);}
   return true;
 }
@@ -1730,7 +1770,7 @@ function mount3D(box,mode){
     tl.querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=b.dataset.t;
       if(t==='lab'){D3.labelsOn=!D3.labelsOn;try{localStorage.setItem('dlb-lab',D3.labelsOn?'1':'0');}catch(e){}}
       else if(t==='xray')D3.setXray(!D3.xray);else if(t==='in')D3.zoom(0.75);else if(t==='out')D3.zoom(1.33);
-      else D3.setView({bench:'gesamt',bauteile:'gesamt',pkw:'pkw',pruefstand:'stand',pkstand:'pkstand'}[D3.mode]||'gesamt');
+      else D3.setView(D3.mode==='world'?(wIsPkw()?'pkw':'gesamt'):({bench:'gesamt',bauteile:'gesamt',pkw:'pkw',pruefstand:'stand',pkstand:'pkstand'}[D3.mode]||'gesamt'));
       syncTools();});}
   let lab=box.querySelector('.labels3d'); if(!lab){lab=document.createElement('div');lab.className='labels3d';box.appendChild(lab);
     lab.addEventListener('click',e=>{const b=e.target.closest('.lab3d');if(!b)return;const id=b.dataset.id;if(D3.onPick)D3.onPick(id);D3.setSel&&D3.setSel(id);D3.focus(id);});}
@@ -1759,6 +1799,10 @@ function applyView(){
   if(v==='pruefstand'){const box=$('#psBox');
     if(mount3D(box,'pruefstand')){D3.setFocus(null,null);D3.onPick=id=>{const c=byId(id);$('#psHint').textContent=c?c.name+': '+c.fn:'';};D3.setStand(true,psAxle().x);D3.setView('stand');}
     psRender();return;}
+  if(v!=='world'){D3._inWorld=false;if(typeof W!=='undefined'&&W.tour)wTourStop();}
+  if(v==='world'){const box=$('#wBox');
+    if(mount3D(box,'world')){D3.setPkw(wIsPkw());D3.onPick=id=>wPick(id);if(!W.tour)D3.setFocus(null,W.sel);if(!D3._inWorld){D3._inWorld=true;D3.setView(wIsPkw()?'pkw':'gesamt');}}
+    wRenderAll();return;}
   if(v==='pkstand'){const box=$('#pksBox');D3._inPkw=false;
     if(mount3D(box,'pkstand')){D3.setFocus(null,null);D3.onPick=id=>{const c=PK_COMPS.find(x=>x.id===id);$('#pksHint').textContent=c?c.name+': '+c.fn:'';};D3.setPkw(true);D3.setPkStand(true,PKS_AX[PKS.ax].x);D3.setView('pkstand');}
     pksRender();return;}
@@ -2054,7 +2098,7 @@ manual.addEventListener('change',()=>{
 let last=performance.now();
 function loop(t){const dt=clamp((t-last)/1000,0,0.1);last=t;let rem=dt;while(rem>0){const h=Math.min(0.02,rem);step(h);rem-=h;}
   {let r2=dt;while(r2>0){const h=Math.min(0.02,r2);pkStep(h);r2-=h;}}pkEvents();pkRenderInst();pksTick(dt);pkTrack(dt);
-  holdStep(dt);
+  holdStep(dt);wTick(dt);
   events();render();psTick(dt);if(D3.ok&&D3.host)D3.frameLoop(t/1000);requestAnimationFrame(loop);}
 syncCtl();logMsg('Bereit: Motor aus, Feststellbremse gezogen, Anhänger gekuppelt.');
 requestAnimationFrame(loop);
@@ -2551,7 +2595,7 @@ function holdOff(k){if(!HOLD[k])return;HOLD[k]=false;if(k==='t'){S.pedal=0;syncC
   b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture&&b.setPointerCapture(e.pointerId);holdOn(k);});
   ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>holdOff(k)));
   b.addEventListener('keydown',e=>{if(e.key==='Enter'){holdOn(k);}});b.addEventListener('keyup',e=>{if(e.key==='Enter')holdOff(k);});});
-function keyCtx(){const v=currentPage().v;return (v==='bench'||v==='pruefstand')?'t':(v==='pkw'||v==='pkstand')?'p':null;}
+function keyCtx(){const v=currentPage().v;if(v==='world')return wIsPkw()?'p':'t';return (v==='bench'||v==='pruefstand')?'t':(v==='pkw'||v==='pkstand')?'p':null;}
 document.addEventListener('keydown',e=>{const tg=e.target;if(tg&&(tg.tagName==='SELECT'||tg.tagName==='TEXTAREA'||(tg.tagName==='INPUT'&&tg.type!=='range'&&tg.type!=='checkbox')))return;
   const c=keyCtx();if(!c||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.code==='Space'){e.preventDefault();if(!e.repeat)holdOn(c);return;}
@@ -2567,6 +2611,109 @@ document.addEventListener('keyup',e=>{if(e.code==='Space'){holdOff('t');holdOff(
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden){close();return;}
     const tg=e.target;if(tg&&(tg.tagName==='INPUT'&&tg.type!=='range'||tg.tagName==='SELECT'||tg.tagName==='TEXTAREA'))return;
     if(e.key==='?'&&box.hidden){e.preventDefault();open();}});})();
+
+/* ---------- 3D-Werkstatt (Hauptbildschirm) ---------- */
+const W={veh:'deichsel',mode:'explore',sel:null,tour:null,step:0,auto:false,autoT:0,rt:0,fault:null,fFails:0,pedalT:null,forceT:null};
+try{W.veh=localStorage.getItem('dlb-wveh')||D3.variant||'deichsel';}catch(e){}
+const wIsPkw=()=>W.veh==='pkw';
+const TOURS={
+ truck:[
+  {ids:['komp'],cam:[[4.0,2.4,-2.6],[2.9,1.2,-0.42]],t:'Kompressor',x:'Der Motor treibt den Kompressor an. Er saugt Luft an und verdichtet sie. Der Motor läuft jetzt, in der Druckleitung siehst du die Luft als helle Punkte strömen.',act:()=>{S.motor=true;}},
+  {ids:['kschl'],cam:[[1.9,1.9,-3.0],[1.8,1.1,-0.66]],t:'Kühl- und Beruhigungsleitung',x:'Die verdichtete Luft ist sehr heiß. In dieser langen Spirale kühlt sie ab, Wasser kondensiert, und die Druckstöße des Kolbenkompressors werden geglättet.'},
+  {ids:['regl','tro'],cam:[[1.7,1.8,-2.6],[1.05,1.0,-0.7]],t:'Druckregler und Lufttrockner',x:'Der Druckregler schaltet den Kompressor bei ca. 8,1 bar auf Leerlauf. Der Trockner entzieht der Luft das Wasser, damit nichts rostet oder einfriert.'},
+  {ids:['vks'],cam:[[1.6,1.6,-2.5],[1.0,0.9,-0.7]],t:'Vierkreisschutzventil',x:'Hier wird die Luft auf vier getrennte Kreise verteilt. Wird ein Kreis undicht, bleiben die anderen gefüllt.'},
+  {ids:['b1','b2','b3','b4'],cam:[[0.1,4.4,2.9],[-0.05,0.7,0]],t:'Die vier Luftbehälter',x:'Jeder Kreis hat seinen eigenen Vorrat: K1 Hinterachse, K2 Vorderachse, K3 Feststellbremse und Anhänger, K4 Nebenverbraucher. Je voller, desto blauer leuchten sie.'},
+  {ids:['bbv'],cam:[[4.5,2.3,-2.4],[3.85,1.15,0.25]],t:'Betriebsbremsventil',x:'Tritt der Fahrer auf das Pedal, öffnet dieses Ventil und lässt Luft aus Kreis 1 und 2 zu den Bremszylindern. Der Rundgang tritt jetzt das Pedal.',act:()=>{S.park='fahrt';W.pedalT=0.6;}},
+  {ids:['mzVA','kzHA','alb'],cam:[[0.5,3.8,-4.4],[0.4,0.55,0]],t:'Bremszylinder',x:'Membranzylinder vorne und Kombizylinder hinten wandeln den Luftdruck in Kraft. Die Druckstangen fahren aus, wirkende Zylinder leuchten orange. Der ALB-Regler passt den Druck hinten an die Beladung an.',act:()=>{W.pedalT=0.8;}},
+  {ids:['hbv','rel','kzHA'],cam:[[1.2,4.0,-4.8],[0.9,1.0,0]],t:'Feststellbremse',x:'Das Handbremsventil entlüftet über das Relaisventil die Federspeicher. Dann drückt die Feder die Bremse zu, rot leuchtend. Druckluft hält sie sonst gelöst.',act:()=>{W.pedalT=0;S.park='gezogen';}},
+  {ids:['asv','kkR','kkG'],cam:[[-5.4,1.9,2.8],[-3.8,0.85,0]],trailer:1,t:'Anhängersteuerventil und Kupplungsköpfe',x:'Die rote Leitung versorgt den Anhänger dauernd mit Vorrat, die gelbe überträgt den Bremsdruck. Das Ventil steuert beide.',act:()=>{S.park='fahrt';W.pedalT=0.5;}},
+  {ids:['tkR','tkG','abv','tb','tzyl'],cam:[[-7.4,2.2,4.8],[-8.0,0.75,0]],trailer:1,t:'Bremse des Anhängers',x:'Am Anhänger füllt die rote Leitung den eigenen Behälter. Das Anhängerbremsventil bremst nach dem Druck der gelben Leitung, bei Abriss der roten automatisch voll.',act:()=>{W.pedalT=0.7;}},
+ ],
+ pkw:[
+  {ids:['p_ped'],cam:[[0.1,1.5,2.0],[0.8,0.62,0.4]],t:'Bremspedal',x:'Das Pedal ist ein Hebel mit etwa 4-facher Übersetzung. Es drückt über eine Stange auf den Bremskraftverstärker.',act:()=>{P.motor=true;W.forceT=0;}},
+  {ids:['p_bkv','p_mot'],cam:[[1.5,1.5,2.2],[1.1,0.85,0.3]],t:'Bremskraftverstärker',x:'Mit dem Unterdruck vom Motor verstärkt er die Fußkraft etwa um das 4- bis 6-fache. Die schwarze Leitung ist der Unterdruckschlauch.',act:()=>{W.forceT=60;}},
+  {ids:['p_hbz','p_res'],cam:[[2.1,1.5,1.7],[1.26,0.88,0.4]],t:'Tandem-Hauptbremszylinder',x:'Zwei Kolben erzeugen den Druck für zwei getrennte Kreise. Der Behälter darüber hält den Vorrat an Bremsflüssigkeit.',act:()=>{W.forceT=110;}},
+  {ids:['p_abs'],cam:[[2.3,1.5,-1.9],[1.25,0.62,-0.45]],t:'ABS/ESP-Hydroaggregat',x:'Von hier gehen vier Leitungen zu den Rädern. Will ein Rad blockieren, senkt das ABS dort kurz den Druck.'},
+  {ids:['p_vl','p_vr'],cam:[[3.5,1.4,1.8],[1.25,0.4,0]],t:'Scheibenbremsen vorne',x:'Der Sattel presst die Beläge an die Scheibe. Vorne entsteht der größte Teil der Bremskraft, darum leuchten die Sättel hier am stärksten.',act:()=>{W.forceT=150;}},
+  {ids:['p_hl','p_hr'],cam:[[-3.5,1.4,1.8],[-1.45,0.4,0]],t:'Bremsen hinten',x:'Hinten wird der Druck begrenzt, damit die Hinterräder nicht zuerst blockieren. Bei X-Aufteilung gehört hinten links zu Kreis 2, hinten rechts zu Kreis 1.'},
+  {ids:['p_hb'],cam:[[-1.4,1.7,1.7],[-0.6,0.3,0]],t:'Handbremse',x:'Sie wirkt mechanisch über zwei Seilzüge auf die Hinterräder, unabhängig von der Hydraulik.',act:()=>{W.forceT=0;P.hb=true;}},
+ ]};
+function wTourList(){const L=TOURS[wIsPkw()?'pkw':'truck'];return W.veh==='solo'?L.filter(s=>!s.trailer):L;}
+function wTourStart(){W.mode='tour';if(D3.ok&&!W.tour){W.prevXray=!!D3.xray;D3.setXray(true);syncTools();}W.tour=wTourList();W.step=0;W.autoT=0;
+  if(wIsPkw()){P=pkFresh();syncPk();}else{S=freshState({ps:2,p1:2.5,p2:2.5,p3:2.5,p4:2.5,motor:true,rOut:2.5,yOut:0,rIn:2.5,yIn:0,pt:2.5,ebs:S.ebs});variantSim(W.veh,'deichsel');prev={};syncCtl();}
+  wTourGo();}
+function wTourGo(){const st=W.tour[W.step];if(st.act)st.act();if(!wIsPkw())syncCtl();else syncPk();
+  if(D3.ok){D3.setFocus(st.ids,st.ids[0]);if(st.cam&&!(st.trailer&&W.veh==='sattel'))D3.flyTo(st.cam[0],st.cam[1]);else D3.focusMany(st.ids);}W.sel=null;wRenderPanel();}
+function wTourStop(){if(!W.tour)return;W.tour=null;if(D3.ok){D3.setXray(!!W.prevXray);syncTools();}W.pedalT=null;W.forceT=null;S.pedal=0;P.force=0;if(D3.ok)D3.setFocus(null,null);syncCtl();syncPk();if(W.mode==='tour')W.mode='explore';}
+function wPick(id){W.sel=id;if(D3.ok)D3.setSel(id);if(id==='p_res'||/^p_[vh][lr]$/.test(id))pkPick(id);wRenderPanel();}
+function wInfoHTML(id){const c=wIsPkw()?PK_COMPS.find(x=>x.id===id):byId(id);if(!c)return '';const g=!wIsPkw()&&GRP_OF[id];
+  return `<div class="winfo"><span class="lbl">${g?g.name:'Pkw-Hydraulik'}</span><h3>${c.name}</h3><dl><dt class="lbl">Aufgabe</dt><dd>${c.fn}</dd><dt class="lbl">Merke</dt><dd>${c.merke}</dd><dt class="lbl">Typischer Fehler</dt><dd>${c.fehler}</dd></dl>${typeof CUT!=='undefined'&&CUT[id]?`<button class="btn" data-w="cut" data-id="${id}">Von innen ansehen</button>`:''}</div>`;}
+function wFaultPool(){if(wIsPkw())return PK_FAULTS;const tr=['gelb','rot','tausch','kopfUndicht','parkT'];return FAULTS.filter(f=>W.veh!=='solo'||!tr.includes(f.id));}
+function wFaultNew(){const pool=wFaultPool().filter(f=>!W.fault||f.id!==W.fault.id);W.fault=pool[Math.floor(Math.random()*pool.length)];W.fFails=0;W.fMsg='';wTourStop();W.mode='fault';
+  if(wIsPkw()){P=pkScenario(W.fault.id);syncPk();}else{orderAbort&&WO.active&&orderAbort('Auftrag pausiert: Fehler in der 3D-Werkstatt eingebaut.');S=scenarioState(W.fault.id);variantSim(W.veh,'deichsel');prev={};syncCtl();}
+  W.sel=null;wRenderPanel();}
+function wFaultCheck(){const v=$('#wDiag').value;if(!v){W.fMsg='<div class="fb hint">Wähle zuerst eine Diagnose aus.</div>';wRenderPanel();return;}
+  const sol=f=>wIsPkw()?pkSolve(f):solveText(f);
+  if(v===W.fault.id){W.fMsg=`<div class="fb ok">Richtig! ${sol(W.fault)}</div>`;W.fDone=true;}
+  else{W.fFails++;const n=wFaultPool().find(f=>f.id===v);W.fMsg=`<div class="fb ${W.fFails>=2?'hint':'bad'}">Nicht „${n.name}“. ${W.fFails>=2?'<b>Tipp:</b> '+W.fault.hint:'Schau dir das Fahrzeug weiter an.'}</div>`;}
+  wRenderPanel();}
+function wRenderPanel(){const el=$('#wPanelBody');if(!el)return;let h='';
+  if(W.mode==='tour'&&W.tour){const st=W.tour[W.step];
+    h+=`<div class="wtour"><span class="lbl">Rundgang ${wIsPkw()?'Pkw: vom Pedal zur Bremse':'Lkw: der Weg der Luft'} · ${W.step+1}/${W.tour.length}</span><h3>${st.t}</h3><p>${st.x}</p>
+      <div class="wdots">${W.tour.map((s,i)=>`<button class="${i===W.step?'on':i<W.step?'done':''}" data-w="go" data-i="${i}" aria-label="Station ${i+1}: ${s.t}"></button>`).join('')}</div>
+      <div class="btnrow"><button class="btn ghost" data-w="prev" ${W.step===0?'disabled':''}>‹ Zurück</button><button class="btn" data-w="next">${W.step===W.tour.length-1?'Fertig':'Weiter ›'}</button><button class="btn ghost" data-w="auto" aria-pressed="${W.auto}">${W.auto?'Automatik an':'Automatik'}</button><button class="btn ghost" data-w="stop">Beenden</button></div></div>`;}
+  else if(W.mode==='fault'){
+    if(!W.fault){h+=`<span class="lbl">Fehlersuche im 3D</span><p>Der Stand baut einen versteckten Fehler ein. Du bekommst die Beschreibung des Fahrers und suchst am Modell nach Hinweisen. Bediene das Fahrzeug unten links.</p><div class="btnrow"><button class="btn" data-w="fnew">Fehler einbauen</button></div>`;}
+    else{h+=`<span class="lbl">Fehlersuche im 3D</span><div class="report">${W.fault.report}</div>
+      <label class="lbl" for="wDiag">Deine Diagnose</label><select id="wDiag"><option value="">Bitte wählen …</option>${wFaultPool().map(f=>`<option value="${f.id}">${f.name}</option>`).join('')}</select>
+      <div class="btnrow">${W.fDone?'':'<button class="btn" data-w="fcheck">Prüfen</button><button class="btn ghost" data-w="fgive">Auflösen</button>'}<button class="btn ghost" data-w="fnew">${W.fDone?'Nächster Fehler':'Anderer Fehler'}</button></div>${W.fMsg||''}`;}}
+  else{h+=`<span class="lbl">Erkunden</span><p>Klicke ein Bauteil im Modell an, um zu sehen, was es macht. Mit <b>Beschriftungen</b> unten rechts erscheinen alle Namen am Modell.</p>
+      <div class="btnrow"><button class="btn" data-w="tour">Rundgang starten</button><button class="btn ghost" data-w="fault">Fehlersuche</button></div>`;}
+  if(W.sel)h+=wInfoHTML(W.sel);
+  el.innerHTML=h;segSet($('#wMode'),W.mode);}
+function wDockHTML(){if(wIsPkw())return `<div class="wrow"><span>Kreis 1</span><b id="wv1">0</b><span>bar</span></div><div class="wrow"><span>Kreis 2</span><b id="wv2">0</b><span>bar</span></div><div class="wrow"><span>Pedalkraft</span><b id="wv3">0</b><span>N</span></div><div class="wrow"><span>Verzögerung</span><b id="wv4">0</b><span>m/s²</span></div>
+  <div class="wlamps"><span id="wl1">Bremse</span><span id="wl2">ABS</span><span id="wl3">ABS regelt</span></div>
+  <div class="wbtns"><button data-w="motor">Motor</button><button data-w="park">Handbremse</button><button class="hold" id="wHold">Bremsen (halten)</button></div>`;
+ return `<div class="wrow"><span>Vorrat K1</span><b id="wv1">0</b><span>bar</span></div><div class="wrow"><span>Vorrat K2</span><b id="wv2">0</b><span>bar</span></div><div class="wrow"><span>Bremse VA</span><b id="wv3">0</b><span>bar</span></div><div class="wrow"><span>Bremse HA</span><b id="wv4">0</b><span>bar</span></div>
+  <div class="wlamps"><span id="wl1">Druckwarnung</span><span id="wl2">Feststellbremse</span><span id="wl3">Kompressor</span></div>
+  <div class="wbtns"><button data-w="motor">Motor</button><button data-w="park">Feststellbremse</button><button class="hold" id="wHold">Bremsen (halten)</button></div>`;}
+function wRenderDock(){const d=$('#wDockBody');d.innerHTML=wDockHTML();const hb=$('#wHold'),k=wIsPkw()?'p':'t';
+  hb.addEventListener('pointerdown',e=>{e.preventDefault();hb.setPointerCapture&&hb.setPointerCapture(e.pointerId);holdOn(k);});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>hb.addEventListener(ev,()=>holdOff(k)));}
+function wRenderAll(){segSet($('#wVeh'),W.veh);wRenderDock();wRenderPanel();}
+function wLive(){if(currentPage().v!=='world')return;const f=v=>fmt(v);
+  if(wIsPkw()){$('#wv1').textContent=f(P.k1);$('#wv2').textContent=f(P.k2);$('#wv3').textContent=Math.round(P.force);$('#wv4').textContent=f(P.decel);
+    $('#wl1').classList.toggle('on',P.hb||P.level<40);$('#wl2').classList.toggle('on',pkHas('absSensor'));$('#wl3').classList.toggle('on',P.absAct);
+    document.querySelector('#wDockBody [data-w="motor"]').setAttribute('aria-pressed',P.motor);document.querySelector('#wDockBody [data-w="park"]').setAttribute('aria-pressed',P.hb);}
+  else{$('#wv1').textContent=f(S.p1);$('#wv2').textContent=f(S.p2);$('#wv3').textContent=f(S.hVA);$('#wv4').textContent=f(S.hHA);
+    $('#wl1').classList.toggle('on',S.p1<5.5||S.p2<5.5);$('#wl2').classList.toggle('on',S.spring>0.1);$('#wl3').classList.toggle('on',S.compOn);
+    document.querySelector('#wDockBody [data-w="motor"]').setAttribute('aria-pressed',S.motor);document.querySelector('#wDockBody [data-w="park"]').setAttribute('aria-pressed',S.park!=='fahrt');}}
+function wTick(dt){if(W.tour){if(W.pedalT!=null&&!HOLD.t){S.pedal+=(W.pedalT-S.pedal)*Math.min(1,dt*1.2);}if(W.forceT!=null&&!HOLD.p){P.force+=(W.forceT-P.force)*Math.min(1,dt*1.2);}
+    if(W.auto){W.autoT+=dt;if(W.autoT>9){W.autoT=0;if(W.step<W.tour.length-1){W.step++;wTourGo();}else{W.auto=false;wRenderPanel();}}}}
+  W.rt+=dt;if(W.rt>0.12){W.rt=0;wLive();}}
+(function(){
+  segInit($('#wVeh'),v=>wSetVeh(v));
+  segInit($('#wMode'),v=>{if(v==='tour'){wTourStart();}else{wTourStop();W.mode=v;wRenderPanel();}});
+  $('#v-world').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const a=b.dataset.w;
+    if(a==='next'){if(W.step<W.tour.length-1){W.step++;W.autoT=0;wTourGo();}else{wTourStop();wRenderPanel();}}
+    else if(a==='prev'&&W.step>0){W.step--;W.autoT=0;wTourGo();}
+    else if(a==='go'){W.step=+b.dataset.i;W.autoT=0;wTourGo();}
+    else if(a==='auto'){W.auto=!W.auto;W.autoT=0;wRenderPanel();}
+    else if(a==='stop'){wTourStop();wRenderPanel();}
+    else if(a==='tour')wTourStart();
+    else if(a==='fault'){W.mode='fault';wRenderPanel();}
+    else if(a==='fnew'){W.fDone=false;wFaultNew();}
+    else if(a==='fcheck')wFaultCheck();
+    else if(a==='fgive'){W.fMsg=`<div class="fb hint">Auflösung: ${wIsPkw()?pkSolve(W.fault):solveText(W.fault)}</div>`;W.fDone=true;wRenderPanel();}
+    else if(a==='cut'&&typeof cutOpen==='function')cutOpen(b.dataset.id);
+    else if(a==='motor'){if(wIsPkw()){P.motor=!P.motor;syncPk();}else{S.motor=!S.motor;syncCtl();}wLive();}
+    else if(a==='park'){if(wIsPkw()){P.hb=!P.hb;syncPk();}else{S.park=S.park==='fahrt'?'gezogen':'fahrt';syncCtl();}wLive();}
+    else if(a==='pmin'){const p=b.closest('.wpane');p.classList.toggle('min');b.textContent=p.classList.contains('min')?'▸':'▾';}});
+  wRenderAll();})();
+function wSetVeh(v){W.veh=v;try{localStorage.setItem('dlb-wveh',v);}catch(e){}
+  if(v!=='pkw'){if(D3.ok)D3.setVariant(v);else{const pv=D3.variant;D3.variant=v;variantSim(v,pv);}if(typeof syncEnvBar==='function')syncEnvBar();}
+  wTourStop();W.fault=null;W.sel=null;if(W.mode==='tour')W.mode='explore';
+  if(D3.ok&&D3.host&&D3.mode==='world'){D3.setPkw(v==='pkw');D3.setFocus(null,null);D3.setView(v==='pkw'?'pkw':'gesamt');}
+  wRenderAll();}
 
 /* ---------- Ankuppeln ---------- */
 const SEQ={
@@ -2726,14 +2873,15 @@ quizStart(Q);
 
 /* ---------- Navigation ---------- */
 const PAGES=[
+ {id:'werkstatt3d',ch:0,t:'3D-Werkstatt',v:'world'},
  {id:'prinzip',ch:1,t:'Das Prinzip',v:'prinzip'},{id:'bereiche',ch:1,t:'Vier Bereiche',v:'bereiche'},{id:'kreise',ch:1,t:'Die vier Kreise',v:'kreise'},
  {id:'richtwerte',ch:1,t:'Richtwerte',v:'richtwerte'},{id:'leitungen',ch:1,t:'Zwei Leitungen',v:'leitungen'},{id:'federspeicher',ch:1,t:'Federspeicher',v:'federspeicher'},
  {id:'abfahrt',ch:1,t:'Abfahrtkontrolle',v:'abfahrt'},{id:'vorschriften',ch:1,t:'Vorschriften',v:'vorschriften'},{id:'ebs',ch:1,t:'EBS',v:'ebs'},
  {id:'bauteile',ch:2,t:'Bauteile',v:'bauteile'},{id:'simulator',ch:3,t:'Simulator',v:'bench'},{id:'fehlersuche',ch:4,t:'Fehlersuche',v:'bench'},
  {id:'pruefstand',ch:5,t:'Bremsenprüfstand',v:'pruefstand'},{id:'auftraege',ch:6,t:'Werkstattaufträge',v:'auftraege'},{id:'kuppeln',ch:7,t:'An- und Abkuppeln',v:'kuppeln'},{id:'pkw-grundlagen',ch:8,t:'Grundlagen',v:'pkwgrund'},{id:'pkw',ch:8,t:'Simulator & Fehlersuche',v:'pkw'},{id:'pkw-pruefstand',ch:8,t:'Prüfstand',v:'pkstand'},{id:'pkw-auftraege',ch:8,t:'Werkstattaufträge',v:'pkauftraege'},{id:'quiz',ch:9,t:'Quiz',v:'quiz'}];
-const CH={1:'Grundlagen',2:'Bauteile',3:'Simulator',4:'Fehlersuche',5:'Bremsenprüfstand',6:'Werkstattaufträge',7:'An- und Abkuppeln',8:'Pkw-Hydraulik',9:'Quiz'};
-const CHDESC={1:'Prinzip, Kreise, Vorschriften, EBS',2:'Alle Teile erklärt',3:'Anlage bedienen',4:'Fehler finden',5:'Bremskraft messen',6:'Aufträge mit Fehlern',7:'Reihenfolge üben',8:'Simulator, Prüfstand, Aufträge',9:'Prüfungsfragen'};
-const NAVGROUPS=[['Lkw · Druckluft','var(--red)',[1,2,3,4,5,6,7]],['Pkw · Hydraulik','var(--air)',[8]],['Wissen prüfen','var(--ok)',[9]]];
+const CH={0:'3D-Werkstatt',1:'Grundlagen',2:'Bauteile',3:'Simulator',4:'Fehlersuche',5:'Bremsenprüfstand',6:'Werkstattaufträge',7:'An- und Abkuppeln',8:'Pkw-Hydraulik',9:'Quiz'};
+const CHDESC={0:'Erkunden, Rundgänge, Fehler im Modell',1:'Prinzip, Kreise, Vorschriften, EBS',2:'Alle Teile erklärt',3:'Anlage bedienen',4:'Fehler finden',5:'Bremskraft messen',6:'Aufträge mit Fehlern',7:'Reihenfolge üben',8:'Simulator, Prüfstand, Aufträge',9:'Prüfungsfragen'};
+const NAVGROUPS=[['Start','var(--air)',[0]],['Lkw · Druckluft','var(--red)',[1,2,3,4,5,6,7]],['Pkw · Hydraulik','var(--air)',[8]],['Wissen prüfen','var(--ok)',[9]]];
 (function(){
   const nav=$('#sidenav');let html='';
   NAVGROUPS.forEach(([t,c,chs])=>{html+=`<div class="navgroup"><span class="navhead"><i style="background:${c}"></i>${t}</span>`;
