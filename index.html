@@ -2972,7 +2972,7 @@ function cutOpen(id){const def=CUT[id];if(!def||!window.THREE||!THREE.OrbitContr
   CV.cam.position.set(...def.cam[0]);CV.ctl.target.set(...def.cam[1]);
   const lab=$('#cutLabels');lab.innerHTML='';CV.parts.forEach(o=>{if(!o.name)return;const s=document.createElement('span');s.className='cutlab';s.textContent=o.name;lab.appendChild(s);o.lab=s;});
   $('#cutBox').hidden=false;CV.open=true;cutSize();if(!CV.raf)CV.raf=requestAnimationFrame(cutLoop);$('#cutClose').focus();}
-window.__cutOpen=id=>cutOpen(id);window.__fly=(c,t)=>D3.ok&&D3.flyTo(c,t);window.__pk=f=>{const e=$('#pkManual');e.value=f;e.dispatchEvent(new Event('change'));};window.__setP=(k,v)=>{P[k]=v;};window.__setS=(k,v)=>{S[k]=v;};
+window.__cutOpen=id=>cutOpen(id);window.__cutIds=()=>Object.keys(CUT);window.__cutClose=()=>cutClose();window.__fly=(c,t)=>D3.ok&&D3.flyTo(c,t);window.__pk=f=>{const e=$('#pkManual');e.value=f;e.dispatchEvent(new Event('change'));};window.__setP=(k,v)=>{P[k]=v;};window.__setS=(k,v)=>{S[k]=v;};
 function cutClose(){CV.open=false;const b=$('#cutBox');if(b)b.hidden=true;}
 function cutSize(){const v=$('#cutView');const w=v.clientWidth,h=v.clientHeight;if(!w||!h)return;CV.r.setSize(w,h);CV.cam.aspect=w/h;CV.cam.updateProjectionMatrix();}
 window.addEventListener('resize',()=>{if(CV.open)cutSize();});
